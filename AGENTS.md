@@ -100,7 +100,7 @@ Use it for:
 - author information;
 - avatar and social links;
 - Now card;
-- feature flags;
+- optional features exposed by the current config types;
 - color schemes;
 - navigation labels;
 - hero text;
@@ -144,6 +144,8 @@ Current routes include:
 - `/archive/`
 - `/tags/`
 - `/tags/[tag]/`
+- `/series/`
+- `/series/[series]/`
 - `/posts/[...slug]/`
 - `/about/`
 - `/friends/`
@@ -152,7 +154,7 @@ Current routes include:
 
 Language behavior:
 
-- Chinese is the default locale.
+- Shared pages default to `site.defaultLocale` (Chinese by default). Articles have their own language.
 - The active locale is stored in `localStorage.locale`.
 - It is reflected on `html[data-locale]`.
 - Shared pages may use `[data-lang]` visibility rules.
@@ -495,7 +497,7 @@ Do not:
 6. Check RSS and search if relevant.
 7. Run validation.
 
-### Add a feature flag
+### Add an optional feature
 
 1. Add the type.
 2. Add the default.

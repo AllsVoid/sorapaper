@@ -2,6 +2,14 @@
 
 All notable changes to SoraPaper are documented in this file.
 
+## 1.0.2 - 2026-12-19
+
+- Reject nested encrypted blocks, encrypted directives inside Mermaid, and document-wide definitions in encrypted blocks. Use separate blocks and inline links.
+- Fix duplicate pinned posts, article language selection, Pagefind after language switches, configured color schemes and copying shell commands.
+- Validate conflicting published URLs and translation keys. Display and group dates in UTC.
+- Respect the deployment base in internal routes and Markdown media, including Live Photos and local music.
+- Travel content has moved to Tovia. See the migration notes in the README before upgrading.
+
 ## 1.0.1 - 2026-07-17
 
 ### Added

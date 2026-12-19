@@ -2,31 +2,8 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { locales, localizePath } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
-import { formatDate, getArchiveGroups, getPostHref, getPostSummary, getPublishedPosts, getTagSlug, type BlogPost } from "@/lib/posts";
+import { formatDate, getArchiveGroups, getPostHref, getPostSummary, getPublishedPosts, getTagSlug, getTimelineMonthGroups } from "@/lib/posts";
 import { withBase } from "@/lib/paths";
-
-function formatTimelineMonth(date: Date, locale: string) {
-  return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en", {
-    month: "short"
-  }).format(date);
-}
-
-function getTimelineMonthGroups(posts: BlogPost[]) {
-  const groups = new Map<string, { date: Date; posts: BlogPost[] }>();
-
-  for (const post of posts) {
-    const key = `${post.data.pubDate.getFullYear()}-${post.data.pubDate.getMonth()}`;
-    const group = groups.get(key);
-
-    if (group) {
-      group.posts.push(post);
-    } else {
-      groups.set(key, { date: post.data.pubDate, posts: [post] });
-    }
-  }
-
-  return [...groups.entries()].map(([key, group]) => ({ key, ...group }));
-}
 
 const localeData = await Promise.all(
   locales.map(async (locale) => {
@@ -54,7 +31,7 @@ const localeData = await Promise.all(
             <div class="timeline">
               {getTimelineMonthGroups(yearPosts).map(({ key, date, posts: monthPosts }) => (
                 <div class="timeline-entry">
-                  <time class="entry-date" datetime={date.toISOString()}>{formatTimelineMonth(date, locale)}</time>
+                  <time class="entry-date" datetime={date.toISOString()}>{formatDate(date, locale, "month")}</time>
                   <span class="entry-node" aria-hidden="true"></span>
                   <div class="month-posts" data-month={key}>
                     {monthPosts.map((post) => (

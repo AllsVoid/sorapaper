@@ -77,7 +77,9 @@ export interface LocaleUiConfig {
     placeholder: string;
     empty: string;
     noResults: string;
+    error: string;
     ariaOpen: string;
+    ariaClose: string;
   };
   footer: {
     builtWith: string;

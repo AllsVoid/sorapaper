@@ -69,6 +69,10 @@ const config = {
         previousPost: "上一篇",
         nextPost: "下一篇"
       },
+      search: {
+        error: "暂时无法搜索，请稍后重试。",
+        ariaClose: "关闭搜索"
+      },
       mermaid: {
         dialog: "Mermaid 图表预览",
         open: "点击放大图表",
@@ -95,6 +99,10 @@ const config = {
         postNavigation: "Adjacent posts",
         previousPost: "Previous",
         nextPost: "Next"
+      },
+      search: {
+        error: "Search is unavailable. Please try again later.",
+        ariaClose: "Close search"
       },
       mermaid: {
         dialog: "Mermaid diagram preview",

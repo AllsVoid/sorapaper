@@ -123,7 +123,7 @@ flowchart TD
 - `/rss.xml`：RSS 输出。
 - Pagefind 在生产构建后生成 `/pagefind/` 静态搜索资产，客户端按当前语言过滤。
 
-路由本身保持无可见语言前缀。部署到子目录时，通过 `sorapaper.ts` 的 `site.base` 和 Astro `base` 输出到类似 `/repo-name/` 的路径。新增站内链接或 public 资源引用时，使用 `localizePath()`、`withBase()` 或 `absoluteUrl()`，不要直接写死根路径。
+路由本身保持无可见语言前缀。部署到子目录时，通过 `sorapaper.ts` 的 `site.base` 和 Astro `base` 输出到类似 `/repo-name/` 的路径。新增内部路由用 `routePath()` 或 `localizePath()`，输入不带部署前缀的站内路径。即使部署目录与路由同名也要保留两段。用户填写的资源和已带前缀的路径用 `withBase()`，生成绝对地址用 `absoluteUrl()`。Markdown 中的站内资源由 `rehype-base-paths.mjs` 在加密前处理。
 
 SEO 输出集中在 `src/layouts/BaseLayout.astro`：普通页面输出 canonical、Open Graph、Twitter Card 和默认分享图；文章页通过 `PostLayout.astro` 传入 article metadata，输出 `og:type=article`、发布时间、更新时间、标签和基于 `translationKey` 的 `hreflang` alternate links。RSS、Pagefind 搜索资产和 sitemap 使用 clean routes，并通过路径工具补齐 base path。
 
@@ -245,7 +245,7 @@ Markdown 扩展：
 - 文章可以继续使用标准 Markdown 图片语法 `![alt](src)`。
 - 代码块由 Astro/Shiki 在构建时高亮，`src/lib/markdown/code-blocks.mjs` 负责解析 fence meta、标记行号/高亮/diff，并在 rehype 阶段包裹为 Apple 风格代码窗口。支持 `title="..."`、`url="..."`、`linkText="..."`、`mark:1,3-4`、`ins:1`、`del:2`、`noLineNumbers` 和 `lineNumbers=false`。
 - `sorapaper.ts` 的 `codeBlocks.copyButton` 和 `codeBlocks.lineNumbers` 控制默认复制按钮与行号显示；旧文章无需迁移，未写 meta 的代码块会显示语言名。
-- 文章支持 `:::encrypted[公开标题]{password="页面输入密码"}` 局部加密块，用 `:::encrypted` 和 `:::` 包围要加密的内容。`src/lib/markdown/remark-encrypted.mjs` 负责识别 directive 并保留块内 Markdown 继续渲染，`src/lib/markdown/rehype-encrypted.mjs` 在 rehype 管线末尾把最终 HTML 用 AES-256-GCM 加密。构建时密码优先来自 directive 的 `password`/`passphrase` 属性，也可来自 `SORAPAPER_ENCRYPTION_KEYS` JSON、`SORAPAPER_ENCRYPTION_KEY_{KEY}` 或默认 `SORAPAPER_ENCRYPTION_KEY`；文章页仅在正文包含 `:::encrypted` 时加载 `EncryptedBlockLoader.astro`，浏览器端使用 Web Crypto 的 PBKDF2-SHA-256 派生密钥后解锁。`password` 不会输出到最终 HTML，但会留在 Markdown 源文件和仓库历史中；真正私密的密码应使用环境变量。同一 `key` 的多个块会在一次输入后一起尝试解锁。不要把敏感标题放在加密块内，因为 Astro 的 `headings`/TOC 可能在块解锁前暴露标题文本。
+- 文章支持 `:::encrypted[公开标题]{password="页面输入密码"}` 局部加密块，用 `:::encrypted` 和 `:::` 包围要加密的内容。`src/lib/markdown/remark-encrypted.mjs` 负责识别 directive 并保留块内 Markdown 继续渲染，`src/lib/markdown/rehype-encrypted.mjs` 在 rehype 管线末尾把最终 HTML 用 AES-256-GCM 加密。构建时密码优先来自 directive 的 `password`/`passphrase` 属性，也可来自 `SORAPAPER_ENCRYPTION_KEYS` JSON、`SORAPAPER_ENCRYPTION_KEY_{KEY}` 或默认 `SORAPAPER_ENCRYPTION_KEY`；文章页仅在正文包含 `:::encrypted` 时加载 `EncryptedBlockLoader.astro`，浏览器端使用 Web Crypto 的 PBKDF2-SHA-256 派生密钥后解锁。`password` 不会输出到最终 HTML，但会留在 Markdown 源文件和仓库历史中；真正私密的密码应使用环境变量。同一 `key` 的多个块会在一次输入后一起尝试解锁。加密前校验会拒绝嵌套加密块、Mermaid 源码中的加密块，以及块内的脚注定义和链接定义。请将私密说明改为块内普通文本，链接使用行内形式。回归测试检查加密标题不进入 Astro 目录或 HTML。
 - 数学公式由 `remark-math` 解析，并通过 `rehype-katex` 在构建时渲染。行内公式使用 `$E = mc^2$`，块级公式使用 `$$...$$`，公式内容为 LaTeX 数学语法。
 - 音乐和视频引用由 `src/lib/markdown/remark-media-embeds.mjs` 在构建期转换。推荐使用标准叶子 directive：`::music{provider="netease" ref="19723756"}` 和 `::video{provider="youtube" ref="M7lc1UVf-VE"}`。`provider` 指定平台，统一的 `ref` 保存平台原生引用；网易云与 QQ 默认是单曲，也支持 `type="playlist"`、`type="album"` 和 `type="artist"`。Spotify 使用 `track:ID` / `album:ID` / `playlist:ID`，Bilibili 支持 `BV…` / `av…` / `ep…`。
 - 网易云、QQ 与 `provider="local"` 由 `MusicPlayerLoader.astro` 按文章内容加载 MetingJS/APlayer；本地音乐使用 `src` 和必填的 `title`，可选 `artist`、`cover` 与内联 `lyric`，站内文件应放在 `public/`。播放器保留原始链接作为无 JavaScript或初始化失败时的 fallback。Spotify 与视频仍输出官方 HTTPS iframe、`loading="lazy"`、受限 `allow` 权限和严格 referrer policy。
@@ -269,7 +269,9 @@ ffprobe -hide_banner -show_format -show_streams -of json live.mov
 
 - `title`、`description`、`pubDate` 是必填字段。
 - `excerpt` 是可选展示摘要；首页卡片、文章头部、搜索结果、RSS 和自动生成的 OG 图会优先使用它，没有时回退到 `description`。
-- `lang` 当前支持 `zh` 和 `en`，用于文章过滤、搜索索引和 RSS 输出。
+- 日期按 UTC 显示和归档。建议使用 YYYY-MM-DD。
+- 已发布文章的 slug 全站唯一，同一语言下的 translationKey 唯一。标签不能为空，标签和系列各自检查同名路径冲突，报错包含涉及的文章 ID。
+- `lang` 省略时兼容旧文章，默认为 en。当前支持 `zh` 和 `en`，用于文章过滤、搜索索引和 RSS 输出。
 - 同一篇文章的不同语言版本应使用相同的 `translationKey`，便于后续实现文章互译跳转。
 - `draft: true` 的文章不会进入列表和详情路由。
 - `cover.alt` 必须可读，避免空 alt 描述用于重要封面。
@@ -296,7 +298,7 @@ tags: ["Framework", "Frontend"]
 
 - `src/i18n/config.ts`：定义 `defaultLocale`、`locales`、语言名称、路径生成和语言切换工具。
 - `src/i18n/ui.ts`：定义中文和英文默认界面文案，并用 `sorapaper.ts.ui` 覆盖。
-- `src/layouts/BaseLayout.astro`：在首屏前读取 URL `?lang=` 或 `localStorage.locale`，设置 `html[data-locale]`。
+- `src/layouts/BaseLayout.astro`：共享页依次使用有效的 `?lang=`、已保存偏好和 `site.defaultLocale`。直达文章按文章语言显示，已有偏好保留给共享页。显式指定另一种语言时优先跳至译文。
 - `src/components/SiteHeader.astro`：提供语言图标按钮，切换当前 locale；文章页会跳到对应译文 slug。
 
 路由策略：
@@ -389,6 +391,7 @@ tags: ["Framework", "Frontend"]
 
 已有函数：
 
+- `src/lib/post-data.ts` 封装不依赖 Astro 运行时的文章处理逻辑。用 `pnpm run test` 验证路由、排序、UTC 日期、语言切换及 Markdown 渲染。
 - `getPublishedPosts(locale)`：读取指定语言的非草稿文章，按发布时间倒序。
 - `getPinnedPosts(locale)`：返回指定语言的置顶文章。
 - `getPostSlug(post)`：优先使用 frontmatter 的 `slug`，否则从 content entry id 得到 slug。
@@ -428,7 +431,7 @@ tags: ["Framework", "Frontend"]
 
 机制：
 
-- 点击色彩按钮循环 `paper`、`sakura`、`moon`、`ocean`。
+- 按 `sorapaper.ts` 的 `colorSchemes` 顺序循环。去重后仅有一种配色时隐藏按钮，空列表回退到 `paper`。
 - 当前值保存在 `localStorage.scheme`。
 - CSS 通过 `:root[data-scheme="..."]` 修改 `--primary`、`--secondary`、`--accent`。
 
@@ -441,7 +444,7 @@ tags: ["Framework", "Frontend"]
 机制：
 
 - `PostLayout.astro` 将文章内容标记为 Pagefind 索引主体，并写入语言过滤字段。
-- 客户端打开搜索弹窗时懒加载 Pagefind API，并按当前 `html[data-locale]` 过滤结果。
+- 搜索弹窗懒加载 Pagefind，语言切换时释放旧实例，按新语言重新选择索引并过滤结果。打开弹窗时重置查询，索引加载失败和无匹配分别提示。
 - Pagefind 提供全文索引、相关性排序与命中片段高亮。
 - 搜索始终启用，无需配置开关。
 
@@ -676,14 +679,11 @@ LLM 推荐排查顺序：
 
 短期：
 
-- 锁定依赖版本并提交 lockfile。
 - 为搜索补键盘快捷键。
-- 给文章页补上一篇/下一篇。
-- 给 SEO 增加 canonical、Open Graph 图片和 Twitter Card。
 
 中期：
 
-- 增加分类页和系列文章页。
+- 增加分类页和相关文章推荐。
 - 增加评论适配层，支持 Giscus/Twikoo/Waline。
 - 增加主题配置文档页面。
 - 增加示例站点截图和部署指南。
@@ -691,6 +691,5 @@ LLM 推荐排查顺序：
 长期：
 
 - 抽成可复用 Astro theme template。
-- 增加主题 CLI 初始化脚本。
 - 建立视觉回归截图测试。
 - 为内容 schema 做迁移说明和版本化。

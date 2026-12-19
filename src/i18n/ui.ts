@@ -80,7 +80,9 @@ export const defaultUi = {
       placeholder: "Astro、设计、生活...",
       empty: "输入关键词搜索标题、摘要和正文。",
       noResults: "暂时没有匹配的文章。",
-      ariaOpen: "搜索"
+      error: "暂时无法搜索，请稍后重试。",
+      ariaOpen: "搜索",
+      ariaClose: "关闭搜索"
     },
     footer: {
       builtWith: "使用 Astro 构建。",
@@ -173,7 +175,9 @@ export const defaultUi = {
       placeholder: "Astro, design, life...",
       empty: "Type to search titles, descriptions and post content.",
       noResults: "No matching posts yet.",
-      ariaOpen: "Search"
+      error: "Search is unavailable. Please try again later.",
+      ariaOpen: "Search",
+      ariaClose: "Close search"
     },
     footer: {
       builtWith: "Built with Astro.",

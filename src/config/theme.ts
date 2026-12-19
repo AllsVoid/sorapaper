@@ -41,9 +41,11 @@ export const defaultThemeConfig = {
 } satisfies SoraPaperThemeConfig;
 
 const mergedThemeConfig = mergeConfig(defaultThemeConfig, userConfig);
+const colorSchemes = [...new Set(mergedThemeConfig.colorSchemes.map((scheme) => scheme.trim()).filter(Boolean))];
 
 export const themeConfig: SoraPaperThemeConfig & { name: string; description: string } = {
   ...mergedThemeConfig,
+  colorSchemes: colorSchemes.length ? colorSchemes : [defaultThemeConfig.colorSchemes[0]],
   name: mergedThemeConfig.site.name,
   description: mergedThemeConfig.site.description
 };

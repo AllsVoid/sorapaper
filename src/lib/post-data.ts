@@ -1,0 +1,161 @@
+import type { CollectionEntry } from "astro:content";
+import type { Locale } from "@/i18n/config";
+
+export type BlogPost = CollectionEntry<"blog">;
+
+export function getHomePostItems(posts: BlogPost[]) {
+  const pinned = posts.filter((post) => post.data.pinned);
+  const regular = posts.filter((post) => !post.data.pinned);
+  return [...pinned, ...regular].slice(0, 6).map((entry, index) => ({
+    entry,
+    featured: index === 0 || entry.data.pinned
+  }));
+}
+
+export function getPostSlug(post: BlogPost) {
+  return post.data.slug ?? post.id.replace(/\.(md|mdx)$/i, "");
+}
+
+type SlugOwner = { name: string; id: string };
+
+function registerSlug(owners: Map<string, SlugOwner>, kind: "tag" | "series", slug: string, name: string, id: string) {
+  const owner = owners.get(slug);
+  if (owner && owner.name.toLowerCase() !== name.toLowerCase()) {
+    throw new Error(
+      `Conflicting ${kind} slug "${slug}" for "${owner.name}" in "${owner.id}" and "${name}" in "${id}".`
+    );
+  }
+  if (!owner) owners.set(slug, { name, id });
+}
+
+export function assertUniquePostRoutes(posts: BlogPost[]) {
+  const postBySlug = new Map<string, BlogPost>();
+  const translations = new Map<string, string>();
+  const tags = new Map<string, SlugOwner>();
+  const series = new Map<string, SlugOwner>();
+
+  for (const post of posts) {
+    const slug = getPostSlug(post);
+    const existingPost = postBySlug.get(slug);
+    if (existingPost) {
+      throw new Error(
+        `Duplicate published post slug "${slug}" in "${existingPost.id}" and "${post.id}".`
+      );
+    }
+    postBySlug.set(slug, post);
+
+    const { lang, translationKey } = post.data;
+    if (translationKey) {
+      const key = `${lang}:${translationKey}`;
+      const existingId = translations.get(key);
+      if (existingId !== undefined) {
+        throw new Error(
+          `Duplicate published translationKey "${translationKey}" for "${lang}" in "${existingId}" and "${post.id}".`
+        );
+      }
+      translations.set(key, post.id);
+    }
+
+    for (const tag of post.data.tags) {
+      const name = tag.trim();
+      if (!name) throw new Error(`Empty tag in "${post.id}".`);
+      registerSlug(tags, "tag", getTagSlug(name), name, post.id);
+    }
+    const name = post.data.series?.trim();
+    if (name) registerSlug(series, "series", getSeriesSlug(name), name, post.id);
+  }
+}
+
+export function formatPostDate(date: Date, locale: Locale, precision: "day" | "month") {
+  return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en", {
+    timeZone: "UTC",
+    year: precision === "day" ? "numeric" : undefined,
+    month: "short",
+    day: precision === "day" ? "numeric" : undefined
+  }).format(date);
+}
+
+export function getAllTags(posts: BlogPost[]) {
+  const tags = new Map<string, { name: string; count: number; slug: string }>();
+  for (const post of posts) {
+    const seen = new Set<string>();
+    for (const tag of post.data.tags) {
+      const slug = getTagSlug(tag);
+      if (seen.has(slug)) continue;
+      seen.add(slug);
+      const entry = tags.get(slug) ?? { name: tag.trim(), count: 0, slug };
+      entry.count++;
+      tags.set(slug, entry);
+    }
+  }
+  return [...tags.values()]
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+export function getTagSlug(tag: string) {
+  const normalized = tag.normalize("NFKC").trim().toLowerCase();
+  const slug = normalized
+    .replace(/[\s\\/?#%]+/g, "-")
+    .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return slug || [...normalized].map((character) => character.codePointAt(0)?.toString(16)).join("-");
+}
+
+export function getArchiveGroups(posts: BlogPost[]) {
+  const groups = new Map<string, BlogPost[]>();
+  for (const post of posts) {
+    const year = String(post.data.pubDate.getUTCFullYear());
+    groups.set(year, [...(groups.get(year) ?? []), post]);
+  }
+  return [...groups.entries()].sort(([a], [b]) => Number(b) - Number(a));
+}
+
+export function getTimelineMonthGroups(posts: BlogPost[]) {
+  const groups = new Map<string, { key: string; date: Date; posts: BlogPost[] }>();
+  for (const post of posts) {
+    const date = post.data.pubDate;
+    const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
+    const group = groups.get(key) ?? { key, date, posts: [] };
+    group.posts.push(post);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+export function getSeriesSlug(series: string) {
+  return series.trim().toLowerCase().replace(/\s+/g, "-").replace(/[\\/?#]+/g, "-").replace(/-+/g, "-");
+}
+
+export function getSeriesPosts(posts: BlogPost[], series: string) {
+  return posts
+    .filter((post) => post.data.series?.trim().toLowerCase() === series.trim().toLowerCase())
+    .sort((a, b) => {
+      const aOrder = a.data.seriesOrder;
+      const bOrder = b.data.seriesOrder;
+      if (aOrder !== undefined || bOrder !== undefined) {
+        if (aOrder === undefined) return 1;
+        if (bOrder === undefined) return -1;
+        if (aOrder !== bOrder) return aOrder - bOrder;
+      }
+      return a.data.pubDate.getTime() - b.data.pubDate.getTime();
+    });
+}
+
+export function getAllSeries(posts: BlogPost[]) {
+  const seriesMap = new Map<string, { name: string; posts: BlogPost[] }>();
+
+  for (const post of posts) {
+    const name = post.data.series?.trim();
+    if (!name) continue;
+    const slug = getSeriesSlug(name);
+    const entry = seriesMap.get(slug) ?? { name, posts: [] };
+    entry.posts.push(post);
+    seriesMap.set(slug, entry);
+  }
+
+  return [...seriesMap.entries()]
+    .map(([slug, entry]) => ({ slug, name: entry.name, posts: getSeriesPosts(entry.posts, entry.name) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}

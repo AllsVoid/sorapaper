@@ -12,7 +12,7 @@ import TableOfContents from "@/components/TableOfContents.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getPostHref, getPostOgImagePngHref, type BlogPost } from "@/lib/posts";
 import { localizePath, type Locale } from "@/i18n/config";
-import { getUi } from "@/i18n/ui";
+import { getUi, ui } from "@/i18n/ui";
 
 interface Props {
   post: BlogPost;
@@ -54,10 +54,11 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
 >
   {!alternatePath && (
     <div class="translation-toast" role="status" aria-live="polite" data-translation-toast data-post-locale={post.data.lang}>
-      {t.article.translationUnavailable}
+      <span data-lang="zh">{ui.zh.article.translationUnavailable}</span>
+      <span data-lang="en">{ui.en.article.translationUnavailable}</span>
     </div>
   )}
-  <article class="container" data-pagefind-body data-pagefind-filter={`lang:${post.data.lang}`}>
+  <article class="container" lang={post.data.lang} data-pagefind-body data-pagefind-filter={`lang:${post.data.lang}`}>
     <ArticleHeader post={post} locale={locale}>
       <PostShare post={post} locale={locale} />
     </ArticleHeader>

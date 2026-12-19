@@ -52,6 +52,8 @@ pnpm dev
 - `src/content/blog/`：Markdown 与 MDX 文章。
 - `public/`：图片、媒体等静态资源。
 
+共享页面使用 `site.defaultLocale` 作为初始语言，直达文章时使用文章语言。用 `colorSchemes` 设置配色切换顺序，只保留一种配色可隐藏切换按钮。搜索加载失败和关闭按钮文案可在 `ui.zh.search` 与 `ui.en.search` 中分别设置 `error` 和 `ariaClose`。
+
 部署前运行：
 
 ```bash
@@ -67,11 +69,16 @@ pnpm run build
 ```yaml
 ---
 title: "一则安静的笔记"
+lang: zh
 description: "给读者和搜索引擎的简短说明。"
 pubDate: 2026-07-17
 tags: ["写作"]
 ---
 ```
+
+建议每篇文章都写明 `lang`。为兼容旧文章，省略时仍按英文处理。日期显示和归档统一使用 UTC。同一 `translationKey` 每种语言只能发布一篇。不同标签或系列生成相同网址时，构建会提示需要改名的文章。
+
+加密块不能嵌套。请把私密脚注改为块内普通文本，把引用式链接改成行内链接。脚注定义和链接定义具有全局作用域，放在加密块内会导致构建失败。
 
 使用内置 Mermaid 指令绘制图表：
 
@@ -150,7 +157,7 @@ pnpm run build
 | --- | --- |
 | `pnpm dev` | 启动本地预览 |
 | `pnpm run check` | 执行 Astro 类型与内容检查 |
-| `pnpm run test` | 执行 Markdown 工具测试 |
+| `pnpm run test` | 检查文章数据、语言切换和 Markdown 渲染 |
 | `pnpm run build` | 将生产站点构建至 `dist/` |
 | `pnpm run release:check` | 执行完整 npm 发行检查 |
 

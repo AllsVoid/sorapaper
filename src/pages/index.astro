@@ -5,18 +5,12 @@ import Sidebar from "@/components/Sidebar.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { locales, localizePath } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
-import { getPinnedPosts, getPublishedPosts } from "@/lib/posts";
+import { getHomePostItems, getPublishedPosts } from "@/lib/posts";
 
 const localeData = await Promise.all(
   locales.map(async (locale) => {
     const posts = await getPublishedPosts(locale);
-    const pinned = await getPinnedPosts(locale);
-    const featuredPosts = pinned.length > 0 ? pinned : posts.slice(0, 1);
-    const items = [
-      ...featuredPosts.map((post) => ({ entry: post, featured: true })),
-      ...posts.filter((post) => !featuredPosts.includes(post)).map((post) => ({ entry: post, featured: false }))
-    ].slice(0, 6);
-    return { locale, t: getUi(locale), items };
+    return { locale, t: getUi(locale), items: getHomePostItems(posts) };
   })
 );
 ---

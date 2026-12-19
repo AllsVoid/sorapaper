@@ -31,6 +31,7 @@ function visitParents(node, callback, ancestors = []) {
 
 function toText(node) {
   if (node.type === "text") return node.value ?? "";
+  if (node.properties?.className?.includes("code-line-prompt")) return "";
   if (!Array.isArray(node.children)) return "";
   return node.children.map((child) => toText(child)).join("");
 }

@@ -3,7 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { locales } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
 import { getAllSeries, getPublishedPosts } from "@/lib/posts";
-import { withBase } from "@/lib/paths";
+import { routePath } from "@/lib/paths";
 
 const localeData = await Promise.all(locales.map(async (locale) => ({
   locale,
@@ -23,7 +23,7 @@ const localeData = await Promise.all(locales.map(async (locale) => ({
       {series.length > 0 ? (
         <div class="series-grid">
           {series.map((item) => (
-            <a class="series-card glass" href={withBase(`/series/${item.slug}/`)}>
+            <a class="series-card glass" href={routePath(`/series/${item.slug}/`)}>
               <span>{item.posts.length} {t.pages.seriesPosts}</span>
               <h2>{item.name}</h2>
               <p>{item.posts[0]?.data.description}</p>

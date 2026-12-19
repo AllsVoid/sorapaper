@@ -2,7 +2,7 @@
 import type { Locale } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
 import { getPostHref, getSeriesSlug, type BlogPost } from "@/lib/posts";
-import { withBase } from "@/lib/paths";
+import { routePath } from "@/lib/paths";
 
 interface Props {
   post: BlogPost;
@@ -24,7 +24,7 @@ const progress = t.article.seriesProgress
     <header>
       <div>
         <span>{t.article.seriesLabel}</span>
-        <h2 id="series-navigation-title"><a href={withBase(`/series/${getSeriesSlug(series)}/`)}>{series}</a></h2>
+        <h2 id="series-navigation-title"><a href={routePath(`/series/${getSeriesSlug(series)}/`)}>{series}</a></h2>
       </div>
       <strong>{progress}</strong>
     </header>

@@ -41,15 +41,17 @@ const nav = [
   </nav>
 
   <div class="actions">
-    <button class="scheme" type="button" aria-label="Change color scheme" data-scheme-toggle>
-      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-        <path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5c0-1.35-.96-2.28-2.22-2.28h-1.06c-.7 0-1.18-.55-1.18-1.16 0-.32.12-.62.34-.86.4-.44.33-1.15-.18-1.46A8.45 8.45 0 0 0 12 3.5Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/>
-        <circle cx="8.35" cy="10" r="1.05" fill="currentColor"/>
-        <circle cx="11.25" cy="7.45" r="1.05" fill="currentColor"/>
-        <circle cx="7.95" cy="14" r="1.05" fill="currentColor"/>
-        <circle cx="12.25" cy="16.4" r="1.05" fill="currentColor"/>
-      </svg>
-    </button>
+    {themeConfig.colorSchemes.length > 1 && (
+      <button class="scheme" type="button" aria-label="Change color scheme" data-scheme-toggle>
+        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+          <path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5c0-1.35-.96-2.28-2.22-2.28h-1.06c-.7 0-1.18-.55-1.18-1.16 0-.32.12-.62.34-.86.4-.44.33-1.15-.18-1.46A8.45 8.45 0 0 0 12 3.5Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/>
+          <circle cx="8.35" cy="10" r="1.05" fill="currentColor"/>
+          <circle cx="11.25" cy="7.45" r="1.05" fill="currentColor"/>
+          <circle cx="7.95" cy="14" r="1.05" fill="currentColor"/>
+          <circle cx="12.25" cy="16.4" r="1.05" fill="currentColor"/>
+        </svg>
+      </button>
+    )}
     <button class="search" type="button" aria-label={t.search.ariaOpen} data-search-trigger>
       <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
         <path d="m16.7 16.7 3.3 3.3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>
@@ -67,30 +69,34 @@ const nav = [
 </header>
 <SearchDialog />
 
-<script is:inline define:vars={{ currentPath }}>
-  const schemes = ["paper", "sakura", "moon", "ocean"];
+<script is:inline define:vars={{ currentPath, locale, schemes: themeConfig.colorSchemes }}>
   const button = document.querySelector("[data-scheme-toggle]");
   const localeButton = document.querySelector("[data-locale-toggle]");
 
   button?.addEventListener("click", () => {
-    const current = document.documentElement.dataset.scheme ?? "paper";
+    const current = document.documentElement.dataset.scheme;
     const next = schemes[(schemes.indexOf(current) + 1) % schemes.length];
     document.documentElement.dataset.scheme = next;
-    localStorage.setItem("scheme", next);
+    try { localStorage.setItem("scheme", next); } catch {}
   });
 
   localeButton?.addEventListener("click", () => {
     const current = document.documentElement.dataset.locale === "en" ? "en" : "zh";
     const next = current === "zh" ? "en" : "zh";
-    localStorage.setItem("locale", next);
+    try { localStorage.setItem("locale", next); } catch {}
+    const alternatePath = localeButton.getAttribute("data-alternate-path");
+    const url = new URL(window.location.href);
+    const hadLocale = url.searchParams.has("lang");
+    url.searchParams.delete("lang");
+    if (next !== locale && alternatePath && alternatePath !== currentPath) {
+      url.pathname = alternatePath;
+      window.location.href = url.href;
+      return;
+    }
+    if (hadLocale) history.replaceState(history.state, "", url.href);
     document.documentElement.dataset.locale = next;
     document.documentElement.lang = next;
     document.dispatchEvent(new CustomEvent("sorapaper:locale-change", { detail: { locale: next } }));
-
-    const alternatePath = localeButton.getAttribute("data-alternate-path");
-    if (alternatePath && alternatePath !== currentPath) {
-      window.location.href = alternatePath;
-    }
   });
 </script>
 

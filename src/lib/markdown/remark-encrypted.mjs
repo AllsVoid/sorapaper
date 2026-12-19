@@ -27,14 +27,9 @@ function getDirectiveLabel(node) {
   return undefined;
 }
 
-function visit(node, callback) {
-  callback(node);
-
-  if (!Array.isArray(node.children)) return;
-
-  for (const child of node.children) {
-    visit(child, callback);
-  }
+function fail(file, node, message) {
+  file?.fail?.(message, node.position);
+  throw new Error(message);
 }
 
 function transformEncryptedBlock(node) {
@@ -58,10 +53,25 @@ function transformEncryptedBlock(node) {
 }
 
 export default function remarkEncrypted() {
-  return (tree) => {
-    visit(tree, (node) => {
-      if (node.type !== "containerDirective" || node.name !== "encrypted") return;
-      transformEncryptedBlock(node);
-    });
+  return (tree, file) => {
+    function visit(node, insideEncrypted = false, insideMermaid = false) {
+      const directive = node.type === "containerDirective" ? node.name : undefined;
+      if (directive === "encrypted") {
+        if (insideEncrypted) fail(file, node, "Nested :::encrypted blocks are not supported.");
+        if (insideMermaid) fail(file, node, "Move :::encrypted outside :::mermaid, which publishes its source.");
+        transformEncryptedBlock(node);
+      }
+
+      // Markdown resolves these across the entire document, outside the encrypted subtree.
+      if (insideEncrypted && (node.type === "footnoteDefinition" || node.type === "definition")) {
+        fail(file, node, "Footnote and link definitions cannot be encrypted. Use inline content inside :::encrypted.");
+      }
+
+      for (const child of node.children ?? []) {
+        visit(child, insideEncrypted || directive === "encrypted", insideMermaid || directive === "mermaid");
+      }
+    }
+
+    visit(tree);
   };
 }

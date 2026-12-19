@@ -54,6 +54,8 @@ Then open <http://localhost:4321> and start with:
 - `src/content/blog/` — Markdown and MDX posts.
 - `public/` — images, media, and other static assets.
 
+Shared pages start in `site.defaultLocale`. Direct article links use the article language. Set `colorSchemes` in cycling order, or keep just one to hide the switcher. Customize search errors and the close label with `error` and `ariaClose` under `ui.zh.search` and `ui.en.search`.
+
 Run the production checks before deploying:
 
 ```bash
@@ -69,11 +71,16 @@ Create a Markdown file in `src/content/blog/`. This minimal frontmatter is enoug
 ```yaml
 ---
 title: "A quiet note"
+lang: en
 description: "A short description for readers and search engines."
 pubDate: 2026-07-17
 tags: ["Writing"]
 ---
 ```
+
+Set `lang` explicitly. Older posts without it still default to English. Dates and archive groups use UTC. Publish at most one post per language for each `translationKey`. The build reports conflicting tag and series URLs so you can rename the affected entries.
+
+Keep encrypted blocks separate. Nested blocks, footnote definitions and link definitions inside them fail the build. Write private notes as ordinary text and use inline links to keep their contents inside the block.
 
 Use the built-in Mermaid directive for diagrams:
 
@@ -152,7 +159,7 @@ Please search existing issues first and never include passwords, tokens, or othe
 | --- | --- |
 | `pnpm dev` | Start the local preview |
 | `pnpm run check` | Run Astro type and content checks |
-| `pnpm run test` | Run Markdown utility tests |
+| `pnpm run test` | Test post data, language switching and Markdown rendering |
 | `pnpm run build` | Create the production site in `dist/` |
 | `pnpm run release:check` | Run the full npm release gate |
 
