@@ -109,15 +109,19 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
       setOpen(!share.hasAttribute("data-open"));
     });
 
-    share.addEventListener("pointerenter", () => renderQr());
-    share.addEventListener("focusin", () => renderQr());
+    share.addEventListener("focusout", (event) => {
+      if (event.relatedTarget instanceof Node && !share.contains(event.relatedTarget)) setOpen(false);
+    });
 
     document.addEventListener("click", (event) => {
       if (event.target instanceof Node && !share.contains(event.target)) setOpen(false);
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape" && share.hasAttribute("data-open")) {
+        setOpen(false);
+        if (trigger instanceof HTMLButtonElement) trigger.focus();
+      }
     });
 
     copyButton?.addEventListener("click", async () => {
@@ -162,9 +166,8 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
 
 <style>
   .post-share {
-    position: relative;
-    z-index: 30;
     display: inline-flex;
+    margin-inline-start: auto;
   }
 
   .share-trigger {
@@ -202,7 +205,7 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
     position: absolute;
     top: calc(100% + 0.55rem);
     right: 0;
-    width: min(26rem, calc(100vw - 2rem));
+    width: min(26rem, 100%);
     border-radius: var(--radius-lg);
     padding: 0.95rem;
     opacity: 0;
@@ -212,8 +215,6 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
     visibility: hidden;
   }
 
-  .post-share:hover .share-panel,
-  .post-share:focus-within .share-panel,
   .post-share[data-open] .share-panel {
     opacity: 1;
     pointer-events: auto;
@@ -293,19 +294,6 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
   }
 
   @media (max-width: 560px) {
-    .share-panel {
-      right: auto;
-      left: 50%;
-      width: calc(100vw - 2rem);
-      transform: translateX(-50%) translateY(0.35rem);
-    }
-
-    .post-share:hover .share-panel,
-    .post-share:focus-within .share-panel,
-    .post-share[data-open] .share-panel {
-      transform: translateX(-50%) translateY(0);
-    }
-
     .wechat-share {
       grid-template-columns: 1fr;
       justify-items: center;

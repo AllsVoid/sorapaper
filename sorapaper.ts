@@ -53,9 +53,23 @@ const config = {
         home: "首页",
         archive: "归档",
         tags: "标签",
+        categories: "分类",
         series: "系列",
         about: "关于",
         friends: "友链"
+      },
+      home: {
+        previousPage: "上一页",
+        nextPage: "下一页",
+        pagination: "文章分页",
+        recentUpdates: "最近更新"
+      },
+      pages: {
+        categoriesTitle: "按分类浏览文章",
+        categoriesDescription: "从感兴趣的领域开始阅读。",
+        categoryPost: "篇文章",
+        categoryPosts: "篇文章",
+        categoryEmpty: "当前语言下暂无此分类的文章。"
       },
       hero: {
         eyebrow: "欢迎来到我的空间",
@@ -66,6 +80,7 @@ const config = {
       article: {
         translationUnavailable: "当前文章暂无对应译文，语言切换会保留在当前页面。",
         postNavigation: "相邻文章",
+        relatedPosts: "相关文章",
         previousPost: "上一篇",
         nextPost: "下一篇"
       },
@@ -84,9 +99,23 @@ const config = {
         home: "Home",
         archive: "Archive",
         tags: "Tags",
+        categories: "Categories",
         series: "Series",
         about: "About",
         friends: "Friends"
+      },
+      home: {
+        previousPage: "Previous",
+        nextPage: "Next",
+        pagination: "Post pages",
+        recentUpdates: "Recently updated"
+      },
+      pages: {
+        categoriesTitle: "Browse by category",
+        categoriesDescription: "Explore the blog by subject.",
+        categoryPost: "post",
+        categoryPosts: "posts",
+        categoryEmpty: "There are no posts in this category in the selected language."
       },
       hero: {
         eyebrow: "Welcome to my space",
@@ -97,6 +126,7 @@ const config = {
       article: {
         translationUnavailable: "This post is not available in the other language yet. Switching language will keep you here.",
         postNavigation: "Adjacent posts",
+        relatedPosts: "Related posts",
         previousPost: "Previous",
         nextPost: "Next"
       },

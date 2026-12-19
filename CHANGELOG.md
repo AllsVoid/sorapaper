@@ -2,6 +2,12 @@
 
 All notable changes to SoraPaper are documented in this file.
 
+## 1.1.0 - 2026-12-19
+
+- Add bilingual category pages, static pagination, recent updates and related posts.
+- Add `pnpm run new post` for drafts and `pnpm run doctor` for local content checks.
+- Keep the share panel within the article on small screens and support keyboard dismissal.
+
 ## 1.0.2 - 2026-12-19
 
 - Reject nested encrypted blocks, encrypted directives inside Mermaid, and document-wide definitions in encrypted blocks. Use separate blocks and inline links.

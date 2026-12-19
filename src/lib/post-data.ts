@@ -3,13 +3,44 @@ import type { Locale } from "@/i18n/config";
 
 export type BlogPost = CollectionEntry<"blog">;
 
-export function getHomePostItems(posts: BlogPost[]) {
-  const pinned = posts.filter((post) => post.data.pinned);
-  const regular = posts.filter((post) => !post.data.pinned);
-  return [...pinned, ...regular].slice(0, 6).map((entry, index) => ({
+const homePageSize = 6;
+
+export function getHomePageCount(postCount: number) {
+  return Math.max(1, Math.ceil(postCount / homePageSize));
+}
+
+export function getHomePagination(postCount: number, requestedPage: number) {
+  const total = getHomePageCount(postCount);
+  const page = Math.min(requestedPage, total);
+  const path = (number: number) => number === 1 ? "/" : `/page/${number}/`;
+  return {
+    page,
+    total,
+    previous: page > 1 ? path(page - 1) : undefined,
+    next: page < total ? path(page + 1) : undefined,
+    fallback: requestedPage !== page ? path(page) : undefined
+  };
+}
+
+export function getHomePostItems(posts: BlogPost[], page = 1) {
+  const pinned = posts.filter((post) => post.data.pinned).slice(0, homePageSize);
+  const pinnedIds = new Set(pinned.map((post) => post.id));
+  const regular = posts.filter((post) => !pinnedIds.has(post.id));
+  const start = (page - 1) * homePageSize;
+  return [...pinned, ...regular].slice(start, start + homePageSize).map((entry, index) => ({
     entry,
-    featured: index === 0 || entry.data.pinned
+    featured: page === 1 && (index === 0 || entry.data.pinned)
   }));
+}
+
+export function getRecentUpdates(posts: BlogPost[]) {
+  return posts
+    .flatMap((post) => {
+      const { updatedDate, pubDate } = post.data;
+      return updatedDate && updatedDate > pubDate ? [{ post, updatedDate }] : [];
+    })
+    .sort((a, b) => b.updatedDate.getTime() - a.updatedDate.getTime())
+    .slice(0, 3);
 }
 
 export function getPostSlug(post: BlogPost) {

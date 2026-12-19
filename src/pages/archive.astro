@@ -44,7 +44,9 @@ const localeData = await Promise.all(
                         <div class="content">
                           <div class="meta">
                             <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, locale)}</time>
-                            {post.data.category && <span>{post.data.category}</span>}
+                            {post.data.category.trim() && (
+                              <a href={localizePath(locale, `/categories/${getTagSlug(post.data.category)}/`)}>{post.data.category.trim()}</a>
+                            )}
                           </div>
                           <h3><a href={getPostHref(post)}>{post.data.title}</a></h3>
                           <p>{getPostSummary(post)}</p>
@@ -238,10 +240,12 @@ const localeData = await Promise.all(
     overflow-wrap: anywhere;
   }
 
+  .meta a,
   h3 a {
     overflow-wrap: anywhere;
   }
 
+  .meta a:hover,
   h3 a:hover {
     color: var(--primary);
   }

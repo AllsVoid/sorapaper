@@ -38,6 +38,7 @@ Homepage:
 - Latest post list on the left.
 - Profile, tags and now cards on the right.
 - Sidebar moves below posts on tablet and mobile.
+- Keep the category link in the sidebar and the previous/next page links under the post list. On page one, show up to three recently revised posts below the sidebar when available.
 
 Article page:
 
@@ -58,11 +59,14 @@ Article page:
 - Generated Open Graph images should reuse the SoraPaper visual language: soft gradients, glass-like card surfaces, readable title hierarchy, restrained decorative shapes and stable 1200x630 social-card dimensions.
 - The article share panel should stay compact and optional, use the same glass card language, keep buttons keyboard accessible, and provide a QR fallback for WeChat instead of assuming platform-specific JavaScript SDK access.
 - The article license notice should appear quietly at the end of the body, use the configured CC BY 4.0 or CC BY-NC 4.0 canonical license link, and remain readable in both themes and locales.
+- Keep related links inside the reading column after adjacent-post navigation. Long titles wrap. Omit empty recommendations.
+- Anchor the share panel to the metadata row so the open and closed states fit at 375px. Escape closes it and restores focus.
 
-Archive and tags:
+Archive, categories and tags:
 
 - Archive should use a compact timeline layout instead of homepage post cards, with year markers, optional thumbnails, concise metadata and clipped summaries.
 - Use soft page headers and generous spacing.
+- Category cards show the name and localized post count. The grid collapses to one column on narrow screens. Detail pages reuse the post card.
 - Tags page uses a weighted typography cloud: larger, stronger and more saturated words indicate higher post counts, while hover/focus can reveal the exact count.
 
 About and friends:
@@ -72,13 +76,14 @@ About and friends:
 
 ## Content Model
 
-Posts are defined in `src/content.config.ts`. Required fields are `title`, `description` and `pubDate`. Optional fields provide richer theme behavior:
+Posts use the shared schema in `src/lib/content-schema.ts`. Required fields are `title`, `description` and `pubDate`. Optional fields provide richer theme behavior:
 
 - `lang`
 - `translationKey`
 - `updatedDate`
 - `tags`
 - `category`
+- `related`
 - `draft`
 - `cover`
 - `series`

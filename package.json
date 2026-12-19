@@ -1,6 +1,6 @@
 {
   "name": "sorapaper-astro-theme",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A soft, content-first Astro blog theme for long-form writing.",
   "keywords": [
     "astro",
@@ -31,7 +31,7 @@
     "tsconfig.json",
     "wrangler.jsonc",
     "pnpm-workspace.yaml",
-    "scripts/npm-package-lock.mjs",
+    "scripts/*.mjs",
     ".sorapaper-package/pnpm-lock.yaml"
   ],
   "scripts": {
@@ -39,7 +39,9 @@
     "build": "astro check && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --experimental-strip-types --test src/lib/*.test.mjs src/lib/markdown/*.test.mjs",
+    "new": "node --experimental-strip-types scripts/new.mjs",
+    "doctor": "node --experimental-strip-types scripts/doctor.mjs",
+    "test": "node --experimental-strip-types --test src/lib/*.test.mjs src/lib/markdown/*.test.mjs scripts/*.test.mjs",
     "release:check": "pnpm run check && pnpm run test && pnpm run build && npm pack --dry-run",
     "prepublishOnly": "pnpm run release:check",
     "prepack": "node scripts/npm-package-lock.mjs prepare",
@@ -54,6 +56,7 @@
     "@resvg/resvg-js": "2.6.2",
     "aplayer": "1.10.1",
     "astro": "7.0.6",
+    "github-slugger": "2.0.0",
     "hast-util-to-html": "9.0.5",
     "katex": "0.17.0",
     "mermaid": "11.16.0",

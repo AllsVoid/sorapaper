@@ -6,7 +6,10 @@ import {
   getAllSeries,
   getAllTags,
   getArchiveGroups,
+  getHomePageCount,
+  getHomePagination,
   getHomePostItems,
+  getRecentUpdates,
   getTimelineMonthGroups
 } from "./post-data.ts";
 
@@ -25,6 +28,39 @@ test("home features only the latest article when no articles are pinned", () => 
   assert.deepEqual(getHomePostItems([]), []);
   const items = getHomePostItems([post("latest"), post("older")]);
   assert.deepEqual(items.map(({ featured }) => featured), [true, false]);
+});
+
+test("pagination keeps every post once and only promotes pins on the first page", () => {
+  const posts = Array.from({ length: 13 }, (_, i) => post(String(i), { pinned: i % 2 === 0 }));
+  const items = [1, 2, 3].map((page) => getHomePostItems(posts, page));
+  assert.deepEqual(items.map((page) => page.length), [6, 6, 1]);
+  assert.deepEqual(items.flat().map(({ entry }) => entry.id),
+    ["0", "2", "4", "6", "8", "10", "1", "3", "5", "7", "9", "11", "12"]);
+  assert.ok(items[0].every(({ featured }) => featured));
+  assert.ok(items.slice(1).flat().every(({ featured }) => !featured));
+});
+
+test("pagination links use the root for page one and recover to the last available locale page", () => {
+  assert.deepEqual([0, 6, 7, 12, 13].map(getHomePageCount), [1, 1, 2, 2, 3]);
+  assert.equal(getHomePagination(6, 1).next, undefined);
+  assert.equal(getHomePagination(7, 1).next, "/page/2/");
+  assert.deepEqual(getHomePagination(13, 2), {
+    page: 2, total: 3, previous: "/", next: "/page/3/", fallback: undefined
+  });
+  assert.equal(getHomePagination(13, 3).previous, "/page/2/");
+  assert.deepEqual(getHomePagination(7, 3), {
+    page: 2, total: 2, previous: "/", next: undefined, fallback: "/page/2/"
+  });
+  assert.equal(getHomePagination(0, 3).fallback, "/");
+  assert.equal(getHomePagination(6, 2).fallback, "/");
+});
+
+test("recent updates ignore unchanged posts, sort by update date and keep the latest three", () => {
+  const unchanged = [post("missing"), post("same", { updatedDate: new Date("2026-01-01") }),
+    post("earlier", { updatedDate: new Date("2025-12-31") })];
+  assert.deepEqual(getRecentUpdates(unchanged), []);
+  const updated = [3, 5, 2, 4].map((day) => post(String(day), { updatedDate: new Date(`2026-01-0${day}`) }));
+  assert.deepEqual(getRecentUpdates([...unchanged, ...updated]).map(({ post }) => post.id), ["5", "4", "3"]);
 });
 
 test("post slugs are globally unique and translation keys are unique within a language", () => {

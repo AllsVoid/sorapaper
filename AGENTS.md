@@ -46,6 +46,7 @@ Configuration and i18n:
 Content and posts:
 
 - `src/content.config.ts`
+- `src/lib/content-schema.ts`
 - `src/content/blog/`
 - `src/content/friends/`
 - `src/lib/posts.ts`
@@ -74,8 +75,9 @@ Read only the files relevant to the current task, but inspect existing implement
 | Config merge behavior | `src/config/merge.ts` |
 | Built-in localized copy | `src/i18n/ui.ts` |
 | Locale helpers | `src/i18n/config.ts` |
-| Content schemas | `src/content.config.ts` |
-| Post helpers | `src/lib/posts.ts` |
+| Collection registration and shared schemas | `src/content.config.ts`, `src/lib/content-schema.ts` |
+| Post queries and pure data helpers | `src/lib/posts.ts`, `src/lib/post-data.ts`, `src/lib/categories.ts`, `src/lib/related.ts` |
+| Author commands | `scripts/new.mjs`, `scripts/doctor.mjs` |
 | Routes | `src/pages/` |
 | Shared layout | `src/layouts/BaseLayout.astro` |
 | Post layout | `src/layouts/PostLayout.astro` |
@@ -142,6 +144,9 @@ Current routes include:
 
 - `/`
 - `/archive/`
+- `/page/[page]/` (page 2 onward)
+- `/categories/`
+- `/categories/[category]/`
 - `/tags/`
 - `/tags/[tag]/`
 - `/series/`
@@ -211,7 +216,7 @@ Avoid:
 
 When adding or changing a post field:
 
-1. Update `src/content.config.ts`.
+1. Update the shared schema in `src/lib/content-schema.ts`. Keep loader registration in `src/content.config.ts`.
 2. Update `src/lib/posts.ts` if behavior changes.
 3. Update related layouts and components.
 4. Update example frontmatter.
@@ -393,6 +398,7 @@ Run additional scripts when available and relevant:
 ```bash
 pnpm run lint
 pnpm run test
+pnpm run doctor
 pnpm run format:check
 ```
 
@@ -496,6 +502,8 @@ Do not:
 5. Update docs.
 6. Check RSS and search if relevant.
 7. Run validation.
+
+Keep local link checks in `scripts/doctor.mjs` aligned with new static routes.
 
 ### Add an optional feature
 

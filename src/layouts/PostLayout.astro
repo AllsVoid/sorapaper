@@ -22,11 +22,12 @@ interface Props {
   previousPost?: BlogPost;
   nextPost?: BlogPost;
   seriesPosts?: BlogPost[];
+  relatedPosts: BlogPost[];
   headings: { depth: number; slug: string; text: string }[];
   Content: any;
 }
 
-const { post, locale, alternatePath, alternates, previousPost, nextPost, seriesPosts = [], headings, Content } = Astro.props;
+const { post, locale, alternatePath, alternates, previousPost, nextPost, seriesPosts = [], relatedPosts, headings, Content } = Astro.props;
 const t = getUi(locale);
 const hasMermaid = post.body?.includes(":::mermaid") ?? false;
 const hasGalleries = post.body?.includes(":::gallery") ?? false;
@@ -89,6 +90,16 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
           </a>
         )}
       </nav>
+    )}
+    {relatedPosts.length > 0 && (
+      <section class="related-posts glass" data-pagefind-ignore aria-labelledby="related-title">
+        <h2 id="related-title">{t.article.relatedPosts}</h2>
+        <ul>
+          {relatedPosts.map((item) => (
+            <li><a href={getPostHref(item)}>{item.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
     )}
     <footer class="post-footer">
       <p>{t.article.copyright}</p>
@@ -353,6 +364,34 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
 
   .post-nav-card.next {
     text-align: right;
+  }
+
+  .related-posts {
+    width: min(100%, var(--article));
+    margin: 1rem auto 0;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-md);
+  }
+
+  .related-posts h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .related-posts ul {
+    margin: 0.5rem 0 0;
+    padding-inline-start: 1.2rem;
+    color: var(--primary);
+  }
+
+  .related-posts a {
+    display: block;
+    padding-block: 0.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .related-posts a:hover {
+    text-decoration: underline;
   }
 
   .post-footer {

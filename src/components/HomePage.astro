@@ -1,0 +1,179 @@
+---
+import HeroSection from "@/components/HeroSection.astro";
+import PostCard from "@/components/PostCard.astro";
+import Sidebar from "@/components/Sidebar.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { defaultLocale, locales, localizePath } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { formatDate, getHomePagination, getHomePostItems, getPostHref, getPublishedPosts, getRecentUpdates } from "@/lib/posts";
+
+interface Props {
+  page?: number;
+}
+
+const { page = 1 } = Astro.props;
+const title = page === 1 ? undefined : `${getUi(defaultLocale).home.latestPosts} · ${page}`;
+const allPosts = await getPublishedPosts();
+const localeData = locales.map((locale) => {
+  const posts = allPosts.filter((post) => post.data.lang === locale);
+  const pager = getHomePagination(posts.length, page);
+  return {
+    locale,
+    t: getUi(locale),
+    pager,
+    items: getHomePostItems(posts, pager.page),
+    updates: page === 1 ? getRecentUpdates(posts) : []
+  };
+});
+---
+
+<BaseLayout title={title}>
+  <div class="container">
+    {localeData.map(({ locale, t, pager, items, updates }) => (
+      <div class="home-page" data-lang={locale}>
+        <HeroSection locale={locale} />
+        <section class="home-grid">
+          <div>
+            <div class="section-title">
+              <h2>{t.home.latestPosts}</h2>
+              <a href={localizePath(locale, "/archive/")}>{t.home.viewAll} →</a>
+            </div>
+            <div class="posts">
+              {items.map((item) => (
+                <PostCard post={item.entry} locale={locale} featured={page === 1 && item.featured} />
+              ))}
+            </div>
+            {(pager.total > 1 || pager.fallback) && (
+              <nav class="pagination" aria-label={t.home.pagination}>
+                {pager.previous && (
+                  <a class="pill" rel="prev" href={localizePath(locale, pager.previous)}>← {t.home.previousPage}</a>
+                )}
+                {pager.fallback ? (
+                  <a class="current pill" href={localizePath(locale, pager.fallback)}>
+                    {pager.page === 1 ? t.nav.home : `${pager.page} / ${pager.total}`}
+                  </a>
+                ) : (
+                  <span class="current muted" aria-current="page">{pager.page} / {pager.total}</span>
+                )}
+                {pager.next && (
+                  <a class="pill" rel="next" href={localizePath(locale, pager.next)}>{t.home.nextPage} →</a>
+                )}
+              </nav>
+            )}
+          </div>
+          <div class="home-sidebar">
+            <Sidebar locale={locale} />
+            {updates.length > 0 && (
+              <section class="updates glass">
+                <h2>{t.home.recentUpdates}</h2>
+                <ul>
+                  {updates.map(({ post, updatedDate }) => (
+                    <li>
+                      <a href={getPostHref(post)}>{post.data.title}</a>
+                      <time class="muted" datetime={updatedDate.toISOString()}>{formatDate(updatedDate, locale)}</time>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        </section>
+      </div>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .home-page {
+    --home-aside: clamp(15rem, 24vw, 19.5rem);
+    --home-gap: clamp(1rem, 1.6vw, 1.4rem);
+    --home-section-gap: 1rem;
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--home-aside);
+    gap: var(--home-gap);
+    align-items: start;
+  }
+
+  .section-title h2 {
+    margin: 0;
+    font-size: 1.14rem;
+  }
+
+  .section-title a {
+    color: var(--primary);
+    font-size: 0.92rem;
+  }
+
+  .section-title {
+    margin-bottom: var(--home-section-gap);
+  }
+
+  .posts,
+  .home-sidebar {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .pagination a {
+    justify-self: start;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .current {
+    grid-column: 2;
+  }
+
+  .pagination [rel="next"] {
+    justify-self: end;
+  }
+
+  .updates {
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .updates h2 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .updates ul {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .updates time {
+    display: block;
+    font-size: 0.8rem;
+  }
+
+  .updates a:hover,
+  .pagination a:hover {
+    color: var(--primary);
+  }
+
+  @media (max-width: 940px) {
+    .home-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

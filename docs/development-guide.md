@@ -28,14 +28,16 @@ SoraPaper 是一个内容优先的 Astro 博客主题。它的设计基准是：
 当前 `package.json` 脚本：
 
 ```bash
-npm install
-npm run dev
-npm run check
-npm run build
-npm run preview
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run doctor
+pnpm run check
+pnpm run test
+pnpm run build
+pnpm run preview
 ```
 
-注意：当前仓库依赖版本使用 `latest`，便于在真正开发环境中解析最新版本。正式发布主题前建议锁定版本并提交 lockfile。
+依赖使用固定版本，提交 `pnpm-lock.yaml`。日常写作见[写作指南](writing.md)。项目自检要用 `pnpm run doctor`，避免与 pnpm 自带的诊断命令混淆。
 
 ### npm 发布
 
@@ -53,6 +55,7 @@ npm run preview
 ├─ docs/
 │  ├─ design-handoff.md
 │  └─ development-guide.md
+├─ scripts/  # new.mjs、doctor.mjs 和打包脚本
 ├─ packages/
 │  └─ create-sorapaper-astro-theme/  # npm create initializer
 ├─ public/
@@ -79,7 +82,7 @@ npm run preview
 - `src/config/theme.ts`：内部默认主题配置，会被 `sorapaper.ts` 强覆盖。
 - `src/i18n/ui.ts`：内部默认本地化界面文案，会被 `sorapaper.ts.ui` 强覆盖。
 - `src/styles/global.css`：全局样式和视觉 token，是视觉一致性的核心文件。
-- `src/content.config.ts`：文章和友链的 Content Collections schema。
+- `src/content.config.ts`：注册文章和友链集合，校验规则与写作命令共享 `src/lib/content-schema.ts`。
 - `src/content/blog`：示例文章，支持 `.md` 和 `.mdx`。
 - `src/content/friends`：友链内容。
 - `src/lib/posts.ts`：文章查询、排序、slug、阅读时间、标签、归档、译文查找和相邻文章工具函数。
@@ -113,6 +116,8 @@ flowchart TD
 
 - `/`：首页，展示 Hero、最新文章、侧栏信息。
 - `/posts/[...slug]/`：文章详情页。
+- `/page/[page]/`：从第 2 页开始的首页文章列表。
+- `/categories/` 和 `/categories/[category]/`：分类总览和分类详情。
 - `/archive/`：归档页，按年份分组。
 - `/tags/`：标签总览。
 - `/tags/[tag]/`：标签详情页。
@@ -183,30 +188,7 @@ SEO 输出集中在 `src/layouts/BaseLayout.astro`：普通页面输出 canonica
 
 ## 6. 内容模型
 
-文章 collection 位于 `src/content.config.ts`：
-
-```ts
-const blog = defineCollection({
-  loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    excerpt: z.string().optional(),
-    slug: z.string().trim().min(1).optional(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    tags: z.array(z.string()).default([]),
-    category: z.string().default("Notes"),
-    draft: z.boolean().default(false),
-    cover: imageMeta.optional(),
-    ogImage: z.string().optional(),
-    series: z.string().optional(),
-    seriesOrder: z.number().int().positive().optional(),
-    toc: z.boolean().default(true),
-    pinned: z.boolean().default(false)
-  })
-});
-```
+文章和友链通过 `src/content.config.ts` 注册。字段定义在 `src/lib/content-schema.ts`，创建命令复用 slug 约束，检查命令复用完整 schema。新增字段时同步更新示例、内容测试和消费组件。
 
 推荐文章 frontmatter：
 
@@ -222,6 +204,7 @@ pubDate: 2026-07-02
 updatedDate: 2026-07-03
 tags: ["Astro", "Design"]
 category: "Frontend"
+related: ["markdown-extended-code", "markdown-extended-images"]
 draft: false
 cover:
   src: "/covers/sky.svg"
@@ -320,7 +303,7 @@ tags: ["Framework", "Frontend"]
 
 1. 在 `src/i18n/config.ts` 增加 locale 类型。
 2. 在 `sorapaper.ts` 增加完整界面文案。
-3. 在 `src/content.config.ts` 扩展 `lang` enum。
+3. 在 `src/lib/content-schema.ts` 扩展 `lang` enum。
 4. 添加对应语言文章内容。
 5. 检查导航、搜索、RSS、归档、标签页是否支持新语言显示和过滤。
 
@@ -328,14 +311,11 @@ tags: ["Framework", "Frontend"]
 
 ### 首页
 
-入口：`src/pages/index.astro`
+入口为 `src/pages/index.astro` 和 `src/pages/page/[page].astro`。两者复用 `src/components/HomePage.astro`。
 
-职责：
-
-- 调用 `getPublishedPosts(locale)` 获取当前语言文章。
-- 调用 `getPinnedPosts(locale)` 获取当前语言置顶文章。
-- 调用 `getAllTags()` 生成标签侧栏。
-- 组合 `HeroSection`、`PostCard` 和 `Sidebar`。
+- 每种语言分别排序和分页，每页 6 篇。置顶文章优先填满第一页，其余文章按时间倒序，避免重复。
+- 按两种语言的最大页数生成路由。较短的语言退回最后一个有效页面并提供该页链接。第 1 页始终是 `/`。
+- 侧栏的最近更新只在首页展示，最多列出 3 篇更新日期晚于发布日期的文章。没有符合条件的文章时省略整块。
 
 修改首页布局时注意：
 
@@ -360,12 +340,15 @@ tags: ["Framework", "Frontend"]
 - TOC 依赖 `render(post)` 返回的 `headings`。
 - `post.data.toc` 控制是否显示目录。
 - 正文样式由 `.article-content` 提供。
+- `src/lib/related.ts` 按同系列加 10 分、每个共同标签加 3 分、同分类加 2 分排序，同分按发布时间倒序。自动推荐排除上下篇、草稿、其他语言和当前文章。显式 `related` 按给定顺序优先，空数组禁用。最多显示 3 篇，推荐区不进入搜索。
+- 分享按钮通过点击、Enter 或空格打开。面板相对文章元信息行定位，Esc 关闭并归还焦点。
 
-### 归档与标签
+### 归档、分类与标签
 
 入口：
 
 - `src/pages/archive.astro`
+- `src/pages/categories/index.astro` 与 `src/pages/categories/[category].astro`
 - `src/pages/tags/index.astro`
 - `src/pages/tags/[tag].astro`
 
@@ -401,12 +384,8 @@ tags: ["Framework", "Frontend"]
 - `getAllTags(posts)`：生成标签计数和路径安全 slug；`getTagSlug(tag)` 会保留中文等 Unicode 字母数字字符，并规范化路径敏感字符。
 - `getArchiveGroups(posts)`：按年份分组文章。
 
-常见扩展：
-
-- 分类页：新增 `getAllCategories(posts)`。
-- 系列页：新增 `getSeriesGroups(posts)`。
-- 分页：新增 `paginatePosts(posts, page, pageSize)`。
-- 相邻文章：新增 `getAdjacentPosts(posts, currentPost)`。
+- `src/lib/categories.ts` 按分类 slug 汇总。同一 slug 对应不同名称时报告冲突。切换语言优先匹配相同 slug，其次按 translationKey 找唯一对应分类。缺少译文或存在歧义时显示空状态。
+- `scripts/doctor.mjs` 检查站点和本地资源。新增路由时同步更新其中的路由集合。
 
 ## 10. 交互功能
 
@@ -556,7 +535,7 @@ src/lib/comments.ts
 
 优先检查：
 
-- frontmatter 是否符合 `src/content.config.ts`。
+- frontmatter 是否符合 `src/lib/content-schema.ts`。
 - 日期是否能被 `z.coerce.date()` 解析。
 - `cover` 是否包含 `src` 和 `alt`。
 - MDX 中是否使用了未导入组件。
@@ -683,7 +662,6 @@ LLM 推荐排查顺序：
 
 中期：
 
-- 增加分类页和相关文章推荐。
 - 增加评论适配层，支持 Giscus/Twikoo/Waline。
 - 增加主题配置文档页面。
 - 增加示例站点截图和部署指南。

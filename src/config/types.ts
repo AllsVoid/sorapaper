@@ -12,7 +12,7 @@ export type LocaleCode = "zh" | "en";
 export type ArticleLicense = "cc-by-4.0" | "cc-by-nc-4.0";
 
 export interface LocaleUiConfig {
-  nav: Record<"home" | "archive" | "tags" | "series" | "about" | "friends", string>;
+  nav: Record<"home" | "archive" | "categories" | "tags" | "series" | "about" | "friends", string>;
   hero: {
     eyebrow: string;
     title: string;
@@ -22,6 +22,10 @@ export interface LocaleUiConfig {
   home: {
     latestPosts: string;
     viewAll: string;
+    previousPage: string;
+    nextPage: string;
+    pagination: string;
+    recentUpdates: string;
   };
   sidebar: {
     tags: string;
@@ -48,6 +52,7 @@ export interface LocaleUiConfig {
     wechatHint: string;
     translationUnavailable: string;
     postNavigation: string;
+    relatedPosts: string;
     previousPost: string;
     nextPost: string;
     seriesLabel: string;
@@ -61,6 +66,11 @@ export interface LocaleUiConfig {
   pages: {
     archiveTitle: string;
     archiveDescription: string;
+    categoriesTitle: string;
+    categoriesDescription: string;
+    categoryPost: string;
+    categoryPosts: string;
+    categoryEmpty: string;
     tagsTitle: string;
     tagsDescription: string;
     taggedDescription: string;

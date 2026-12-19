@@ -66,6 +66,15 @@ pnpm run build
 
 ## Write a post
 
+Create a draft with the site language and a slug derived from the title, or specify both explicitly. Existing files are never overwritten.
+
+```bash
+pnpm run new post "A quiet note" --lang en --slug notes/quiet
+pnpm run doctor
+```
+
+Edit `src/content/blog/notes/quiet.md`, fill in the description and body, then set `draft: false` to publish. Keep `run` in the doctor command to invoke the site's checks.
+
 Create a Markdown file in `src/content/blog/`. This minimal frontmatter is enough:
 
 ```yaml
@@ -74,6 +83,7 @@ title: "A quiet note"
 lang: en
 description: "A short description for readers and search engines."
 pubDate: 2026-07-17
+category: "Life"
 tags: ["Writing"]
 ---
 ```
@@ -81,6 +91,12 @@ tags: ["Writing"]
 Set `lang` explicitly. Older posts without it still default to English. Dates and archive groups use UTC. Publish at most one post per language for each `translationKey`. The build reports conflicting tag and series URLs so you can rename the affected entries.
 
 Keep encrypted blocks separate. Nested blocks, footnote definitions and link definitions inside them fail the build. Write private notes as ordinary text and use inline links to keep their contents inside the block.
+
+### Organize your posts
+
+- The home feed shows six posts per page. Older entries start at `/page/2/`. The homepage lists up to three recent updates where `updatedDate` is later than `pubDate`.
+- Browse `/categories/` from the sidebar or archive. An omitted `category` defaults to `Notes`. An empty string opts out.
+- Each post can recommend up to three posts in its language, ranked by series, tags and category. Set `related: ["en-markdown-extended-code", "en-markdown-extended-images"]` to choose slugs in order, or `related: []` to hide recommendations.
 
 Use the built-in Mermaid directive for diagrams:
 
@@ -160,6 +176,8 @@ Please search existing issues first and never include passwords, tokens, or othe
 | `pnpm dev` | Start the local preview |
 | `pnpm run check` | Run Astro type and content checks |
 | `pnpm run test` | Test post data, language switching and Markdown rendering |
+| `pnpm run new post "Title"` | Create a Markdown draft |
+| `pnpm run doctor` | Check configuration, content, internal links and local assets |
 | `pnpm run build` | Create the production site in `dist/` |
 | `pnpm run release:check` | Run the full npm release gate |
 

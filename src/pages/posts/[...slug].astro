@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
 import { locales } from "@/i18n/config";
+import { getRelatedPosts } from "@/lib/related";
 import {
   getAdjacentPosts,
   getPostAlternates,
@@ -33,11 +34,12 @@ const { post } = Astro.props;
 const locale = post.data.lang;
 const targetLocale = locale === "zh" ? "en" : "zh";
 const allPosts = await getPublishedPosts();
-const localePosts = await getPublishedPosts(locale);
+const localePosts = allPosts.filter((item) => item.data.lang === locale);
 const translatedPost = getTranslatedPost(post, allPosts, targetLocale);
 const alternatePath = translatedPost ? getPostHref(translatedPost) : undefined;
 const alternates = getPostAlternates(post, allPosts);
 const { previousPost, nextPost } = getAdjacentPosts(localePosts, post);
+const candidates = post.data.related ? localePosts : localePosts.filter((item) => item !== previousPost && item !== nextPost);
 const seriesPosts = post.data.series ? getSeriesPosts(localePosts, post.data.series) : [];
 const { Content, headings } = await render(post);
 ---
@@ -50,6 +52,7 @@ const { Content, headings } = await render(post);
   previousPost={previousPost}
   nextPost={nextPost}
   seriesPosts={seriesPosts}
+  relatedPosts={getRelatedPosts(post, candidates)}
   headings={headings}
   Content={Content}
 />

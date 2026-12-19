@@ -64,6 +64,15 @@ pnpm run build
 
 ## 写一篇文章
 
+运行以下命令可创建草稿。省略 `--lang` 时采用站点默认语言，省略 `--slug` 时根据标题生成路径。命令不会覆盖已有文章。
+
+```bash
+pnpm run new post "一则安静的笔记" --lang zh --slug notes/quiet
+pnpm run doctor
+```
+
+编辑 `src/content/blog/notes/quiet.md`，补全摘要和正文，发布前将 `draft` 改成 `false`。项目检查命令要保留 `run`，以免调用 pnpm 自带的环境诊断。
+
 在 `src/content/blog/` 创建 Markdown 文件，最小 frontmatter 如下：
 
 ```yaml
@@ -72,6 +81,7 @@ title: "一则安静的笔记"
 lang: zh
 description: "给读者和搜索引擎的简短说明。"
 pubDate: 2026-07-17
+category: "生活"
 tags: ["写作"]
 ---
 ```
@@ -79,6 +89,14 @@ tags: ["写作"]
 建议每篇文章都写明 `lang`。为兼容旧文章，省略时仍按英文处理。日期显示和归档统一使用 UTC。同一 `translationKey` 每种语言只能发布一篇。不同标签或系列生成相同网址时，构建会提示需要改名的文章。
 
 加密块不能嵌套。请把私密脚注改为块内普通文本，把引用式链接改成行内链接。脚注定义和链接定义具有全局作用域，放在加密块内会导致构建失败。
+
+### 组织文章
+
+- 首页每页 6 篇，后续页面从 `/page/2/` 开始。首页的「最近更新」最多显示 3 篇 `updatedDate` 晚于 `pubDate` 的文章。
+- 从首页侧栏或归档进入 `/categories/` 浏览分类。省略 `category` 会归入 `Notes`，空字符串表示不参加分类。
+- 文末自动推荐至多 3 篇同语言文章，参考系列、标签和分类。也可以用 `related: ["markdown-extended-code", "markdown-extended-images"]` 按文章 slug 指定顺序，或用 `related: []` 关闭推荐。
+
+更多示例见[写作指南](docs/writing.md)。
 
 使用内置 Mermaid 指令绘制图表：
 
@@ -158,6 +176,8 @@ pnpm run build
 | `pnpm dev` | 启动本地预览 |
 | `pnpm run check` | 执行 Astro 类型与内容检查 |
 | `pnpm run test` | 检查文章数据、语言切换和 Markdown 渲染 |
+| `pnpm run new post "标题"` | 创建 Markdown 草稿 |
+| `pnpm run doctor` | 检查配置、文章、站内链接和本地资源 |
 | `pnpm run build` | 将生产站点构建至 `dist/` |
 | `pnpm run release:check` | 执行完整 npm 发行检查 |
 

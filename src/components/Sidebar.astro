@@ -1,6 +1,6 @@
 ---
 import { themeConfig } from "@/config/theme";
-import type { Locale } from "@/i18n/config";
+import { localizePath, type Locale } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
 import { withBase } from "@/lib/paths";
 
@@ -78,6 +78,10 @@ function getSocialIcon(link: { label: string; icon?: string }) {
       </div>
     </dl>
   </section>
+  <a class="panel glass categories" href={localizePath(locale, "/categories/")}>
+    <strong>{t.nav.categories}</strong>
+    <span aria-hidden="true">→</span>
+  </a>
 </aside>
 
 <style>
@@ -97,6 +101,18 @@ function getSocialIcon(link: { label: string; icon?: string }) {
     display: grid;
     justify-items: center;
     text-align: center;
+  }
+
+  .categories {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .categories:hover,
+  .categories:focus-visible {
+    border-color: var(--primary);
   }
 
   img {

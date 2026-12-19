@@ -9,6 +9,7 @@ export const defaultUi = {
       home: "首页",
       archive: "归档",
       tags: "标签",
+      categories: "分类",
       series: "系列",
       about: "关于",
       friends: "友链"
@@ -20,6 +21,10 @@ export const defaultUi = {
       chips: ["Astro", "前端", "笔记"]
     },
     home: {
+      previousPage: "上一页",
+      nextPage: "下一页",
+      pagination: "文章分页",
+      recentUpdates: "最近更新",
       latestPosts: "最新文章",
       viewAll: "查看全部"
     },
@@ -48,6 +53,7 @@ export const defaultUi = {
       wechatHint: "微信扫码打开文章后，可继续转发给朋友或朋友圈。",
       translationUnavailable: "当前文章暂无对应译文，语言切换会保留在当前页面。",
       postNavigation: "相邻文章",
+      relatedPosts: "相关文章",
       previousPost: "上一篇",
       nextPost: "下一篇",
       seriesLabel: "文章系列",
@@ -62,6 +68,11 @@ export const defaultUi = {
       browseArchive: "浏览归档"
     },
     pages: {
+      categoriesTitle: "按分类浏览文章",
+      categoriesDescription: "从感兴趣的领域开始阅读。",
+      categoryPost: "篇文章",
+      categoryPosts: "篇文章",
+      categoryEmpty: "当前语言下暂无此分类的文章。",
       archiveTitle: "按年份归档所有文章",
       archiveDescription: "花园中已发布的文章。",
       tagsTitle: "按主题寻找笔记",
@@ -104,6 +115,7 @@ export const defaultUi = {
       home: "Home",
       archive: "Archive",
       tags: "Tags",
+      categories: "Categories",
       series: "Series",
       about: "About",
       friends: "Friends"
@@ -115,6 +127,10 @@ export const defaultUi = {
       chips: ["Astro", "Frontend", "Notes"]
     },
     home: {
+      previousPage: "Previous",
+      nextPage: "Next",
+      pagination: "Post pages",
+      recentUpdates: "Recently updated",
       latestPosts: "Latest Posts",
       viewAll: "View all"
     },
@@ -143,6 +159,7 @@ export const defaultUi = {
       wechatHint: "Scan with WeChat to open this post, then forward it to chats or Moments.",
       translationUnavailable: "This post is not available in the other language yet. Switching language will keep you here.",
       postNavigation: "Adjacent posts",
+      relatedPosts: "Related posts",
       previousPost: "Previous",
       nextPost: "Next",
       seriesLabel: "Article series",
@@ -157,6 +174,11 @@ export const defaultUi = {
       browseArchive: "Browse archive"
     },
     pages: {
+      categoriesTitle: "Browse by category",
+      categoriesDescription: "Explore the blog by subject.",
+      categoryPost: "post",
+      categoryPosts: "posts",
+      categoryEmpty: "There are no posts in this category in the selected language.",
       archiveTitle: "All writing, grouped by year",
       archiveDescription: "Published posts in the garden.",
       tagsTitle: "Find notes by topic",
