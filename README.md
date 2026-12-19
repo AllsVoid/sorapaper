@@ -64,6 +64,21 @@ pnpm run test
 pnpm run build
 ```
 
+## Reading and search
+
+These v1.2 options default to `true`, including on sites with older configuration files. Set individual fields to `false` in the corresponding object in `sorapaper.ts` to opt out.
+
+| Setting | Reader controls |
+| --- | --- |
+| `article.readingPreferences` | Open Reading settings below the title to preview text size, spacing, column width, typeface and background or reset them. Focus mode hides site navigation, series and contents. Press Escape or select Exit focus to return. |
+| `article.rememberProgress` | Continue the latest unfinished article from the homepage or clear the current language’s history. A direct visit offers to resume. Section links take priority. |
+| `article.lightbox` | Click a regular or gallery image, or press Enter or Space on it. Swipe, press the arrow keys or use the buttons to browse. Escape closes the preview. Linked images and Live Photos keep their original behavior. |
+| `search.rememberRecent` | Opening a result saves the search term. Clear the input to reuse or delete the last five searches. Search still works with history off. |
+
+Use Ctrl + K (⌘ + K on macOS) to open search, Up and Down to move, Enter to open a result and Escape to close. Load more results in batches of eight. Run `pnpm run build` and `pnpm preview` to test the search index.
+
+Preferences stay in the current browser, scoped to the deployment path. Focus mode lasts only for the current page. Reading and search histories are separate for each language. Progress stores up to 20 paths and reading percentages, dropping each article when you reach the end. Layout or content changes can shift the restored position. If storage is blocked, search and temporary reading adjustments still work.
+
 ## Write a post
 
 Create a draft with the site language and a slug derived from the title, or specify both explicitly. Existing files are never overwritten.

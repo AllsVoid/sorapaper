@@ -27,7 +27,7 @@ const licenseName = t.article.licenses[license];
 const [descriptionBefore, descriptionAfter = ""] = t.article.licenseDescription.split("{license}");
 ---
 
-<aside class="article-license" aria-labelledby="article-license-label">
+<aside class="article-license" aria-labelledby="article-license-label" data-pagefind-ignore>
   <div class="article-license-marks" aria-hidden="true">
     {details.marks.map((mark) => <span>{mark}</span>)}
   </div>

@@ -1,0 +1,243 @@
+---
+import type { Locale } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { getBasePath } from "@/lib/paths";
+
+interface Props {
+  locale: Locale;
+  sample: string;
+}
+
+const { locale, sample } = Astro.props;
+const t = getUi(locale).reader;
+const groups = [
+  ["size", ["small", "standard", "large"]],
+  ["spacing", ["compact", "standard", "relaxed"]],
+  ["width", ["narrow", "standard", "wide"]],
+  ["font", ["serif", "sans"]],
+  ["background", ["standard", "paper", "tinted"]]
+] as const;
+const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
+---
+
+<div data-reader data-pagefind-ignore hidden>
+  <button type="button" class="open" aria-haspopup="dialog" data-reader-open>
+    <span aria-hidden="true">Aa</span> {t.title}
+  </button>
+  <dialog aria-labelledby="reader-title">
+    <form autocomplete="off" method="dialog">
+      <header>
+        <h2 id="reader-title">{t.title}</h2>
+        <button type="submit" class="close" aria-label={t.close}>×</button>
+      </header>
+      <p class="sample" aria-hidden="true">{sample}</p>
+      {groups.map(([name, choices]) => (
+        <fieldset>
+          <legend>{t[name]}</legend>
+          <div class="options">
+            {choices.map((value) => (
+              <label>
+                <input type="radio" name={name} value={value} checked={value === "standard" || value === "serif"} />
+                <span>{t[value]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <footer>
+        <button type="button" data-reader-reset>{t.reset}</button>
+        <button type="button" class="focus" data-reader-focus>
+          <span class="enter-label">{t.focus}</span>
+          <span class="exit-label">{t.exitFocus}</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+  <button type="button" class="exit glass" data-reader-exit>{t.exitFocus}</button>
+</div>
+
+<script is:inline define:vars={{ storageKey }}>
+  // Apply validated choices before the article body is parsed.
+  const reader = document.querySelector("[data-reader]");
+  const root = document.documentElement;
+  const dialog = reader.querySelector("dialog");
+  const form = reader.querySelector("form");
+  const open = reader.querySelector("[data-reader-open]");
+  const exit = reader.querySelector("[data-reader-exit]");
+
+  function applySettings() {
+    const settings = {};
+    for (const input of form.querySelectorAll("input:checked")) {
+      const attribute = "data-reader-" + input.name;
+      if (input.defaultChecked) {
+        root.removeAttribute(attribute);
+      } else {
+        root.setAttribute(attribute, input.value);
+        settings[input.name] = input.value;
+      }
+    }
+    return settings;
+  }
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    for (const input of form.querySelectorAll("input")) {
+      if (stored?.[input.name] === input.value) input.checked = true;
+    }
+  } catch { /* Invalid or unavailable storage leaves the defaults selected. */ }
+  applySettings();
+  form.addEventListener("change", () => {
+    const settings = applySettings();
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
+  });
+  reader.querySelector("[data-reader-reset]").addEventListener("click", () => {
+    form.reset();
+    applySettings();
+    try { localStorage.removeItem(storageKey); } catch {}
+  });
+
+  function toggleFocus() {
+    dialog.close();
+    const body = document.querySelector(".article-content");
+    const before = body.getBoundingClientRect().top;
+    const focused = root.toggleAttribute("data-focus-mode");
+    if (before < 0) window.scrollBy({ top: body.getBoundingClientRect().top - before, behavior: "instant" });
+    (focused ? exit : open).focus({ preventScroll: true });
+  }
+
+  open.addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  reader.querySelector("[data-reader-focus]").addEventListener("click", toggleFocus);
+  exit.addEventListener("click", toggleFocus);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || !root.hasAttribute("data-focus-mode")) return;
+    if (!document.querySelector("dialog[open], [data-post-share][data-open]")) toggleFocus();
+  });
+  reader.hidden = false;
+</script>
+
+<style>
+  :global(html[data-reader-size="small"]) { --reader-size: 1rem; }
+  :global(html[data-reader-size="large"]) { --reader-size: 1.4rem; }
+  :global(html[data-reader-spacing="compact"]) { --reader-spacing: 1.6; }
+  :global(html[data-reader-spacing="relaxed"]) { --reader-spacing: 2.25; }
+  :global(html[data-reader-font="sans"]) { --reader-font: var(--font-sans); }
+  :global(html[data-reader-width="narrow"]) { --reader-width: clamp(35rem, 48vw, 46rem); }
+  :global(html[data-reader-width="wide"]) {
+    --reader-width: clamp(44rem, 66vw, 64rem);
+    --reader-container: 94vw;
+  }
+  @media (max-width: 760px) {
+    :global(html[data-reader-width="narrow"]) { --reader-padding: 2rem; }
+    :global(html[data-reader-width="wide"]) { --reader-padding: 1rem; }
+  }
+  :global(html[data-reader-background="paper"]) { --reader-background: var(--bg); }
+  :global(html[data-reader-background="tinted"]) {
+    --reader-background: color-mix(in srgb, var(--primary) 10%, var(--bg));
+  }
+
+  :global(html[data-focus-mode] .site-header),
+  :global(html[data-focus-mode] .article-grid .series-aside),
+  :global(html[data-focus-mode] .article-grid .toc),
+  :global(html[data-focus-mode]) .enter-label,
+  :global(html:not([data-focus-mode])) :is(.exit-label, .exit) {
+    display: none;
+  }
+  .exit {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: var(--surface-strong);
+    box-shadow: var(--shadow-soft);
+  }
+
+  button {
+    padding: 0.65rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .open {
+    padding: 0.32rem 0.62rem;
+    font-size: 0.86rem;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  .open span { font-family: var(--font-serif); }
+  button:hover, .focus { background: var(--tag); }
+  button:focus-visible, input:focus-visible + span {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  dialog {
+    width: min(26rem, 100% - 1.5rem);
+    max-height: 90dvh;
+    overscroll-behavior: contain;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--shadow-card);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 0.3); }
+  form {
+    display: grid;
+    padding: clamp(0.9rem, 4vw, 1.4rem);
+    gap: 0.85rem;
+    background: var(--surface);
+  }
+  header, footer, .options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+  h2 { margin: 0; font-size: 1.12rem; }
+  .close { width: 2.2rem; height: 2.2rem; padding: 0; font-size: 1.35rem; }
+  .sample {
+    margin: 0;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--reader-background, var(--surface));
+    font-family: var(--reader-font, var(--font-serif));
+    font-size: var(--reader-size, clamp(1.08rem, 0.55vw + 1rem, 1.24rem));
+    line-height: var(--reader-spacing, 1.95);
+    overflow-wrap: anywhere;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+  legend { float: left; width: 28%; padding: 0.55rem 0.35rem 0 0; }
+  .options {
+    padding: 0.2rem;
+    border-radius: var(--radius-sm);
+    background: var(--tag);
+    font-size: 0.86rem;
+  }
+  label { flex: 1; cursor: pointer; }
+  input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  label span {
+    display: block;
+    text-align: center;
+    padding: 0.48rem 0.15rem;
+    border-radius: calc(var(--radius-sm) - 3px);
+    overflow-wrap: anywhere;
+  }
+  input:checked + span {
+    background: var(--surface-strong);
+    font-weight: 700;
+    box-shadow: var(--shadow-soft);
+  }
+  @media (max-width: 370px) {
+    legend { float: none; width: auto; padding: 0 0 0.25rem; }
+  }
+</style>

@@ -1,127 +1,251 @@
 ---
+import { themeConfig } from "@/config/theme";
 import { ui } from "@/i18n/ui";
 import { routePath } from "@/lib/paths";
 ---
 
 <dialog class="search-dialog glass" aria-labelledby="search-label" data-search-dialog>
   <form method="dialog">
-    <button type="submit" aria-label={ui.zh.search.ariaClose}>&times;</button>
-  </form>
-  <label>
-    <span id="search-label">
+    <label id="search-label" for="search-input">
       <span data-lang="zh">{ui.zh.search.label}</span>
       <span data-lang="en">{ui.en.search.label}</span>
-    </span>
-    <input type="search" data-search-input />
-  </label>
-  <div class="results" data-search-results aria-live="polite"></div>
+    </label>
+    <button type="submit" aria-label={ui.zh.search.ariaClose}>&times;</button>
+  </form>
+  <input id="search-input" type="search" data-search-input autocomplete="off" autofocus aria-controls="search-results" />
+  <div class="summary">
+    <p role="status" data-search-status></p>
+    <button type="button" data-search-clear hidden></button>
+  </div>
+  <div class="matches">
+    <div id="search-results" data-search-results></div>
+    <button type="button" data-search-more hidden></button>
+  </div>
 </dialog>
 
-<script is:inline define:vars={{ pagefindScriptPath: routePath("/pagefind/pagefind.js"), siteBase: routePath("/"), copy: { zh: ui.zh.search, en: ui.en.search } }}>
+<script is:inline define:vars={{
+  pagefindScriptPath: routePath("/pagefind/pagefind.js"),
+  siteBase: routePath("/"),
+  rememberRecent: themeConfig.search.rememberRecent,
+  copy: { zh: ui.zh.search, en: ui.en.search }
+}}>
   const dialog = document.querySelector("[data-search-dialog]");
-  const input = document.querySelector("[data-search-input]");
-  const results = document.querySelector("[data-search-results]");
+  const input = dialog.querySelector("[data-search-input]");
+  const status = dialog.querySelector("[data-search-status]");
+  const results = dialog.querySelector("[data-search-results]");
+  const more = dialog.querySelector("[data-search-more]");
+  const clear = dialog.querySelector("[data-search-clear]");
   const triggers = document.querySelectorAll("[data-search-trigger]");
   let pagefind;
   let searchToken = 0;
 
   const getCurrentLocale = () => (document.documentElement.dataset.locale === "en" ? "en" : "zh");
-
-  const setMessage = (message) => {
-    if (!results) return;
-    results.replaceChildren();
-    const element = document.createElement("p");
-    element.className = "muted";
-    element.textContent = message;
-    results.append(element);
-  };
-
-  const renderResults = (items) => {
-    if (!results) return;
-    if (items.length === 0) {
-      setMessage(copy[getCurrentLocale()].noResults);
-      return;
-    }
-
-    results.replaceChildren();
-    for (const item of items) {
-      const link = document.createElement("a");
-      link.className = "result";
-      link.href = item.url;
-
-      const title = document.createElement("strong");
-      title.textContent = item.meta?.title ?? link.href;
-
-      const excerpt = document.createElement("span");
-      excerpt.innerHTML = item.excerpt ?? "";
-
-      link.append(title, excerpt);
-      results.append(link);
-    }
-  };
+  const recentKey = () => `sorapaper:search:${siteBase}:${getCurrentLocale()}`;
+  const recentLimit = 5;
+  const isCurrent = token => dialog.open && token === searchToken;
 
   const resetIndex = () => {
     pagefind?.destroy();
     pagefind = undefined;
   };
 
+  const readRecent = () => {
+    if (!rememberRecent) return [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(recentKey()));
+      if (Array.isArray(saved)) {
+        return saved.slice(0, recentLimit).filter(term => typeof term === "string" && term.trim());
+      }
+    } catch {}
+    return [];
+  };
+
+  const remember = (query) => {
+    if (!rememberRecent) return;
+    const others = readRecent().filter(term => term.toLowerCase() !== query.toLowerCase());
+    try {
+      localStorage.setItem(recentKey(), JSON.stringify([query, ...others].slice(0, recentLimit)));
+    } catch {}
+  };
+
+  const showRecent = (text) => {
+    const terms = readRecent();
+    status.textContent = terms.length ? text.recent : text.empty;
+    clear.hidden = !terms.length;
+    for (const term of terms) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = term;
+      button.addEventListener("click", () => {
+        input.value = term;
+        input.focus();
+        search();
+      });
+      results.append(button);
+    }
+  };
+
+  const resultLink = (item, query) => {
+    const link = document.createElement("a");
+    link.className = "result";
+    link.href = item.url;
+    link.addEventListener("click", () => remember(query));
+
+    const title = document.createElement("strong");
+    title.textContent = item.meta?.title ?? link.href;
+
+    const excerpt = document.createElement("span");
+    excerpt.innerHTML = item.excerpt ?? "";
+    link.append(title, excerpt);
+    return link;
+  };
+
+  const showBatch = async (matches, query, token, text) => {
+    if (more.ariaDisabled === "true") return;
+    more.ariaDisabled = "true";
+    status.textContent = text.loading;
+    const start = results.childElementCount;
+    try {
+      const batch = matches.slice(start, start + 8);
+      const items = await Promise.all(batch.map(result => result.data()));
+      if (!isCurrent(token)) return;
+      results.append(...items.map(item => resultLink(item, query)));
+      const shown = results.childElementCount;
+      status.textContent = text.count.replace("{shown}", shown).replace("{total}", matches.length);
+      if (start && document.activeElement === more) results.children[start].focus();
+      more.hidden = shown === matches.length;
+    } catch {
+      if (isCurrent(token)) status.textContent = text.error;
+    } finally {
+      if (isCurrent(token)) more.ariaDisabled = "false";
+    }
+  };
+
   const search = async () => {
-    const query = input?.value.trim() ?? "";
+    const query = input.value.trim();
     const token = ++searchToken;
     const locale = getCurrentLocale();
-    if (!query) setMessage(copy[locale].empty);
+    const text = copy[locale];
+    results.replaceChildren();
+    clear.hidden = more.hidden = true;
+    more.ariaDisabled = "false";
+    more.onclick = null;
+    if (!query) return showRecent(text);
 
+    status.textContent = text.loading;
     try {
       const { createInstance } = await import(pagefindScriptPath);
-      if (token !== searchToken) return;
+      if (!isCurrent(token)) return;
       // Pagefind reads html[lang] when creating an instance.
       pagefind ??= createInstance({ baseUrl: siteBase, excerptLength: 24 });
-      if (!query) return await pagefind.init();
-      const response = await pagefind.search(query, { filters: { lang: locale } });
-      if (token !== searchToken) return;
-      const items = await Promise.all(response.results.slice(0, 8).map((result) => result.data()));
-      if (token === searchToken) renderResults(items);
+      const { results: matches } = await pagefind.search(query, { filters: { lang: locale } });
+      if (!isCurrent(token)) return;
+      if (!matches.length) {
+        status.textContent = text.noResults;
+        return;
+      }
+      const loadMore = () => showBatch(matches, query, token, text);
+      more.onclick = loadMore;
+      await loadMore();
     } catch {
-      if (token !== searchToken) return;
+      if (!isCurrent(token)) return;
       resetIndex();
-      setMessage(copy[locale].error);
+      status.textContent = text.error;
     }
   };
 
   const syncLocale = () => {
     const text = copy[getCurrentLocale()];
-    triggers.forEach((trigger) => trigger.setAttribute("aria-label", text.ariaOpen));
+    triggers.forEach((trigger) => {
+      trigger.setAttribute("aria-label", text.ariaOpen);
+      trigger.setAttribute("aria-keyshortcuts", "Control+k Meta+k");
+      trigger.title = `${text.ariaOpen} (Ctrl / ⌘ K)`;
+    });
     dialog.querySelector("button").setAttribute("aria-label", text.ariaClose);
     input.placeholder = text.placeholder;
+    clear.textContent = text.clearRecent;
+    more.textContent = text.more;
   };
 
   syncLocale();
   document.addEventListener("sorapaper:locale-change", () => {
-    searchToken++;
     resetIndex();
     syncLocale();
-    if (dialog.open) search();
-  });
-  triggers.forEach((trigger) => {
-    trigger.addEventListener("click", () => {
-      input.value = "";
-      dialog.showModal();
+    if (dialog.open) {
       input.focus();
       search();
-    });
+    }
+  });
+  clear.addEventListener("click", () => {
+    try { localStorage.removeItem(recentKey()); } catch {}
+    input.focus();
+    search();
   });
 
-  dialog.addEventListener("close", () => searchToken++);
+  const openSearch = () => {
+    if (!dialog.open) {
+      input.value = "";
+      dialog.showModal();
+      search();
+    }
+    input.focus();
+  };
+  triggers.forEach(trigger => trigger.addEventListener("click", openSearch));
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return;
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
+    if (!dialog.open && document.querySelector("dialog[open]")) return;
+    if (!dialog.open && (event.target.isContentEditable || event.target.matches?.("input, textarea, select"))) return;
+    event.preventDefault();
+    openSearch();
+  });
+
+  dialog.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dialog.close();
+      return;
+    }
+    if (event.key === "Enter" && event.target === input && input.value.trim()) {
+      event.preventDefault();
+      results.firstElementChild?.click();
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const targets = [input, ...results.children];
+    if (!more.hidden) targets.push(more);
+    const index = targets.indexOf(event.target);
+    if (index < 0 || targets.length === 1) return;
+    event.preventDefault();
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    targets[(index + step + targets.length) % targets.length].focus();
+  });
+
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    searchToken++;
+    more.onclick = null;
+  });
   input.addEventListener("input", search);
 </script>
 
 <style>
   .search-dialog {
     width: min(92vw, 680px);
+    max-height: 82dvh;
+    margin: 9dvh auto auto;
+    overflow-wrap: anywhere;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     color: var(--text);
     padding: 1rem;
+  }
+
+  .search-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .search-dialog::backdrop {
@@ -129,24 +253,30 @@ import { routePath } from "@/lib/paths";
     backdrop-filter: blur(8px);
   }
 
-  form {
+  form,
+  .summary {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
   }
 
-  button {
-    width: 2rem;
-    height: 2rem;
+  .search-dialog :global(button) {
+    min-height: 2.5rem;
+    padding-inline: 0.85rem;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-md);
     background: var(--tag);
     color: var(--text);
     cursor: pointer;
   }
 
+  form button {
+    flex: 0 0 2.5rem;
+    font-size: 1.25rem;
+  }
+
   label {
-    display: grid;
-    gap: 0.65rem;
     font-weight: 700;
   }
 
@@ -156,22 +286,44 @@ import { routePath } from "@/lib/paths";
     border-radius: var(--radius-md);
     background: var(--surface-strong);
     color: var(--text);
-    outline: none;
     padding: 0.95rem 1rem;
   }
 
-  input:focus {
-    border-color: var(--primary);
+  .search-dialog :global(:focus-visible) {
+    outline: 2px solid color-mix(in srgb, var(--primary) 60%, var(--text));
+    outline-offset: 2px;
   }
 
-  .results {
-    display: grid;
+  .summary {
+    font-size: 0.9rem;
+  }
+
+  .summary p {
+    margin: 0;
+  }
+
+  .matches {
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: -0.3rem;
+    padding: 0.3rem;
+    scroll-padding: 0.3rem;
+  }
+
+  #search-results {
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.6rem;
-    margin-top: 1rem;
   }
 
-  :global(.result) {
+  [data-search-more] {
+    width: 100%;
+    margin-top: 0.6rem;
+  }
+
+  .matches :global(a) {
     display: grid;
+    width: 100%;
     gap: 0.2rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -179,16 +331,28 @@ import { routePath } from "@/lib/paths";
     padding: 0.85rem;
   }
 
-  :global(.result span) {
-    color: var(--muted);
+  .matches :global(a:is(:hover, :focus-visible)) {
+    border-color: var(--primary);
+  }
+
+  .matches :global(a span) {
+    color: color-mix(in srgb, var(--muted) 70%, var(--text));
     font-size: 0.9rem;
     line-height: 1.5;
   }
 
-  :global(.result mark) {
+  .matches :global(mark) {
     border-radius: 0.25rem;
     background: color-mix(in srgb, var(--primary) 28%, transparent);
     color: inherit;
     padding: 0 0.12em;
+  }
+
+  @media (max-width: 640px), (max-height: 520px) {
+    .search-dialog {
+      max-height: 94dvh;
+      margin-top: 3dvh;
+      padding: 0.8rem;
+    }
   }
 </style>

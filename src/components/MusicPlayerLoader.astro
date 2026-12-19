@@ -3,20 +3,18 @@ import "aplayer/dist/APlayer.min.css";
 ---
 
 <script>
-  const musicPlayers = document.querySelectorAll("[data-meting-player]");
+  import { onArticleMedia } from "@/lib/article-media";
 
-  if (musicPlayers.length > 0) {
-    async function loadMusicPlayers() {
-      try {
-        const { default: APlayer } = await import("aplayer");
-        const musicWindow = window as Window & typeof globalThis & { APlayer?: typeof APlayer };
-        musicWindow.APlayer = APlayer;
-        await import("meting/dist/Meting.min.js");
-      } catch {
-        musicPlayers.forEach((player) => player.classList.add("is-media-player-error"));
-      }
-    }
-
-    void loadMusicPlayers();
+  async function loadMusicPlayers() {
+    const { default: APlayer } = await import("aplayer");
+    const musicWindow = window as Window & typeof globalThis & { APlayer?: typeof APlayer };
+    musicWindow.APlayer = APlayer;
+    await import("meting/dist/Meting.min.js");
   }
+
+  let loading: Promise<void> | undefined;
+  onArticleMedia("[data-meting-player]", (player) => {
+    loading ??= loadMusicPlayers();
+    loading.catch(() => player.classList.add("is-media-player-error"));
+  });
 </script>

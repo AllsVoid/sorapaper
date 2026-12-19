@@ -19,15 +19,15 @@ import { ui } from "@/i18n/ui";
 </dialog>
 
 <script>
-  const mermaidBlocks = Array.from(document.querySelectorAll<HTMLElement>("[data-mermaid-block]"));
+  import { onArticleMedia } from "@/lib/article-media";
 
-  if (mermaidBlocks.length > 0) {
-    const dialog = document.querySelector<HTMLDialogElement>("[data-mermaid-dialog]");
+  const dialog = document.querySelector<HTMLDialogElement>("[data-mermaid-dialog]");
+  if (dialog) {
+    const mermaidBlocks = new Set<Element>();
     const dialogContent = dialog?.querySelector<HTMLElement>("[data-mermaid-dialog-content]");
     const dialogClose = dialog?.querySelector<HTMLButtonElement>("[data-mermaid-dialog-close]");
     let renderRun = 0;
     let renderTimer: number | undefined;
-    let renderStarted = false;
 
     function getLocale() {
       return document.documentElement.dataset.locale === "en" ? "en" : "zh";
@@ -49,7 +49,7 @@ import { ui } from "@/i18n/ui";
       const clone = svg.cloneNode(true);
       if (!(clone instanceof SVGSVGElement)) return;
       const originalId = svg.id;
-      const previewId = `-preview`;
+      const previewId = `${originalId}-preview`;
       clone.id = previewId;
       if (originalId) {
         clone.querySelectorAll("style").forEach((style) => {
@@ -135,19 +135,19 @@ import { ui } from "@/i18n/ui";
       };
     }
 
-    async function renderMermaidBlocks() {
+    async function renderMermaidBlocks(blocks: Element[]) {
       const mermaid = (await import("mermaid")).default;
-      renderRun += 1;
+      const run = ++renderRun;
       mermaid.initialize(getMermaidConfig());
 
-      for (const [index, block] of mermaidBlocks.entries()) {
+      for (const [index, block] of blocks.entries()) {
         const source = block.querySelector<HTMLElement>("[data-mermaid-source]")?.textContent?.trim();
         const target = block.querySelector<HTMLElement>("[data-mermaid-render]");
 
         if (!source || !target) continue;
 
         try {
-          const { svg, bindFunctions } = await mermaid.render(`sorapaper-mermaid-${renderRun}-${index}`, source);
+          const { svg, bindFunctions } = await mermaid.render(`sorapaper-mermaid-${run}-${index}`, source);
           target.innerHTML = svg;
           const renderedSvg = target.querySelector("svg");
           if (renderedSvg instanceof SVGSVGElement) bindZoom(renderedSvg);
@@ -164,16 +164,15 @@ import { ui } from "@/i18n/ui";
       }
     }
 
-    function startRendering() {
-      if (renderStarted) return;
-      renderStarted = true;
-      void renderMermaidBlocks();
+    function startRendering(blocks: Element[]) {
+      blocks.forEach((block) => mermaidBlocks.add(block));
+      void renderMermaidBlocks(blocks);
     }
 
     function scheduleRender() {
       window.clearTimeout(renderTimer);
       renderTimer = window.setTimeout(() => {
-        void renderMermaidBlocks();
+        void renderMermaidBlocks([...mermaidBlocks]);
       }, 80);
     }
 
@@ -185,20 +184,19 @@ import { ui } from "@/i18n/ui";
 
     if ("IntersectionObserver" in window) {
       const viewportObserver = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        viewportObserver.disconnect();
-        startRendering();
+        const visible = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target);
+        if (!visible.length) return;
+        visible.forEach((block) => viewportObserver.unobserve(block));
+        startRendering(visible);
       }, { rootMargin: "320px 0px" });
-      mermaidBlocks.forEach((block) => viewportObserver.observe(block));
+      onArticleMedia("[data-mermaid-block]", (block) => viewportObserver.observe(block));
     } else {
-      startRendering();
+      onArticleMedia("[data-mermaid-block]", (block) => startRendering([block]));
     }
 
     const themeObserver = new MutationObserver((mutations) => {
       if (mutations.some((mutation) => mutation.attributeName === "data-locale")) updateDialogLabels();
-      if (renderStarted && mutations.some((mutation) => mutation.attributeName === "data-theme" || mutation.attributeName === "data-scheme" || mutation.attributeName === "data-locale")) {
-        scheduleRender();
-      }
+      if (mermaidBlocks.size) scheduleRender();
     });
 
     themeObserver.observe(document.documentElement, {

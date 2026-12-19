@@ -1,7 +1,9 @@
 ---
 import HeroSection from "@/components/HeroSection.astro";
+import ContinueReading from "@/components/ContinueReading.astro";
 import PostCard from "@/components/PostCard.astro";
 import Sidebar from "@/components/Sidebar.astro";
+import { themeConfig } from "@/config/theme";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { defaultLocale, locales, localizePath } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
@@ -19,6 +21,7 @@ const localeData = locales.map((locale) => {
   const pager = getHomePagination(posts.length, page);
   return {
     locale,
+    posts,
     t: getUi(locale),
     pager,
     items: getHomePostItems(posts, pager.page),
@@ -29,11 +32,12 @@ const localeData = locales.map((locale) => {
 
 <BaseLayout title={title}>
   <div class="container">
-    {localeData.map(({ locale, t, pager, items, updates }) => (
+    {localeData.map(({ locale, posts, t, pager, items, updates }) => (
       <div class="home-page" data-lang={locale}>
         <HeroSection locale={locale} />
         <section class="home-grid">
           <div>
+            {page === 1 && themeConfig.article.rememberProgress && <ContinueReading posts={posts} locale={locale} />}
             <div class="section-title">
               <h2>{t.home.latestPosts}</h2>
               <a href={localizePath(locale, "/archive/")}>{t.home.viewAll} →</a>

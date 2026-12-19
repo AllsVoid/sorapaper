@@ -90,10 +90,9 @@
     const html = await decryptPayload(passphrase, payload);
     const template = document.createElement("template");
     template.innerHTML = html;
-    const unlockedContent = template.content;
-
-    document.dispatchEvent(new CustomEvent("sorapaper:content-unlocked", { detail: { root: unlockedContent } }));
-    block.replaceWith(...unlockedContent.childNodes);
+    const root = block.parentElement;
+    block.replaceWith(template.content);
+    document.dispatchEvent(new CustomEvent("sorapaper:content-unlocked", { detail: { root } }));
 
     return true;
   }

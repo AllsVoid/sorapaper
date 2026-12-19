@@ -2,6 +2,14 @@
 
 All notable changes to SoraPaper are documented in this file.
 
+## 1.2.0 - 2026-12-19
+
+- Add reading preferences, focus mode and local progress with a homepage resume link.
+- Add keyboard search, result counts, pagination and optional recent searches. Exclude article controls and navigation from the index.
+- Add a keyboard and swipe image viewer. Preserve links on gallery taps and initialize media after protected content opens.
+- Localize the article contents heading and section link labels.
+- Keep the article body visible on mobile when there are no headings to list.
+
 ## 1.1.0 - 2026-12-19
 
 - Add bilingual category pages, static pagination, recent updates and related posts.

@@ -944,7 +944,7 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
   color: var(--muted);
   font-family: var(--font-sans);
   outline: none;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .article-content .gallery-square {
@@ -1556,4 +1556,8 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
       radial-gradient(circle at 8% 8%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 34%),
       linear-gradient(135deg, var(--bg), var(--bg-soft));
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

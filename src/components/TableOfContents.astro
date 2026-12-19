@@ -1,4 +1,7 @@
 ---
+import type { Locale } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+
 interface Heading {
   depth: number;
   slug: string;
@@ -7,15 +10,17 @@ interface Heading {
 
 interface Props {
   headings: Heading[];
+  locale: Locale;
 }
 
-const { headings } = Astro.props;
+const { headings, locale } = Astro.props;
+const title = getUi(locale).article.toc;
 const visible = headings.filter((heading) => heading.depth > 1 && heading.depth < 4 && heading.slug !== "footnote-label");
 ---
 
 {visible.length > 0 && (
-  <nav class="toc glass" aria-label="Table of contents">
-    <strong>On this page</strong>
+  <nav class="toc glass" aria-label={title} data-pagefind-ignore>
+    <strong>{title}</strong>
     {visible.map((heading) => (
       <a class={`depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</a>
     ))}
@@ -29,6 +34,7 @@ const visible = headings.filter((heading) => heading.depth > 1 && heading.depth 
     display: grid;
     max-height: 80vh;
     overflow-y: auto;
+    overflow-wrap: anywhere;
     overscroll-behavior: contain;
     scrollbar-width: none;
     gap: 0.55rem;

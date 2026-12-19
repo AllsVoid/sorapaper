@@ -32,7 +32,13 @@ const config = {
     lineNumbers: false
   },
   article: {
-    license: "cc-by-4.0"
+    license: "cc-by-4.0",
+    readingPreferences: true,
+    rememberProgress: true,
+    lightbox: true
+  },
+  search: {
+    rememberRecent: true
   },
   footer: {
     startedAt: "2026-07-16T00:00:00+08:00",
@@ -84,7 +90,12 @@ const config = {
         previousPost: "上一篇",
         nextPost: "下一篇"
       },
+      reader: { title: "阅读设置", focus: "专注阅读", exitFocus: "退出专注" },
+      progress: { resume: "继续阅读", restore: "回到上次位置" },
+      lightbox: { open: "放大图片", close: "关闭图片预览" },
       search: {
+        recent: "最近搜索",
+        clearRecent: "清除记录",
         error: "暂时无法搜索，请稍后重试。",
         ariaClose: "关闭搜索"
       },
@@ -130,7 +141,12 @@ const config = {
         previousPost: "Previous",
         nextPost: "Next"
       },
+      reader: { title: "Reading settings", focus: "Focus mode", exitFocus: "Exit focus" },
+      progress: { resume: "Continue reading", restore: "Resume reading" },
+      lightbox: { open: "Enlarge image", close: "Close image preview" },
       search: {
+        recent: "Recent searches",
+        clearRecent: "Clear history",
         error: "Search is unavailable. Please try again later.",
         ariaClose: "Close search"
       },

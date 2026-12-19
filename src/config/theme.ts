@@ -34,7 +34,13 @@ export const defaultThemeConfig = {
     lineNumbers: true
   },
   article: {
-    license: "cc-by-4.0"
+    license: "cc-by-4.0",
+    readingPreferences: true,
+    rememberProgress: true,
+    lightbox: true
+  },
+  search: {
+    rememberRecent: true
   },
   footer: {},
   colorSchemes: ["paper", "sakura", "moon", "ocean"]

@@ -81,6 +81,8 @@ Read only the files relevant to the current task, but inspect existing implement
 | Routes | `src/pages/` |
 | Shared layout | `src/layouts/BaseLayout.astro` |
 | Post layout | `src/layouts/PostLayout.astro` |
+| Reading preferences and progress | `src/components/ReadingPreferences.astro`, `src/components/ReadingProgress.astro`, `src/components/ContinueReading.astro`, `src/lib/reading-progress.ts`, `src/lib/track-reading.ts` |
+| Article media and gestures | `src/lib/article-media.ts`, `src/components/ImageLightbox.astro` and media loaders |
 | Reusable components | `src/components/` |
 | Global tokens and Markdown styles | `src/styles/global.css` |
 | Social SVG icons | `public/assets/social/` |
@@ -504,6 +506,8 @@ Do not:
 7. Run validation.
 
 Keep local link checks in `scripts/doctor.mjs` aligned with new static routes.
+
+For article enhancements, check a post without headings and one with content added after unlock. Reuse `onArticleMedia` for media initialization. Keep auxiliary controls out of the Pagefind index and verify reading and search still work with storage blocked.
 
 ### Add an optional feature
 

@@ -37,6 +37,8 @@ export interface LocaleUiConfig {
   };
   article: {
     back: string;
+    toc: string;
+    copyHeading: string;
     updated: string;
     share: string;
     shareDescription: string;
@@ -62,6 +64,41 @@ export interface LocaleUiConfig {
     licenses: Record<ArticleLicense, string>;
     copyright: string;
     browseArchive: string;
+  };
+  reader: {
+    title: string;
+    close: string;
+    reset: string;
+    focus: string;
+    exitFocus: string;
+    size: string;
+    spacing: string;
+    width: string;
+    font: string;
+    background: string;
+    standard: string;
+    small: string;
+    large: string;
+    compact: string;
+    relaxed: string;
+    narrow: string;
+    wide: string;
+    serif: string;
+    sans: string;
+    paper: string;
+    tinted: string;
+  };
+  progress: {
+    resume: string;
+    clear: string;
+    restore: string;
+    dismiss: string;
+  };
+  lightbox: {
+    open: string;
+    close: string;
+    previous: string;
+    next: string;
   };
   pages: {
     archiveTitle: string;
@@ -90,6 +127,11 @@ export interface LocaleUiConfig {
     error: string;
     ariaOpen: string;
     ariaClose: string;
+    loading: string;
+    count: string;
+    more: string;
+    recent: string;
+    clearRecent: string;
   };
   footer: {
     builtWith: string;
@@ -141,6 +183,12 @@ export interface SoraPaperThemeConfig {
   };
   article: {
     license: ArticleLicense;
+    readingPreferences: boolean;
+    rememberProgress: boolean;
+    lightbox: boolean;
+  };
+  search: {
+    rememberRecent: boolean;
   };
   footer: {
     startedAt?: string;

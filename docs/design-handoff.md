@@ -39,6 +39,7 @@ Homepage:
 - Profile, tags and now cards on the right.
 - Sidebar moves below posts on tablet and mobile.
 - Keep the category link in the sidebar and the previous/next page links under the post list. On page one, show up to three recently revised posts below the sidebar when available.
+- Above the first page of posts, show at most one resume card for the active language. Omit it when there is no eligible history.
 
 Article page:
 
@@ -61,6 +62,10 @@ Article page:
 - The article license notice should appear quietly at the end of the body, use the configured CC BY 4.0 or CC BY-NC 4.0 canonical license link, and remain readable in both themes and locales.
 - Keep related links inside the reading column after adjacent-post navigation. Long titles wrap. Omit empty recommendations.
 - Anchor the share panel to the metadata row so the open and closed states fit at 375px. Escape closes it and restores focus.
+- Group sharing and reading settings together. Provide a live sample, keyboard-accessible options and reset. Preserve the original typography by default. Keep a visible exit in focus mode while hiding the sticky navigation, series and contents.
+- The article body must stay visible at mobile widths even with no headings. Progress prompts stay in flow and never override section links.
+- Image previews should use the available viewport while retaining the image ratio. Keep controls reachable, focus the original image on close, and preserve taps on linked images. A swipe must not open a link or preview.
+- Search supports Ctrl / Cmd + K, arrows, Enter and Escape. Keep the input and result count visible as the list scrolls. The clear-history action appears only when there are saved terms.
 
 Archive, categories and tags:
 

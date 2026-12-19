@@ -1,4 +1,6 @@
 <script>
+  import { onArticleMedia, onImageSwipe } from "@/lib/article-media";
+
   const galleryMessages = {
     zh: {
       gallery: "图集",
@@ -35,8 +37,6 @@
   }
 
   function initializeGallery(gallery: HTMLElement) {
-    if (gallery.dataset.galleryInitialized === "true") return;
-
     const items = Array.from(gallery.querySelectorAll<HTMLElement>("[data-gallery-item]"));
     const previousButton = gallery.querySelector<HTMLButtonElement>("[data-gallery-previous]");
     const nextButton = gallery.querySelector<HTMLButtonElement>("[data-gallery-next]");
@@ -48,10 +48,7 @@
     if (items.length === 0 || !previousButton || !nextButton || !dots || !counter || !gestureSurface) return;
 
     let current = 0;
-    let pointerStartX: number | undefined;
-    let pointerId: number | undefined;
     let wheelLocked = false;
-    let suppressClick = false;
     const dotButtons = items.map((_, index) => {
       const dot = document.createElement("button");
       dot.type = "button";
@@ -63,6 +60,7 @@
     });
 
     function show(index: number) {
+      if (items[current].contains(document.activeElement)) gallery.focus({ preventScroll: true });
       current = (index + items.length) % items.length;
 
       if (track) {
@@ -109,37 +107,7 @@
       }
     });
 
-    gestureSurface.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) return;
-      pointerStartX = event.clientX;
-      pointerId = event.pointerId;
-      gestureSurface.setPointerCapture(event.pointerId);
-    });
-
-    gestureSurface.addEventListener("pointerup", (event) => {
-      if (pointerStartX === undefined || pointerId !== event.pointerId) return;
-      const distance = event.clientX - pointerStartX;
-      pointerStartX = undefined;
-      pointerId = undefined;
-      if (Math.abs(distance) < 45) return;
-      suppressClick = true;
-      distance > 0 ? previous() : next();
-      window.setTimeout(() => {
-        suppressClick = false;
-      });
-    });
-
-    gestureSurface.addEventListener("pointercancel", () => {
-      pointerStartX = undefined;
-      pointerId = undefined;
-    });
-
-    gestureSurface.addEventListener("click", (event) => {
-      if (!suppressClick) return;
-      event.preventDefault();
-      event.stopPropagation();
-      suppressClick = false;
-    }, { capture: true });
+    onImageSwipe(gestureSurface, (step) => show(current + step));
 
     gestureSurface.addEventListener("wheel", (event) => {
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || Math.abs(event.deltaX) < 12) return;
@@ -161,17 +129,7 @@
     show(0);
   }
 
-  function initializeGalleries(root: ParentNode = document) {
-    root.querySelectorAll<HTMLElement>("[data-gallery]").forEach(initializeGallery);
-  }
-
-  initializeGalleries();
-  document.addEventListener("sorapaper:content-unlocked", (event) => {
-    const root = event instanceof CustomEvent && event.detail?.root instanceof HTMLElement
-      ? event.detail.root
-      : document;
-    initializeGalleries(root);
-  });
+  onArticleMedia("[data-gallery]", initializeGallery);
   document.addEventListener("sorapaper:locale-change", () => {
     document.querySelectorAll<HTMLElement>("[data-gallery]").forEach(updateGalleryLabels);
   });

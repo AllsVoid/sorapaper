@@ -38,6 +38,8 @@ export const defaultUi = {
     },
     article: {
       back: "返回",
+      toc: "文章目录",
+      copyHeading: "复制「{heading}」的链接",
       updated: "更新于",
       share: "分享",
       shareDescription: "复制链接、下载分享图，或分享到常用平台。",
@@ -67,6 +69,41 @@ export const defaultUi = {
       copyright: "使用 SoraPaper 写作。转载时请保留原文链接。",
       browseArchive: "浏览归档"
     },
+    reader: {
+      title: "阅读设置",
+      close: "关闭阅读设置",
+      reset: "恢复默认",
+      focus: "专注阅读",
+      exitFocus: "退出专注",
+      size: "字号",
+      spacing: "行距",
+      width: "栏宽",
+      font: "字体",
+      background: "背景",
+      standard: "默认",
+      small: "较小",
+      large: "较大",
+      compact: "紧凑",
+      relaxed: "宽松",
+      narrow: "较窄",
+      wide: "较宽",
+      serif: "衬线",
+      sans: "无衬线",
+      paper: "素纸",
+      tinted: "浅色调"
+    },
+    progress: {
+      resume: "继续阅读",
+      clear: "清除本语言的阅读记录",
+      restore: "回到上次位置",
+      dismiss: "关闭"
+    },
+    lightbox: {
+      open: "放大图片",
+      close: "关闭图片预览",
+      previous: "上一张",
+      next: "下一张"
+    },
     pages: {
       categoriesTitle: "按分类浏览文章",
       categoriesDescription: "从感兴趣的领域开始阅读。",
@@ -88,6 +125,11 @@ export const defaultUi = {
     },
     search: {
       label: "搜索文章",
+      loading: "搜索中…",
+      count: "已显示 {shown} 条，共 {total} 条",
+      more: "更多结果",
+      recent: "最近搜索",
+      clearRecent: "清除记录",
       placeholder: "Astro、设计、生活...",
       empty: "输入关键词搜索标题、摘要和正文。",
       noResults: "暂时没有匹配的文章。",
@@ -144,6 +186,8 @@ export const defaultUi = {
     },
     article: {
       back: "Back",
+      toc: "On this page",
+      copyHeading: "Copy link to {heading}",
       updated: "Updated",
       share: "Share",
       shareDescription: "Copy the link, download the social image, or share to common platforms.",
@@ -173,6 +217,41 @@ export const defaultUi = {
       copyright: "Written with SoraPaper. Please keep the original link when reposting.",
       browseArchive: "Browse archive"
     },
+    reader: {
+      title: "Reading settings",
+      close: "Close reading settings",
+      reset: "Reset",
+      focus: "Focus mode",
+      exitFocus: "Exit focus",
+      size: "Text size",
+      spacing: "Spacing",
+      width: "Width",
+      font: "Typeface",
+      background: "Surface",
+      standard: "Default",
+      small: "Small",
+      large: "Large",
+      compact: "Tight",
+      relaxed: "Loose",
+      narrow: "Narrow",
+      wide: "Wide",
+      serif: "Serif",
+      sans: "Sans serif",
+      paper: "Paper",
+      tinted: "Tinted"
+    },
+    progress: {
+      resume: "Continue reading",
+      clear: "Clear history for this language",
+      restore: "Resume reading",
+      dismiss: "Dismiss"
+    },
+    lightbox: {
+      open: "Enlarge image",
+      close: "Close image preview",
+      previous: "Previous image",
+      next: "Next image"
+    },
     pages: {
       categoriesTitle: "Browse by category",
       categoriesDescription: "Explore the blog by subject.",
@@ -194,6 +273,11 @@ export const defaultUi = {
     },
     search: {
       label: "Search posts",
+      loading: "Searching…",
+      count: "Showing {shown} of {total}",
+      more: "Show more",
+      recent: "Recent searches",
+      clearRecent: "Clear history",
       placeholder: "Astro, design, life...",
       empty: "Type to search titles, descriptions and post content.",
       noResults: "No matching posts yet.",

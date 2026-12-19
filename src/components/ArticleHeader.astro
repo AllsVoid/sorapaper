@@ -15,14 +15,14 @@ const summary = getPostSummary(post);
 ---
 
 <header class="article-header">
-  <a class="back" href={localizePath(locale)}>← {t.article.back}</a>
+  <a class="back" href={localizePath(locale)} data-pagefind-ignore>← {t.article.back}</a>
   <div class="inner">
     <div class="tags">
-      {post.data.tags.map((tag) => <a class="pill" href={localizePath(locale, `/tags/${getTagSlug(tag)}/`)}>{tag}</a>)}
+      {post.data.tags.map((tag) => <a class="pill" href={localizePath(locale, `/tags/${getTagSlug(tag)}/`)}>{tag}{" "}</a>)}
     </div>
     <h1>{post.data.title}</h1>
     <p>{summary}</p>
-    <div class="meta">
+    <div class="meta" data-pagefind-ignore>
       <time class="meta-item" datetime={post.data.pubDate.toISOString()}>
         <svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M7 3.5v2.2M17 3.5v2.2M4.75 9.1h14.5M6.8 5h10.4a2.55 2.55 0 0 1 2.55 2.55v9.65a2.55 2.55 0 0 1-2.55 2.55H6.8a2.55 2.55 0 0 1-2.55-2.55V7.55A2.55 2.55 0 0 1 6.8 5Z" />

@@ -1,0 +1,101 @@
+---
+import { getUi } from "@/i18n/ui";
+import type { Locale } from "@/i18n/config";
+import { getBasePath } from "@/lib/paths";
+import { getPostHref, type BlogPost } from "@/lib/posts";
+import { progressKey } from "@/lib/reading-progress";
+
+interface Props {
+  locale: Locale;
+  posts: BlogPost[];
+}
+
+const { locale, posts } = Astro.props;
+const t = getUi(locale).progress;
+const published = posts.map(post => [getPostHref(post), post.data.title]);
+---
+
+<div
+  class="continue-reading glass"
+  data-continue-reading={progressKey(getBasePath(), locale)}
+  data-posts={JSON.stringify(published)}
+  data-pagefind-ignore
+  hidden
+>
+  <a>
+    <span>{t.resume} · <span data-percent></span></span>
+    <strong></strong>
+  </a>
+  <button type="button">{t.clear}</button>
+</div>
+
+<script>
+  import { latestPosition, percentage, writeProgress } from "@/lib/reading-progress";
+
+  document.querySelectorAll<HTMLElement>("[data-continue-reading]").forEach(card => {
+    const key = card.dataset.continueReading!;
+    const published = new Map<string, string>(JSON.parse(card.dataset.posts!));
+    const link = card.querySelector("a")!;
+    function refresh() {
+      const latest = latestPosition(key, published);
+      card.hidden = !latest;
+      if (!latest) return;
+      link.href = `${latest.path}?resume=1`;
+      link.querySelector("strong")!.textContent = latest.title ?? "";
+      link.querySelector("[data-percent]")!.textContent = percentage(latest.ratio);
+    }
+
+    card.querySelector("button")!.addEventListener("click", () => {
+      writeProgress(key, []);
+      refresh();
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === key || event.key === null) refresh();
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) refresh();
+    });
+    refresh();
+  });
+</script>
+
+<style>
+  .continue-reading:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: var(--home-section-gap);
+    border-radius: var(--radius-lg);
+    padding: 0.9rem 1.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    flex: 1 1 15rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  strong {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--text);
+    font-size: 1rem;
+  }
+
+  button {
+    padding: 0.5rem 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+
+  button:hover,
+  a:hover strong {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+</style>

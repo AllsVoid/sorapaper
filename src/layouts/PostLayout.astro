@@ -3,14 +3,18 @@ import ArticleHeader from "@/components/ArticleHeader.astro";
 import ArticleLicense from "@/components/ArticleLicense.astro";
 import EncryptedBlockLoader from "@/components/EncryptedBlockLoader.astro";
 import GalleryLoader from "@/components/GalleryLoader.astro";
+import ImageLightbox from "@/components/ImageLightbox.astro";
 import LivePhotoLoader from "@/components/LivePhotoLoader.astro";
 import MermaidLoader from "@/components/MermaidLoader.astro";
 import MusicPlayerLoader from "@/components/MusicPlayerLoader.astro";
 import PostShare from "@/components/PostShare.astro";
+import ReadingPreferences from "@/components/ReadingPreferences.astro";
+import ReadingProgress from "@/components/ReadingProgress.astro";
 import SeriesNavigation from "@/components/SeriesNavigation.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getPostHref, getPostOgImagePngHref, type BlogPost } from "@/lib/posts";
+import { themeConfig } from "@/config/theme";
+import { getPostHref, getPostOgImagePngHref, getPostSummary, type BlogPost } from "@/lib/posts";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getUi, ui } from "@/i18n/ui";
 
@@ -61,20 +65,24 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
   )}
   <article class="container" lang={post.data.lang} data-pagefind-body data-pagefind-filter={`lang:${post.data.lang}`}>
     <ArticleHeader post={post} locale={locale}>
-      <PostShare post={post} locale={locale} />
+      <div class="article-tools">
+        <PostShare post={post} locale={locale} />
+        {themeConfig.article.readingPreferences && <ReadingPreferences locale={locale} sample={getPostSummary(post)} />}
+      </div>
     </ArticleHeader>
+    {themeConfig.article.rememberProgress && <ReadingProgress post={post} locale={locale} />}
     <div class="article-grid">
-      <div class="series-aside">
+      <div class="series-aside" data-pagefind-ignore>
         {post.data.series && seriesPosts.length > 0 && <SeriesNavigation post={post} posts={seriesPosts} locale={locale} />}
       </div>
-      <div class="article-content glass">
+      <div class="article-content glass" data-copy-heading={t.article.copyHeading}>
         <Content />
         <ArticleLicense locale={locale} />
       </div>
-      {post.data.toc ? <TableOfContents headings={headings} /> : <div></div>}
+      {post.data.toc && <TableOfContents headings={headings} locale={locale} />}
     </div>
     {(previousPost || nextPost) && (
-      <nav class="post-nav" aria-label={t.article.postNavigation}>
+      <nav class="post-nav" aria-label={t.article.postNavigation} data-pagefind-ignore>
         {previousPost ? (
           <a class="post-nav-card glass previous" href={getPostHref(previousPost)}>
             <span>{t.article.previousPost}</span>
@@ -101,11 +109,12 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
         </ul>
       </section>
     )}
-    <footer class="post-footer">
+    <footer class="post-footer" data-pagefind-ignore>
       <p>{t.article.copyright}</p>
       <a href={localizePath(locale, "/archive/")}>{t.article.browseArchive} →</a>
     </footer>
   </article>
+  {themeConfig.article.lightbox && <ImageLightbox locale={locale} />}
   <LivePhotoLoader />
   {hasGalleries && <GalleryLoader />}
   {hasMermaid && <MermaidLoader />}
@@ -173,13 +182,15 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
   function enhanceHeadingAnchors(root = document) {
     root.querySelectorAll(".article-content h2[id], .article-content h3[id], .article-content h4[id], h2[id], h3[id], h4[id]").forEach((heading) => {
       if (!(heading instanceof HTMLHeadingElement) || heading.id === "footnote-label") return;
-      if (!heading.closest(".article-content")) return;
+      const article = heading.closest(".article-content");
+      if (!article) return;
       if (heading.querySelector("[data-heading-anchor]")) return;
 
       const anchor = document.createElement("a");
       anchor.className = "heading-anchor";
       anchor.href = `#${heading.id}`;
-      anchor.setAttribute("aria-label", `Copy link to ${heading.textContent?.trim() ?? "this section"}`);
+      const title = heading.textContent?.trim() || heading.id;
+      anchor.setAttribute("aria-label", article.getAttribute("data-copy-heading")?.replace("{heading}", () => title) ?? title);
       anchor.setAttribute("data-heading-anchor", "true");
       anchor.textContent = "#";
       heading.classList.add("has-heading-anchor");
@@ -235,10 +246,10 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
   }
 
   article.container {
-    --article: clamp(42rem, 58vw, 58rem);
+    --article: var(--reader-width, clamp(42rem, 58vw, 58rem));
     --article-aside: clamp(10rem, 14vw, 14rem);
     --article-gap: clamp(0.9rem, 1.4vw, 1.4rem);
-    --container: 80vw;
+    --container: var(--reader-container, 80vw);
   }
 
   :global(.article-header) {
@@ -255,12 +266,23 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
     grid-column: 2;
   }
 
+  .article-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-inline-start: auto;
+    gap: 0.55rem;
+  }
+
   .article-content {
     border-radius: var(--radius-lg);
     grid-column: 2;
-    font-size: clamp(1.08rem, 0.55vw + 1rem, 1.24rem);
-    line-height: 1.95;
-    padding: clamp(1.4rem, 4vw, 2.8rem);
+    font-family: var(--reader-font, var(--font-serif));
+    font-size: var(--reader-size, clamp(1.08rem, 0.55vw + 1rem, 1.24rem));
+    line-height: var(--reader-spacing, 1.95);
+    background: var(--reader-background, var(--surface));
+    padding: clamp(1.4rem, 4vw, 2.8rem) var(--reader-padding, clamp(1.4rem, 4vw, 2.8rem));
+    overflow-wrap: anywhere;
   }
 
   .article-grid :global(.toc) {
@@ -425,14 +447,10 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
       display: block;
     }
 
-    .article-grid > div:last-child {
-      display: none;
-    }
-
     .article-content {
       grid-column: auto;
       min-width: 0;
-      width: 100%;
+      width: min(100%, var(--reader-width, 100%));
       order: 1;
     }
 
@@ -447,6 +465,10 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
   }
 
   @media (max-width: 640px) {
+    .article-tools {
+      flex-basis: 100%;
+    }
+
     .post-nav {
       grid-template-columns: 1fr;
     }

@@ -13,6 +13,7 @@
   updateProgress();
   document.addEventListener("scroll", updateProgress, { passive: true });
   window.addEventListener("resize", updateProgress);
+  if ("ResizeObserver" in window) new ResizeObserver(updateProgress).observe(document.body);
 </script>
 
 <style>

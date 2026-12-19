@@ -67,53 +67,189 @@ test("direct article visits seed only missing preferences and toggles choose the
   assert.equal(missing.location.href, "https://example.org/posts/current/");
 });
 
-test("search drops stale results, recreates the locale index, distinguishes errors and resets on reopen", async () => {
+const settle = () => new Promise(resolve => setImmediate(resolve));
+
+function searchPage({ search, siteBase = "/posts/", rememberRecent = true, storage = new Map() }) {
   const root = { lang: "zh", dataset: { locale: "zh" } };
-  const trigger = Object.assign(new EventTarget(), { setAttribute() {} });
-  const dialog = Object.assign(new EventTarget(), { querySelector: () => trigger, showModal() { this.open = true; } });
-  const input = Object.assign(new EventTarget(), { focus() {} });
-  const results = { replaceChildren() {}, append(item) { this.message = item.textContent; } };
+  class Element extends EventTarget {
+    children = [];
+    get childElementCount() { return this.children.length; }
+    get firstElementChild() { return this.children[0]; }
+    setAttribute(name, value) { this[name] = value; }
+    focus() { document.activeElement = this; }
+    click() { this.dispatchEvent(new Event("click")); }
+    replaceChildren() { this.children = []; }
+    append(...items) { this.children.push(...items); }
+  }
+  const trigger = new Element();
+  const controls = { input: new Element(), results: new Element(), status: new Element(), more: new Element(), clear: new Element() };
+  const selectors = new Map(Object.entries(controls).map(([key, element]) => [`[data-search-${key}]`, element]));
+  selectors.set("button", new Element());
+  const dialog = Object.assign(new Element(), {
+    querySelector: selector => selectors.get(selector),
+    showModal() { this.open = true; },
+    close() { this.open = false; this.dispatchEvent(new Event("close")); }
+  });
   const document = Object.assign(new EventTarget(), {
     documentElement: root,
-    querySelector: selector => ({ "[data-search-input]": input, "[data-search-results]": results, "[data-search-dialog]": dialog })[selector],
+    querySelector: selector => selector === "[data-search-dialog]" ? dialog : document.otherDialog,
     querySelectorAll: () => [trigger],
-    createElement: () => ({})
+    createElement: () => new Element()
   });
   const indexes = [];
-  const pending = Promise.withResolvers();
   const pagefindModule = {
     createInstance({ baseUrl }) {
       const lang = root.lang;
       indexes.push([lang, baseUrl]);
       return {
-        init() {}, destroy() {},
+        destroy() {},
         search(query, { filters }) {
-          if (query === "fail" || filters.lang !== lang) throw new Error("Search failed");
-          return lang === "zh" ? pending.promise : { results: [] };
+          if (filters.lang !== lang) throw new Error("Wrong language");
+          return search(query, lang);
         }
       };
     }
   };
-  const copy = { zh: { empty: "输入", error: "失败" }, en: { empty: "Type", noResults: "None", error: "Error" } };
-  runInline("components/SearchDialog", { document, copy, pagefindModule, siteBase: "/posts/" });
-  async function fire(element, name) {
-    element.dispatchEvent(new Event(name));
-    await new Promise(resolve => setImmediate(resolve));
+  const localStorage = {
+    getItem: key => storage.get(key),
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: key => storage.delete(key)
+  };
+  const copy = {
+    zh: { empty: "输入", error: "失败", recent: "历史", count: "{shown}/{total}", loading: "搜索中" },
+    en: { empty: "Type", noResults: "None", error: "Error" }
+  };
+  runInline("components/SearchDialog", { document, copy, pagefindModule, siteBase, rememberRecent, localStorage });
+  async function type(value) {
+    controls.input.value = value;
+    controls.input.dispatchEvent(new Event("input"));
+    await settle();
   }
-  await fire(trigger, "click");
-  input.value = "astro";
-  await fire(input, "input");
+  function press(key, modifiers = {}) {
+    const event = Object.assign(new Event("keydown", { cancelable: true }), { key, ...modifiers });
+    if (document.activeElement) Object.defineProperty(event, "target", { value: document.activeElement });
+    (dialog.open ? dialog : document).dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+  return { root, document, dialog, trigger, indexes, storage, type, press, ...controls };
+}
+
+test("search drops stale results, recreates the locale index, distinguishes errors and resets on reopen", async () => {
+  const pending = Promise.withResolvers();
+  const { root, document, trigger, dialog, indexes, input, status, type } = searchPage({
+    search(query, lang) {
+      if (query === "fail") throw new Error("Search failed");
+      return lang === "zh" ? pending.promise : { results: [] };
+    }
+  });
+  trigger.click();
+  await settle();
+  assert.equal(indexes.length, 0);
+  await type("astro");
   root.lang = root.dataset.locale = "en";
-  await fire(document, "sorapaper:locale-change");
+  document.dispatchEvent(new Event("sorapaper:locale-change"));
+  await settle();
   assert.deepEqual(indexes, [["zh", "/posts/"], ["en", "/posts/"]]);
   pending.reject(new Error("Stale"));
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(results.message, "None");
-  input.value = "fail";
-  await fire(input, "input");
-  assert.equal(results.message, "Error");
-  await fire(dialog, "close");
-  await fire(trigger, "click");
+  await settle();
+  assert.equal(status.textContent, "None");
+  await type("fail");
+  assert.equal(status.textContent, "Error");
+  dialog.close();
+  trigger.click();
   assert.equal(input.value, "");
-  assert.equal(results.message, "Type");
+  assert.equal(status.textContent, "Type");
+});
+
+test("search handles shortcuts, skips other dialogs and IME, and pages through results with focus", async () => {
+  const loaded = [];
+  const matches = Array.from({ length: 10 }, (_, i) => ({
+    data() { loaded.push(i); return { url: `/posts/${i}/` }; }
+  }));
+  const { document, dialog, input, more, results, status, type, press, storage } = searchPage({ search: () => ({ results: matches }) });
+  document.otherDialog = true;
+  assert.equal(press("k", { ctrlKey: true }), false);
+  document.otherDialog = false;
+  document.activeElement = { isContentEditable: true };
+  assert.equal(press("k", { ctrlKey: true }), false);
+  document.activeElement = null;
+  assert.equal(press("K", { metaKey: true }), true);
+  assert.equal(document.activeElement, input);
+  await type("Astro");
+  assert.equal(loaded.length, 8);
+  assert.equal(status.textContent, "8/10");
+  assert.equal(more.hidden, false);
+  assert.equal(press("Enter", { isComposing: true }), false);
+  assert.equal(storage.size, 0);
+  press("ArrowDown");
+  assert.equal(document.activeElement, results.firstElementChild);
+  press("ArrowUp");
+  assert.equal(document.activeElement, input);
+  press("Enter");
+  assert.equal(storage.size, 1);
+  press("ArrowUp");
+  assert.equal(document.activeElement, more);
+  await more.onclick();
+  assert.equal(loaded.length, 10);
+  assert.equal(status.textContent, "10/10");
+  assert.equal(more.hidden, true);
+  assert.equal(document.activeElement.href, "/posts/8/");
+  press("Escape");
+  assert.equal(dialog.open, false);
+});
+
+test("a stale result batch cannot replace a new search or its count", async () => {
+  const pending = Promise.withResolvers();
+  const { trigger, status, type, more, results } = searchPage({
+    search: query => ({ results: Array.from({ length: query === "old" ? 9 : 1 }, (_, i) => ({
+      data: () => i === 8 ? pending.promise : { url: query }
+    })) })
+  });
+  trigger.click();
+  await type("old");
+  const batch = more.onclick();
+  await type("new");
+  pending.resolve({ url: "old" });
+  await batch;
+  assert.equal(status.textContent, "1/1");
+  assert.equal(results.firstElementChild.href, "new");
+  assert.equal(results.childElementCount, 1);
+});
+
+test("only activated searches enter a bounded, isolated and clearable history", async () => {
+  const search = () => ({ results: [{ data: () => ({ url: "/posts/example/" }) }] });
+  const { trigger, storage, type, results, input, root, document, status, clear } = searchPage({ search });
+  trigger.click();
+  for (const query of ["one", "two", "three", "four", "five", "six", "FOUR"]) {
+    await type(query);
+    results.firstElementChild.click();
+  }
+  await type("");
+  assert.deepEqual(results.children.map(button => button.textContent), ["FOUR", "six", "five", "three", "two"]);
+  const other = searchPage({ search, siteBase: "/", storage });
+  other.trigger.click();
+  assert.equal(other.results.childElementCount, 0);
+  root.lang = root.dataset.locale = "en";
+  document.dispatchEvent(new Event("sorapaper:locale-change"));
+  assert.equal(status.textContent, "Type");
+  root.lang = root.dataset.locale = "zh";
+  document.dispatchEvent(new Event("sorapaper:locale-change"));
+  results.firstElementChild.click();
+  assert.equal(input.value, "FOUR");
+  await type("");
+  clear.click();
+  assert.equal(storage.size, 0);
+  assert.equal(status.textContent, "输入");
+  assert.equal(document.activeElement, input);
+
+  for (const rememberRecent of [true, false]) {
+    let accesses = 0;
+    const blocked = () => { accesses++; throw new Error("Storage blocked"); };
+    const page = searchPage({ search, rememberRecent, storage: { get: blocked, set: blocked } });
+    page.trigger.click();
+    await page.type("astro");
+    page.results.firstElementChild.click();
+    assert.equal(page.status.textContent, "1/1");
+    assert.equal(accesses > 0, rememberRecent);
+  }
 });
