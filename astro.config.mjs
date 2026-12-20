@@ -14,17 +14,18 @@ import remarkMermaid from "./src/lib/markdown/remark-mermaid.mjs";
 import remarkMediaEmbeds from "./src/lib/markdown/remark-media-embeds.mjs";
 import rehypeBasePaths from "./src/lib/markdown/rehype-base-paths.mjs";
 import rehypeEncrypted from "./src/lib/markdown/rehype-encrypted.mjs";
-import userConfig from "./sorapaper.ts";
+import remarkWikiLinks from "./src/lib/markdown/remark-wiki-links.mjs";
+import remarkCitations from "./src/lib/markdown/remark-citations.mjs";
+import rehypePostLinks from "./src/lib/markdown/rehype-post-links.mjs";
+import { themeConfig } from "./src/config/theme.ts";
+import { ui } from "./src/i18n/ui.ts";
 
-const codeBlocks = {
-  copyButton: userConfig.codeBlocks?.copyButton ?? true,
-  lineNumbers: userConfig.codeBlocks?.lineNumbers ?? true
-};
-
-const base = normalizeBase(userConfig.site?.base);
+const { codeBlocks, article, site } = themeConfig;
+const base = normalizeBase(site.base);
+const labels = { zh: ui.zh.citations, en: ui.en.citations };
 
 export default defineConfig({
-  site: userConfig.site?.url ?? "https://example.com",
+  site: site.url,
   base,
   integrations: [mdx(), sitemap()],
   vite: {
@@ -34,8 +35,15 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath, remarkGfm, remarkDirective, remarkEncrypted, remarkCallouts, remarkMediaEmbeds, remarkMermaid],
-      rehypePlugins: [rehypeKatex, [rehypeCodeBlockFrames, codeBlocks], [rehypeBasePaths, { base }], rehypeEncrypted]
+      remarkPlugins: [
+        remarkMath, remarkGfm, remarkDirective, remarkEncrypted, remarkCallouts, remarkMediaEmbeds, remarkMermaid,
+        ...(article.wikiLinks ? [remarkWikiLinks] : []),
+        [remarkCitations, { labels }]
+      ],
+      rehypePlugins: [
+        rehypeKatex, [rehypeCodeBlockFrames, codeBlocks], [rehypeBasePaths, { base }], rehypeEncrypted,
+        [rehypePostLinks, { base, backlinks: article.backlinks }]
+      ]
     }),
     shikiConfig: {
       themes: {

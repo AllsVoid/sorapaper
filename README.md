@@ -113,6 +113,14 @@ Keep encrypted blocks separate. Nested blocks, footnote definitions and link def
 - Browse `/categories/` from the sidebar or archive. An omitted `category` defaults to `Notes`. An empty string opts out.
 - Each post can recommend up to three posts in its language, ranked by series, tags and category. Set `related: ["en-markdown-extended-code", "en-markdown-extended-images"]` to choose slugs in order, or `related: []` to hide recommendations.
 
+### Link posts and cite sources
+
+In Markdown and MDX, use `[[en-markdown-extended-code]]` to link to a published post by its slug, or `[[folder/slug#heading-id|Custom text]]` to link to a section with a custom label. The build and `pnpm run doctor` report missing posts and heading IDs in Wiki links. Omit the deployment prefix from local Markdown paths. With `site.base` set to `/posts`, use `/about/` for the About page because `/posts/about/` is treated as a post link.
+
+Wiki links and ordinary Markdown links to published posts feed the article’s outgoing links and backlinks. Backlinks jump to where the link appears in the source post. Wiki link parsing and the article links panel are enabled by default. Set `article.wikiLinks` or `article.backlinks` to `false` in `sorapaper.ts` to turn off the corresponding feature.
+
+For citations, list sources under `references` in a post’s frontmatter and insert `:cite[source-id]` in the body. Citations are numbered in order of first use, with one reference entry per source. See the [English Markdown example](src/content/blog/en-markdown-extended-preview.md) for both features.
+
 Use the built-in Mermaid directive for diagrams:
 
 ```md

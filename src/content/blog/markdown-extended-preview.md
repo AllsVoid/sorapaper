@@ -1,6 +1,6 @@
 ---
 title: "Markdown 扩展语法预览（一）：内容块与交互"
-description: "预览 SoraPaper 的引用、提示、折叠、标签页与加密内容块。"
+description: "预览 SoraPaper 的文章内链、参考资料、提示、折叠、标签页与加密内容块。"
 lang: zh
 translationKey: markdown-extended-preview
 pubDate: 2026-07-07
@@ -11,9 +11,24 @@ seriesOrder: 1
 draft: false
 pinned: false
 toc: true
+references:
+  - id: astro
+    title: "在 Astro 中编写 Markdown"
+    url: https://docs.astro.build/zh-cn/guides/markdown-content/
+  - id: commonmark
+    title: CommonMark
+    url: https://commonmark.org/
 ---
 
 这个系列用于预览 SoraPaper 当前支持的 Markdown 扩展语法。本篇集中展示适合组织文章内容和交互信息的块级组件。
+
+## 文章链接与参考资料
+
+写作时，我把一篇长教程拆成几个可以独立阅读的小节。比如，想给读者补充一个术语的出处，可以直接指向[[markdown-extended-code#脚注|脚注的写法]]。想看图片排版，也可以用普通的 [Markdown 链接](/posts/markdown-extended-images/)。
+
+上面的章节链接写成 `[[markdown-extended-code#脚注|脚注的写法]]`。在目标文章的「引用本文」中，可以跳回这个例子。
+
+这篇文章使用 Astro 的 Markdown 支持 :cite[astro]。基础语法可查阅 CommonMark :cite[commonmark]。重复使用 `:cite[astro]` 时沿用第一次引用的编号 :cite[astro]。
 
 ## 引用块
 

@@ -1,5 +1,5 @@
-import userConfig from "../../sorapaper";
-import { mergeConfig } from "@/config/merge";
+import userConfig from "../../sorapaper.ts";
+import { mergeConfig } from "./merge.ts";
 import type { SoraPaperThemeConfig } from "@/config/types";
 
 export const defaultThemeConfig = {
@@ -37,7 +37,9 @@ export const defaultThemeConfig = {
     license: "cc-by-4.0",
     readingPreferences: true,
     rememberProgress: true,
-    lightbox: true
+    lightbox: true,
+    wikiLinks: true,
+    backlinks: true
   },
   search: {
     rememberRecent: true

@@ -1,4 +1,5 @@
 import { z } from "astro/zod";
+import { postSlugPattern } from "./post-slug.mjs";
 
 const imageMeta = z.object({
   src: z.string(),
@@ -6,9 +7,27 @@ const imageMeta = z.object({
 });
 
 export const postSlug = z.string().trim().min(1).regex(
-  /^[\p{L}\p{N}]+(?:[-_][\p{L}\p{N}]+)*(?:\/[\p{L}\p{N}]+(?:[-_][\p{L}\p{N}]+)*)*$/u,
+  postSlugPattern,
   "Slug segments may contain letters, numbers, hyphens and underscores, separated by single slashes."
 );
+
+const referenceText = z.string().trim().min(1);
+
+export const referencesSchema = z.array(z.object({
+  id: z.string().regex(/^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u, "Invalid reference ID."),
+  title: referenceText,
+  url: z.string().trim().regex(/^https?:\/\/[^\s\\/][^\s\\]*$/i, "Expected an absolute HTTP(S) URL.").pipe(z.url()),
+  author: referenceText.optional(),
+  year: z.number().int().positive().optional()
+})).superRefine((references, ctx) => {
+  const seen = new Set<string>();
+  references.forEach(({ id }, index) => {
+    if (seen.has(id)) {
+      ctx.addIssue({ code: "custom", path: [index, "id"], message: `Duplicate reference ID "${id}".` });
+    }
+    seen.add(id);
+  });
+});
 
 export const blogSchema = z.object({
   title: z.string(),
@@ -25,6 +44,7 @@ export const blogSchema = z.object({
   cover: imageMeta.optional(),
   ogImage: z.string().optional(),
   related: z.array(postSlug).optional(),
+  references: referencesSchema.optional(),
   series: z.string().optional(),
   seriesOrder: z.number().int().positive().optional(),
   toc: z.boolean().default(true),

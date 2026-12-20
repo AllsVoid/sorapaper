@@ -7,6 +7,7 @@ import ImageLightbox from "@/components/ImageLightbox.astro";
 import LivePhotoLoader from "@/components/LivePhotoLoader.astro";
 import MermaidLoader from "@/components/MermaidLoader.astro";
 import MusicPlayerLoader from "@/components/MusicPlayerLoader.astro";
+import PostConnections from "@/components/PostConnections.astro";
 import PostShare from "@/components/PostShare.astro";
 import ReadingPreferences from "@/components/ReadingPreferences.astro";
 import ReadingProgress from "@/components/ReadingProgress.astro";
@@ -14,6 +15,8 @@ import SeriesNavigation from "@/components/SeriesNavigation.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { themeConfig } from "@/config/theme";
+import type { PostLinks } from "@/lib/post-links";
+import "@/styles/citations.css";
 import { getPostHref, getPostOgImagePngHref, getPostSummary, type BlogPost } from "@/lib/posts";
 import { localizePath, type Locale } from "@/i18n/config";
 import { getUi, ui } from "@/i18n/ui";
@@ -27,11 +30,12 @@ interface Props {
   nextPost?: BlogPost;
   seriesPosts?: BlogPost[];
   relatedPosts: BlogPost[];
+  links: PostLinks;
   headings: { depth: number; slug: string; text: string }[];
   Content: any;
 }
 
-const { post, locale, alternatePath, alternates, previousPost, nextPost, seriesPosts = [], relatedPosts, headings, Content } = Astro.props;
+const { post, locale, alternatePath, alternates, previousPost, nextPost, seriesPosts = [], links, relatedPosts, headings, Content } = Astro.props;
 const t = getUi(locale);
 const hasMermaid = post.body?.includes(":::mermaid") ?? false;
 const hasGalleries = post.body?.includes(":::gallery") ?? false;
@@ -81,6 +85,7 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
       </div>
       {post.data.toc && <TableOfContents headings={headings} locale={locale} />}
     </div>
+    {themeConfig.article.backlinks && <PostConnections links={links} locale={locale} />}
     {(previousPost || nextPost) && (
       <nav class="post-nav" aria-label={t.article.postNavigation} data-pagefind-ignore>
         {previousPost ? (
@@ -222,6 +227,32 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
   }
 
   enhanceArticleContent();
+  // A backlink or citation can point into a tab that wasn't initially selected.
+  function revealLinkedTab() {
+    if (!location.hash) return;
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (!target?.closest(".article-content")) return;
+    let changed = false;
+    for (let panel = target.closest(".tabs-panel"); panel; panel = panel.parentElement?.closest(".tabs-panel") ?? null) {
+      const label = panel.previousElementSibling;
+      const input = label instanceof HTMLLabelElement && label.control;
+      if (input instanceof HTMLInputElement && input.matches(".tabs-input:not(:checked)")) {
+        input.checked = true;
+        changed = true;
+      }
+    }
+    if (changed) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+    }
+  }
+
+  if (document.querySelector(".article-content .tabs-panel")) {
+    revealLinkedTab();
+    window.addEventListener("hashchange", revealLinkedTab);
+  }
   document.addEventListener("sorapaper:content-unlocked", (event) => {
     const root = event instanceof CustomEvent ? event.detail?.root : undefined;
     if (root && typeof root.querySelectorAll === "function") {

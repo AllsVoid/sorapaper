@@ -1,0 +1,63 @@
+.article-content .citation {
+  font: 700 0.76em/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.article-content .citation a,
+.article-content .references a {
+  color: color-mix(in srgb, var(--primary) 40%, var(--text));
+}
+
+.article-content .citation a,
+.article-content .citation-back {
+  color: color-mix(in srgb, var(--primary) 48%, var(--text));
+  text-decoration: none;
+  padding-inline: 0.12em;
+}
+
+.article-content .references {
+  margin-top: 2.4em;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: color-mix(in srgb, var(--muted) 65%, var(--text));
+  font: 0.92rem/1.7 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.article-content .references [role="heading"] {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.article-content .references ol {
+  margin-block: 0.75rem 0;
+  padding-inline-start: 1.8rem;
+}
+
+.article-content .references li + li {
+  margin-top: 0.45rem;
+}
+
+.article-content .citation-back {
+  display: inline-block;
+  margin-inline-start: 0.35em;
+}
+
+.article-content .citation a,
+.article-content .references li {
+  scroll-margin-top: max(var(--anchor-offset), 32svh);
+  border-radius: var(--radius-sm);
+}
+
+.article-content .citation a:target,
+.article-content .references li:target {
+  background: var(--tag);
+  color: var(--text);
+}
+
+.article-content .citation a:focus-visible,
+.article-content .references :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 0.18rem;
+}

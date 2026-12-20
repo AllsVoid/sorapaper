@@ -205,6 +205,10 @@ updatedDate: 2026-07-03
 tags: ["Astro", "Design"]
 category: "Frontend"
 related: ["markdown-extended-code", "markdown-extended-images"]
+references:
+  - id: astro
+    title: "Astro 文档"
+    url: https://docs.astro.build/
 draft: false
 cover:
   src: "/covers/sky.svg"
@@ -217,14 +221,22 @@ toc: true
 ---
 ```
 
-Markdown 扩展：
+### 文章链接与参考资料
+
+- `article.wikiLinks` 默认开启。`remark-wiki-links.mjs` 将正文里的 `[[目录/slug#章节-id|标签]]` 转成普通链接。省略标签时显示 slug。ID 使用目标文章实际生成的标题锚点，精确匹配，不自动切换到译文。slug 格式与内容校验共用 `post-slug.mjs`。
+- `remark-citations.mjs` 使用 `referencesSchema` 校验可选的资料列表。正文 `:cite[astro]` 按首次出现顺序编号，同一条资料只有一个文末条目，每次引用都有独立回跳链接。仅列出用过的来源，资料列表和引用标记不进入目录或 Pagefind。加密块中禁止引用指令，错误消息不输出私密资料 ID。
+- `astro.config.mjs` 从主题默认值和双语文案读取插件选项。这些模块也会被 Node 直接导入，运行时依赖使用显式扩展名和相对路径。
+- `rehype-post-links.mjs` 在路径改写和加密后收集站内文章链接，给来源位置设置 ID，将链接记录写入 `remarkPluginFrontmatter`。不要从原始 Markdown 推导引用关系。普通链接支持根相对路径和相对当前文章的路径，不分析动态 JSX、脚本或外部网址。
+- `src/lib/post-links.ts` 的 `indexPostLinks` 同时供文章路由和 `scripts/doctor.mjs` 使用。公开文章引用不存在的 Wiki 目标、章节或资料 ID 会使构建失败。自检还会把草稿正文的缺失引用作为警告。自检用 `remark-mdx` 解析 MDX，不执行其中的代码。
+
+### 其他 Markdown 扩展
 
 - 文章支持 `:::note`、`:::info`、`:::tips`、`:::warning`、`:::success` 和 `:::error` 提示块。
 - 提示块由 `remark-directive` 解析，并通过 `src/lib/markdown/remark-callouts.mjs` 转换为 `<aside class="callout callout-{type}">`。
 - 可使用 `:::warning[自定义标题]` 覆盖默认标题。
 - `tip` 是 `tips` 的兼容别名。
 - 文章支持 `:::details[标题]` 折叠块，默认输出原生 `<details>` / `<summary>`；可用 `{open=true}` 默认展开。
-- 文章支持 `::::tabs` 包裹多个 `:::tab[标题]`，输出纯 CSS 标签页，不依赖客户端 JavaScript。
+- 文章支持 `::::tabs` 包裹多个 `:::tab[标题]`，标签切换使用纯 CSS。访问指向隐藏面板内的锚点时，文章脚本会选择对应标签页。
 - 文章可以继续使用标准 Markdown 图片语法 `![alt](src)`。
 - 代码块由 Astro/Shiki 在构建时高亮，`src/lib/markdown/code-blocks.mjs` 负责解析 fence meta、标记行号/高亮/diff，并在 rehype 阶段包裹为 Apple 风格代码窗口。支持 `title="..."`、`url="..."`、`linkText="..."`、`mark:1,3-4`、`ins:1`、`del:2`、`noLineNumbers` 和 `lineNumbers=false`。
 - `sorapaper.ts` 的 `codeBlocks.copyButton` 和 `codeBlocks.lineNumbers` 控制默认复制按钮与行号显示；旧文章无需迁移，未写 meta 的代码块会显示语言名。
@@ -330,8 +342,8 @@ tags: ["Framework", "Frontend"]
 职责：
 
 - 使用 `getStaticPaths()` 为已发布文章生成静态路由。
-- 使用 `render(post)` 渲染 Markdown/MDX。
-- 将 `post` 和 `headings` 传入 `PostLayout`。
+- 在 `getStaticPaths()` 内对每篇已发布文章调用一次 `render(post)`，统一读取 Markdown 与 MDX 的标题及插件元数据，构建双向关系。将 `post`、`headings`、`Content` 和当前文章的关系传给布局。
+- `article.backlinks` 默认开启。`PostConnections.astro` 按正文首次提及顺序列出目标，反向链接按来源文章发布时间倒序排列。按文章去重，保留首次提及的章节和回跳位置，跳过自身和草稿。关闭面板时保留 Wiki 解析与校验。
 
 布局：`src/layouts/PostLayout.astro`
 
@@ -340,7 +352,7 @@ tags: ["Framework", "Frontend"]
 - TOC 依赖 `render(post)` 返回的 `headings`。
 - `post.data.toc` 控制是否显示目录。
 - 正文样式由 `.article-content` 提供。
-- `src/lib/related.ts` 按同系列加 10 分、每个共同标签加 3 分、同分类加 2 分排序，同分按发布时间倒序。自动推荐排除上下篇、草稿、其他语言和当前文章。显式 `related` 按给定顺序优先，空数组禁用。最多显示 3 篇，推荐区不进入搜索。
+- `src/lib/related.ts` 按同系列加 10 分、每个共同标签加 3 分、同分类加 2 分排序，同分按发布时间倒序。自动推荐排除上下篇、关系面板已列出的文章、草稿、其他语言和当前文章。显式 `related` 按给定顺序优先，空数组禁用。最多显示 3 篇，推荐区不进入搜索。
 - 分享按钮通过点击、Enter 或空格打开。面板相对文章元信息行定位，Esc 关闭并归还焦点。
 - 目录组件只在存在可展示的标题时输出节点。移动端勿依靠最后一个子元素判断目录，纯正文和仅有加密标题的文章没有目录节点。
 
@@ -667,7 +679,7 @@ LLM 推荐排查顺序：
 
 短期：
 
-- 完善文章内链和引用工具。
+- 增加个人动态和项目展示页。
 
 中期：
 

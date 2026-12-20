@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
-import userConfig from "../../sorapaper";
-import { mergeConfig } from "@/config/merge";
+import userConfig from "../../sorapaper.ts";
+import { mergeConfig } from "../config/merge.ts";
 import type { UiConfig } from "@/config/types";
 
 export const defaultUi = {
@@ -56,6 +56,8 @@ export const defaultUi = {
       translationUnavailable: "当前文章暂无对应译文，语言切换会保留在当前页面。",
       postNavigation: "相邻文章",
       relatedPosts: "相关文章",
+      outgoing: "本文提及",
+      incoming: "引用本文",
       previousPost: "上一篇",
       nextPost: "下一篇",
       seriesLabel: "文章系列",
@@ -68,6 +70,10 @@ export const defaultUi = {
       },
       copyright: "使用 SoraPaper 写作。转载时请保留原文链接。",
       browseArchive: "浏览归档"
+    },
+    citations: {
+      title: "参考资料",
+      back: "返回资料 {number} 的第 {occurrence} 处引用"
     },
     reader: {
       title: "阅读设置",
@@ -204,6 +210,8 @@ export const defaultUi = {
       translationUnavailable: "This post is not available in the other language yet. Switching language will keep you here.",
       postNavigation: "Adjacent posts",
       relatedPosts: "Related posts",
+      outgoing: "Mentioned here",
+      incoming: "Linked from",
       previousPost: "Previous",
       nextPost: "Next",
       seriesLabel: "Article series",
@@ -216,6 +224,10 @@ export const defaultUi = {
       },
       copyright: "Written with SoraPaper. Please keep the original link when reposting.",
       browseArchive: "Browse archive"
+    },
+    citations: {
+      title: "References",
+      back: "Back to reference {number}, occurrence {occurrence}"
     },
     reader: {
       title: "Reading settings",

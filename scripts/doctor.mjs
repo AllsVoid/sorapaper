@@ -3,10 +3,12 @@ import { dirname, join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createMarkdownProcessor, parseFrontmatter } from "@astrojs/markdown-remark";
 import { slug } from "github-slugger";
+import remarkMdx from "remark-mdx";
 import astro from "../astro.config.mjs";
 import config from "../sorapaper.ts";
 import { blogSchema, friendsSchema } from "../src/lib/content-schema.ts";
 import { getAllCategories } from "../src/lib/categories.ts";
+import { indexPostLinks } from "../src/lib/post-links.ts";
 import { assertUniquePostRoutes, getHomePageCount, getPostSlug, getSeriesSlug, getTagSlug } from "../src/lib/post-data.ts";
 
 function readCollection(root, name, schema, errors) {
@@ -81,7 +83,8 @@ export async function diagnose(root = process.cwd()) {
     const page = post ? "/posts/" + getPostSlug(post) + "/" : "/";
     try {
       let path = decodeURIComponent(new URL(value, origin + page).pathname);
-      if (base && (path === base || path.startsWith(base + "/"))) path = path.slice(base.length) || "/";
+      if (!image && routes.has(path.replace(/\/$/, "") || "/")) return;
+      if (base && value.startsWith("/") && (path === base || path.startsWith(base + "/"))) path = path.slice(base.length) || "/";
       if (path.split(/[\\/]/).includes("..")) throw new Error("Invalid path");
       if (!image && routes.has(path.replace(/\/$/, "") || "/")) return;
       if (isFile(join(root, "public", path))) return;
@@ -107,7 +110,7 @@ export async function diagnose(root = process.cwd()) {
       if (props["data-encrypted-passphrase"]) warnings.push(post.id + ": inline encryption password in source.");
       return;
     }
-    if (node.tagName === "a") checkUrl(props.href, post.id, post);
+    if (node.tagName === "a" && !props["data-wiki-link"]) checkUrl(props.href, post.id, post);
     if (node.tagName === "img") checkUrl(props.src, post.id, post, true);
     if (props?.["data-video-src"]) checkUrl(props["data-video-src"], post.id, post, true);
     if (node.tagName === "meting-js") checkUrl(props.cover, post.id, post, true);
@@ -116,11 +119,18 @@ export async function diagnose(root = process.cwd()) {
 
   // Inspect authored paths before encryption and check the plugin's missing-key fallback afterwards.
   const options = astro.markdown.processor.options;
-  const processor = await createMarkdownProcessor({
+  const processorOptions = {
     ...options,
     syntaxHighlight: false,
-    rehypePlugins: [() => (tree, file) => inspect(tree, file.data.astro.frontmatter), ...options.rehypePlugins]
+    rehypePlugins: [() => (tree, file) => inspect(tree, file.data.astro.frontmatter.sourcePost), ...options.rehypePlugins]
+  };
+  const markdown = await createMarkdownProcessor(processorOptions);
+  // Parse MDX syntax without evaluating author code or interpreting expression strings as links.
+  const mdx = await createMarkdownProcessor({
+    ...processorOptions,
+    remarkPlugins: [remarkMdx, ...options.remarkPlugins]
   });
+  const documents = [];
   for (const post of entries) {
     const { data, id } = post;
     checkUrl(data.cover?.src, id, post, true);
@@ -131,7 +141,12 @@ export async function diagnose(root = process.cwd()) {
       }
     }
     try {
-      const { code } = await processor.render(post.content, { frontmatter: { id, data } });
+      const processor = id.endsWith(".mdx") ? mdx : markdown;
+      const { code, metadata } = await processor.render(post.content, {
+        fileURL: pathToFileURL(join(root, "src/content/blog", id)),
+        frontmatter: { ...data, sourcePost: post }
+      });
+      documents.push({ post, headings: metadata.headings, remarkPluginFrontmatter: metadata.frontmatter });
       if (code.includes('class="encrypted-block is-unconfigured"')) {
         errors.push(id + ": missing passphrase for :::encrypted.");
       }
@@ -139,6 +154,9 @@ export async function diagnose(root = process.cwd()) {
       errors.push(id + ": " + error.message);
     }
   }
+  const diagnostics = indexPostLinks(documents, astro.base);
+  errors.push(...diagnostics.errors);
+  warnings.push(...diagnostics.warnings);
   return { warnings, errors, count: entries.length };
 }
 

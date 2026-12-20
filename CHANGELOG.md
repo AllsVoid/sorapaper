@@ -2,6 +2,13 @@
 
 All notable changes to SoraPaper are documented in this file.
 
+## 1.3.0 - 2026-12-20
+
+- Add Wiki links with optional section IDs and labels, plus a two-way links panel for published posts.
+- Add numbered citations and a reference list with links back to each occurrence.
+- Validate Wiki targets, headings and citations during static builds and in `pnpm run doctor`. Parse MDX without evaluating expressions in doctor.
+- Keep linked headings and citations clear of sticky navigation on small screens and reveal deep links inside tabs.
+
 ## 1.2.0 - 2026-12-19
 
 - Add reading preferences, focus mode and local progress with a homepage resume link.

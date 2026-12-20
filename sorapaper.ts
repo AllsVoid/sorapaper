@@ -35,7 +35,9 @@ const config = {
     license: "cc-by-4.0",
     readingPreferences: true,
     rememberProgress: true,
-    lightbox: true
+    lightbox: true,
+    wikiLinks: true,
+    backlinks: true
   },
   search: {
     rememberRecent: true
@@ -87,9 +89,12 @@ const config = {
         translationUnavailable: "当前文章暂无对应译文，语言切换会保留在当前页面。",
         postNavigation: "相邻文章",
         relatedPosts: "相关文章",
+        outgoing: "本文提及",
+        incoming: "引用本文",
         previousPost: "上一篇",
         nextPost: "下一篇"
       },
+      citations: { title: "参考资料", back: "返回资料 {number} 的第 {occurrence} 处引用" },
       reader: { title: "阅读设置", focus: "专注阅读", exitFocus: "退出专注" },
       progress: { resume: "继续阅读", restore: "回到上次位置" },
       lightbox: { open: "放大图片", close: "关闭图片预览" },
@@ -138,9 +143,12 @@ const config = {
         translationUnavailable: "This post is not available in the other language yet. Switching language will keep you here.",
         postNavigation: "Adjacent posts",
         relatedPosts: "Related posts",
+        outgoing: "Mentioned here",
+        incoming: "Linked from",
         previousPost: "Previous",
         nextPost: "Next"
       },
+      citations: { title: "References", back: "Back to reference {number}, occurrence {occurrence}" },
       reader: { title: "Reading settings", focus: "Focus mode", exitFocus: "Exit focus" },
       progress: { resume: "Continue reading", restore: "Resume reading" },
       lightbox: { open: "Enlarge image", close: "Close image preview" },

@@ -41,6 +41,25 @@ draft: true
 
 译文使用相同的 `translationKey` 和不同的 slug。比如英文版可用 `lang: en`、`translationKey: rain` 和 `slug: notes/rain-en`。每个翻译键在同一种语言里只能发布一次。
 
+## 链接文章与引用资料
+
+在 Markdown 或 MDX 正文中，用 `[[zh-astro-theme-design]]` 链接已发布的文章，显示文字默认是 slug。用 `[[zh-astro-theme-design#设计原则|设计原则]]` 跳到具体章节并指定显示文字。目标必须使用准确的 slug，可以包含目录。译文有各自的 slug，链接始终指向指定版本。文章或标题锚点不存在时，构建和 `pnpm run doctor` 会报错。要原样展示双括号，可以写成行内代码或在第一个左括号前加反斜杠，如 `\[[示例]]`。
+
+普通 Markdown 链接（如 `[主题设计](/posts/zh-astro-theme-design/)`）也会计入文章关系。文末的「本文提及」收集指向其他文章的链接，「引用本文」可以跳回来源文章的引用处。重复链接只保留第一次提及的位置和目标章节。自我链接、草稿以及代码或加密块中的链接不会出现在面板里。Wiki 链接解析和文末面板默认开启，可在 `sorapaper.ts` 中分别将 `article.wikiLinks` 和 `article.backlinks` 设为 `false`。
+
+站内路径从站点根目录开始写，省略部署前缀。尤其是 `site.base` 为 `/posts` 时，关于页请写 `/about/`，因为 `/posts/about/` 会被当作文章链接。
+
+在 frontmatter 中登记可选的 `references`，再用 `:cite[astro]` 引用该条资料。
+
+```yaml
+references:
+  - id: astro
+    title: Astro 文档
+    url: https://docs.astro.build/
+```
+
+每条资料需要独立的 `id`、`title` 和 HTTP(S) 格式的 `url`，还可以填写 `author` 和 `year`。正文按首次引用顺序编号，多次引用同一资料使用同一编号。文末的参考资料附有返回正文引用位置的链接。请在加密块中使用普通文字或行内链接。
+
 ## Markdown 扩展示例
 
 > [!TIP]
@@ -48,7 +67,7 @@ draft: true
 
 | 需要的内容 | 示例文件 |
 |---|---|
-| 引用、提示、折叠、标签页、局部加密 | [内容块](../src/content/blog/markdown-extended-preview.md) |
+| 引语、提示、折叠、标签页、局部加密、Wiki 链接、参考资料 | [内容块](../src/content/blog/markdown-extended-preview.md) |
 | 代码高亮、公式、Mermaid | [代码和公式](../src/content/blog/markdown-extended-code.md) |
 | 画廊和实况照片 | [图片](../src/content/blog/markdown-extended-images.md) |
 | 音乐和视频嵌入 | [媒体](../src/content/blog/markdown-extended-media.md) |

@@ -111,7 +111,13 @@ tags: ["写作"]
 - 从首页侧栏或归档进入 `/categories/` 浏览分类。省略 `category` 会归入 `Notes`，空字符串表示不参加分类。
 - 文末自动推荐至多 3 篇同语言文章，参考系列、标签和分类。也可以用 `related: ["markdown-extended-code", "markdown-extended-images"]` 按文章 slug 指定顺序，或用 `related: []` 关闭推荐。
 
-更多示例见[写作指南](docs/writing.md)。
+### 链接文章与引用资料
+
+在 Markdown 或 MDX 正文中，用 `[[markdown-extended-code]]` 按 slug 链接已发布的文章，或用 `[[目录/slug#锚点-id|自定义文字]]` 链接指定章节。Wiki 链接找不到目标文章或章节时，构建和 `pnpm run doctor` 会报错。
+
+Wiki 链接和指向已发布文章的普通 Markdown 链接会出现在文末的「本文提及」与「引用本文」中。反向链接可以跳回来源文章的引用位置。Wiki 链接解析和文章关系面板默认开启，可在 `sorapaper.ts` 中将 `article.wikiLinks` 或 `article.backlinks` 设为 `false`，分别关闭对应功能。
+
+在 frontmatter 的 `references` 中登记资料，在正文用 `:cite[资料-id]` 引用。引用按首次出现顺序编号，同一资料在文末只列一次。完整写法见[写作指南](docs/writing.md#链接文章与引用资料)。
 
 使用内置 Mermaid 指令绘制图表：
 

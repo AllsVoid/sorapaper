@@ -160,6 +160,7 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
 }
 
 .article-content {
+  --anchor-offset: 7rem;
   width: min(100%, var(--article));
   margin-inline: auto;
   font-family: var(--font-serif);
@@ -173,7 +174,14 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
   margin-bottom: 0.75em;
   font-family: var(--font-sans);
   line-height: 1.3;
-  scroll-margin-top: 7rem;
+}
+
+@media (max-width: 900px) {
+  .article-content { --anchor-offset: 10rem; }
+}
+
+.article-content :where(h1, h2, h3, h4, h5, h6, .footnotes li, [data-footnote-ref]) {
+  scroll-margin-top: var(--anchor-offset);
 }
 
 .article-content .heading-anchor {
@@ -226,6 +234,26 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
   text-decoration: underline;
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.18em;
+}
+
+.article-content a[data-wiki-link] {
+  color: color-mix(in srgb, var(--primary) 52%, var(--text));
+  text-decoration-style: dotted;
+}
+
+.article-content a[data-wiki-link]:is(:hover, :focus-visible) {
+  text-decoration-style: solid;
+}
+
+.article-content a[id^="sp:mention:"] {
+  scroll-margin-top: max(var(--anchor-offset), 32svh);
+}
+
+.article-content a[id^="sp:mention:"]:target {
+  background: var(--tag);
+  color: var(--text);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .article-content code {

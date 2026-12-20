@@ -61,6 +61,8 @@ Article page:
 - The article share panel should stay compact and optional, use the same glass card language, keep buttons keyboard accessible, and provide a QR fallback for WeChat instead of assuming platform-specific JavaScript SDK access.
 - The article license notice should appear quietly at the end of the body, use the configured CC BY 4.0 or CC BY-NC 4.0 canonical license link, and remain readable in both themes and locales.
 - Keep related links inside the reading column after adjacent-post navigation. Long titles wrap. Omit empty recommendations.
+- Put mentioned posts and backlinks before adjacent-post navigation. Use one quiet card with a count for each nonempty direction. Stack columns on narrow screens and wrap long titles. Keep automatically recommended posts distinct from links already in the card.
+- Use a subtle dotted underline on Wiki links and compact, numbered superscripts for citations. Reference entries include a separate return link per occurrence. Highlight the target and leave room above it for sticky navigation on desktop and mobile.
 - Anchor the share panel to the metadata row so the open and closed states fit at 375px. Escape closes it and restores focus.
 - Group sharing and reading settings together. Provide a live sample, keyboard-accessible options and reset. Preserve the original typography by default. Keep a visible exit in focus mode while hiding the sticky navigation, series and contents.
 - The article body must stay visible at mobile widths even with no headings. Progress prompts stay in flow and never override section links.
@@ -89,6 +91,7 @@ Posts use the shared schema in `src/lib/content-schema.ts`. Required fields are 
 - `tags`
 - `category`
 - `related`
+- `references`
 - `draft`
 - `cover`
 - `series`

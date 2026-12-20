@@ -77,3 +77,20 @@ test("doctor reports missing encryption keys without flagging examples", async (
   const { errors } = await diagnose(root);
   assert.match(errors.join("\n"), /locked.md: missing passphrase/);
 });
+
+test("doctor validates Markdown and MDX mentions and citations without running expressions", async (t) => {
+  const root = fixture(t);
+  post(root, "target.md", "slug: notes/topic", "## A section");
+  post(root, "source.mdx", "lang: en", [
+    'export const sample = "[[example]]"',
+    '{"[[expression]]"}',
+    "[[notes/topic#a-section|Read]] [[notes/topic#missing]] [[draft]] :cite[unknown]"
+  ].join("\n\n"));
+  post(root, "draft.md", "draft: true", "[[work-in-progress]]");
+  const { errors, warnings } = await diagnose(root);
+  assert.equal(errors.filter(message => message.startsWith("source.mdx:")).length, 3, errors.join("\n"));
+  assert.match(errors.join("\n"), /source.mdx: missing Wiki heading: notes\/topic#missing/);
+  assert.match(errors.join("\n"), /source.mdx: missing published Wiki target: draft/);
+  assert.match(errors.join("\n"), /source.mdx: .*Unknown reference ID/);
+  assert.match(warnings.join("\n"), /draft.md: missing published Wiki target: work-in-progress/);
+});

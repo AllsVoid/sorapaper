@@ -1,7 +1,8 @@
 ---
 import { render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
-import { locales } from "@/i18n/config";
+import { themeConfig } from "@/config/theme";
+import { indexPostLinks } from "@/lib/post-links";
 import { getRelatedPosts } from "@/lib/related";
 import {
   getAdjacentPosts,
@@ -14,23 +15,19 @@ import {
 } from "@/lib/posts";
 
 export async function getStaticPaths() {
-  const paths: Array<{
-    params: { slug: string };
-    props: { post: Awaited<ReturnType<typeof getPublishedPosts>>[number] };
-  }> = [];
-  for (const locale of locales) {
-    const posts = await getPublishedPosts(locale);
-    paths.push(
-      ...posts.map((post) => ({
-        params: { slug: getPostSlug(post) },
-        props: { post }
-      }))
-    );
-  }
-  return paths;
+  const posts = await getPublishedPosts();
+  // MDX exposes plugin metadata only through render(), not the collection's cached HTML.
+  const documents = await Promise.all(posts.map(async (post) => ({ post, ...await render(post) })));
+  const { links, errors } = indexPostLinks(documents, themeConfig.site.base);
+  if (errors.length) throw new Error(errors.join("\n"));
+
+  return documents.map(({ post, headings, Content }) => {
+    const slug = getPostSlug(post);
+    return { params: { slug }, props: { post, headings, Content, links: links.get(slug)! } };
+  });
 }
 
-const { post } = Astro.props;
+const { post, headings, Content, links } = Astro.props;
 const locale = post.data.lang;
 const targetLocale = locale === "zh" ? "en" : "zh";
 const allPosts = await getPublishedPosts();
@@ -39,9 +36,11 @@ const translatedPost = getTranslatedPost(post, allPosts, targetLocale);
 const alternatePath = translatedPost ? getPostHref(translatedPost) : undefined;
 const alternates = getPostAlternates(post, allPosts);
 const { previousPost, nextPost } = getAdjacentPosts(localePosts, post);
-const candidates = post.data.related ? localePosts : localePosts.filter((item) => item !== previousPost && item !== nextPost);
+const linked = new Set([...links.outgoing, ...links.incoming].map(({ post }) => post.id));
+const candidates = post.data.related ? localePosts : localePosts.filter((item) =>
+  item !== previousPost && item !== nextPost && !linked.has(item.id)
+);
 const seriesPosts = post.data.series ? getSeriesPosts(localePosts, post.data.series) : [];
-const { Content, headings } = await render(post);
 ---
 
 <PostLayout
@@ -52,6 +51,7 @@ const { Content, headings } = await render(post);
   previousPost={previousPost}
   nextPost={nextPost}
   seriesPosts={seriesPosts}
+  links={links}
   relatedPosts={getRelatedPosts(post, candidates)}
   headings={headings}
   Content={Content}

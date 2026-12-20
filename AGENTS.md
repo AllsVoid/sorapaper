@@ -77,6 +77,7 @@ Read only the files relevant to the current task, but inspect existing implement
 | Locale helpers | `src/i18n/config.ts` |
 | Collection registration and shared schemas | `src/content.config.ts`, `src/lib/content-schema.ts` |
 | Post queries and pure data helpers | `src/lib/posts.ts`, `src/lib/post-data.ts`, `src/lib/categories.ts`, `src/lib/related.ts` |
+| Wiki links, references and backlinks | `src/lib/markdown/remark-wiki-links.mjs`, `src/lib/markdown/remark-citations.mjs`, `src/lib/markdown/rehype-post-links.mjs`, `src/lib/post-links.ts`, `src/components/PostConnections.astro` |
 | Author commands | `scripts/new.mjs`, `scripts/doctor.mjs` |
 | Routes | `src/pages/` |
 | Shared layout | `src/layouts/BaseLayout.astro` |
@@ -84,7 +85,7 @@ Read only the files relevant to the current task, but inspect existing implement
 | Reading preferences and progress | `src/components/ReadingPreferences.astro`, `src/components/ReadingProgress.astro`, `src/components/ContinueReading.astro`, `src/lib/reading-progress.ts`, `src/lib/track-reading.ts` |
 | Article media and gestures | `src/lib/article-media.ts`, `src/components/ImageLightbox.astro` and media loaders |
 | Reusable components | `src/components/` |
-| Global tokens and Markdown styles | `src/styles/global.css` |
+| Global tokens and Markdown styles | `src/styles/global.css`, `src/styles/citations.css` |
 | Social SVG icons | `public/assets/social/` |
 | User documentation | `README.md` |
 | Architecture and contributor guidance | `docs/development-guide.md` |
@@ -228,6 +229,8 @@ When adding or changing a post field:
 8. Run validation.
 
 Do not silently rename frontmatter fields.
+
+Keep link indexing after URL rewriting and encryption. Use the shared `indexPostLinks` diagnostics in both the build and doctor. Test Markdown and MDX with missing targets, draft posts, private content and a non-root base. Never derive public backlinks by scanning raw article text.
 
 Prefer optional fields with safe defaults when possible.
 

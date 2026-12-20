@@ -55,6 +55,8 @@ export interface LocaleUiConfig {
     translationUnavailable: string;
     postNavigation: string;
     relatedPosts: string;
+    outgoing: string;
+    incoming: string;
     previousPost: string;
     nextPost: string;
     seriesLabel: string;
@@ -64,6 +66,10 @@ export interface LocaleUiConfig {
     licenses: Record<ArticleLicense, string>;
     copyright: string;
     browseArchive: string;
+  };
+  citations: {
+    title: string;
+    back: string;
   };
   reader: {
     title: string;
@@ -186,6 +192,8 @@ export interface SoraPaperThemeConfig {
     readingPreferences: boolean;
     rememberProgress: boolean;
     lightbox: boolean;
+    wikiLinks: boolean;
+    backlinks: boolean;
   };
   search: {
     rememberRecent: boolean;

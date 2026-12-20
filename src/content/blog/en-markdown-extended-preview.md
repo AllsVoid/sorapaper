@@ -1,6 +1,6 @@
 ---
 title: "Markdown Extensions Preview (1): Content Blocks and Interactions"
-description: "A preview of SoraPaper's quote, notice, details, tabs and encrypted content blocks."
+description: "A preview of SoraPaper’s post links, references, notices, details, tabs and encrypted blocks."
 lang: en
 translationKey: markdown-extended-preview
 pubDate: 2026-07-07
@@ -11,9 +11,24 @@ seriesOrder: 1
 draft: false
 pinned: false
 toc: true
+references:
+  - id: astro
+    title: Markdown content in Astro
+    url: https://docs.astro.build/en/guides/markdown-content/
+  - id: commonmark
+    title: CommonMark
+    url: https://commonmark.org/
 ---
 
 This series previews the Markdown extensions currently supported by SoraPaper. This article focuses on block components that help organize content and interactive information.
+
+## Linking posts and citing sources
+
+I split long tutorials into smaller pieces. To explain where a term comes from, I can point straight to [[en-markdown-extended-code#footnotes|the section on footnotes]]. A standard [Markdown link to the gallery examples](/posts/en-markdown-extended-images/) works too.
+
+The section link above uses `[[en-markdown-extended-code#footnotes|the section on footnotes]]`. Follow “Linked from” on the destination article to return to this example.
+
+This article uses Astro’s Markdown support :cite[astro]. CommonMark covers the basic syntax :cite[commonmark]. Repeating `:cite[astro]` keeps the original reference number :cite[astro].
 
 ## Blockquotes
 
