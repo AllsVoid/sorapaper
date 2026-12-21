@@ -1,0 +1,79 @@
+name: Dependabot
+
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions: {}
+
+jobs:
+  check:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'dependabot/npm_and_yarn/') &&
+      !github.event.pull_request.draft &&
+      (github.event.action != 'edited' || github.event.changes.base.ref.from != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      dependencies: ${{ steps.metadata.outputs.dependency-names }}
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Verify Dependabot commits
+        id: metadata
+        if: github.actor == 'dependabot[bot]'
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run doctor
+      - run: pnpm run release:check
+
+  merge:
+    needs: check
+    if: github.actor == 'dependabot[bot]' && needs.check.outputs.dependencies != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Never check out or run dependency code with this job's write token.
+      - name: Approve, squash and remove the merged branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          pr="$repo/pulls/$PR"
+          gh api "$pr" | jq -e '
+            .state == "open" and (.draft | not) and .base.ref == "dev" and
+            .user.login == "dependabot[bot]" and .head.repo.full_name == env.GITHUB_REPOSITORY and
+            .head.ref == env.GITHUB_HEAD_REF and .head.sha == env.HEAD_SHA and
+            .changed_files <= 2'
+          gh api "$pr/files" | jq -e '
+            length > 0 and all(.[]; .status == "modified" and
+              (.filename == "package.json" or .filename == "pnpm-lock.yaml"))'
+
+          gh api "$pr/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA" --silent
+          gh api -X PUT "$pr/merge" -f sha="$HEAD_SHA" -f merge_method=squash | jq -e '.merged == true'
+
+          # GitHub may already have deleted the branch after merging.
+          ref="heads/$GITHUB_HEAD_REF"
+          refs=$(gh api "$repo/git/matching-refs/$ref")
+          if jq -e 'any(.[]; .ref == "refs/heads/" + env.GITHUB_HEAD_REF and .object.sha == env.HEAD_SHA)' <<< "$refs"; then
+            gh api -X DELETE "$repo/git/refs/$ref"
+          fi
