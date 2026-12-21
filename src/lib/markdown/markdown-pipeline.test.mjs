@@ -8,6 +8,7 @@ import remarkMediaEmbeds from "./remark-media-embeds.mjs";
 import remarkMermaid from "./remark-mermaid.mjs";
 import rehypeBasePaths from "./rehype-base-paths.mjs";
 import rehypeEncrypted from "./rehype-encrypted.mjs";
+import rehypePostLinks from "./rehype-post-links.mjs";
 
 const processor = await createMarkdownProcessor({
   syntaxHighlight: false,
@@ -33,6 +34,39 @@ Second secret
   assert.deepEqual(metadata.headings.map(({ slug }) => slug), ["public", "public-1"]);
   assert.doesNotMatch(code, /Private|Second secret|test-password|other-password|data-encrypted-source/);
   assert.equal(code.match(/data-encrypted-payload=/g)?.length, 2);
+});
+
+test("Astro MDX camelCase attributes preserve encryption and Wiki diagnostics before indexing", () => {
+  const link = (slug) => ({
+    type: "element", tagName: "a", properties: { href: "/posts/" + slug + "/", dataWikiLink: "true" }, children: []
+  });
+  const block = {
+    type: "element", tagName: "div", children: [link("private")],
+    properties: {
+      dataEncryptedSource: "true", dataEncryptedPassphrase: "example",
+      dataEncryptedKey: "diary", dataEncryptedShared: "true"
+    }
+  };
+  const tree = { type: "root", children: [block, link("public")] };
+  const file = { data: { astro: { frontmatter: {} }, sorapaperEncryptedCount: 1 } };
+  const base = "/posts";
+  rehypeBasePaths({ base })(tree);
+  rehypeEncrypted()(tree, file);
+  rehypePostLinks({ base, linkPreview: true })(tree, file);
+  assert.ok(block.properties["data-encrypted-payload"]);
+  assert.equal(block.properties["data-encrypted-key"], "diary");
+  assert.equal(block.properties["data-encrypted-shared"], "true");
+  assert.doesNotMatch(JSON.stringify(tree), /dataEncryptedPassphrase|\/private\//);
+  assert.deepEqual(file.data.astro.frontmatter.sorapaperPostLinks, [
+    { href: "/posts/posts/public/", wiki: true, id: "sp:mention:1", preview: 1 }
+  ]);
+});
+
+test("a lost encryption marker stops rendering", () => {
+  const file = { data: {} };
+  const tree = { type: "root", children: [{ type: "containerDirective", name: "encrypted", children: [] }] };
+  remarkEncrypted()(tree, file);
+  assert.throws(() => rehypeEncrypted()({ type: "root", children: [] }, file), /Cannot safely render/);
 });
 
 test("rejects nested blocks and content that Markdown would publish outside encryption", async (t) => {

@@ -1,3 +1,5 @@
+import { textContent } from "./remark-inline-text.mjs";
+
 const mediaKinds = new Set(["music", "video"]);
 const spotifyTypes = new Set(["album", "artist", "episode", "playlist", "show", "track"]);
 const metingTypes = new Set(["album", "artist", "playlist", "song"]);
@@ -231,12 +233,6 @@ export function parseMediaEmbed(kind, rawValue) {
   }
 
   return parseBilibili(value, url) ?? parseYoutube(value, url);
-}
-
-function textContent(node) {
-  if (node.type === "text" || node.type === "inlineCode") return node.value ?? "";
-  if (!Array.isArray(node.children)) return "";
-  return node.children.map(textContent).join("").trim();
 }
 
 function getDirectiveValue(node) {

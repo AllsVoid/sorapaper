@@ -54,12 +54,14 @@ function transformEncryptedBlock(node) {
 
 export default function remarkEncrypted() {
   return (tree, file) => {
+    let blockCount = 0;
     function visit(node, insideEncrypted = false, insideMermaid = false) {
       const directive = node.type === "containerDirective" ? node.name : undefined;
       if (directive === "encrypted") {
         if (insideEncrypted) fail(file, node, "Nested :::encrypted blocks are not supported.");
         if (insideMermaid) fail(file, node, "Move :::encrypted outside :::mermaid, which publishes its source.");
         transformEncryptedBlock(node);
+        blockCount++;
       }
 
       // Markdown resolves these across the entire document, outside the encrypted subtree.
@@ -73,5 +75,6 @@ export default function remarkEncrypted() {
     }
 
     visit(tree);
+    if (file?.data) file.data.sorapaperEncryptedCount = blockCount;
   };
 }

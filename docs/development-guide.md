@@ -202,6 +202,9 @@ lang: zh
 translationKey: astro-theme-design
 pubDate: 2026-07-02
 updatedDate: 2026-07-03
+revisions:
+  - date: 2026-07-03
+    summary: 补充部署步骤。
 tags: ["Astro", "Design"]
 category: "Frontend"
 related: ["markdown-extended-code", "markdown-extended-images"]
@@ -221,6 +224,8 @@ toc: true
 ---
 ```
 
+`blogSchema` 校验 `revisions` 的日期和非空说明，按时间倒序排列，同日保留输入顺序。日期按 UTC 比较，不允许早于发布日。晚于原更新日期的修订会更新 `updatedDate`，供文章头部、首页最近更新和 Open Graph 复用。RSS 和归档仍使用 `pubDate`。`PostRevisions.astro` 复用原生折叠块，空记录不渲染，说明不进入 Pagefind。
+
 ### 文章链接与参考资料
 
 - `article.wikiLinks` 默认开启。`remark-wiki-links.mjs` 将正文里的 `[[目录/slug#章节-id|标签]]` 转成普通链接。省略标签时显示 slug。ID 使用目标文章实际生成的标题锚点，精确匹配，不自动切换到译文。slug 格式与内容校验共用 `post-slug.mjs`。
@@ -229,7 +234,12 @@ toc: true
 - `rehype-post-links.mjs` 在路径改写和加密后收集站内文章链接，给来源位置设置 ID，将链接记录写入 `remarkPluginFrontmatter`。不要从原始 Markdown 推导引用关系。普通链接支持根相对路径和相对当前文章的路径，不分析动态 JSX、脚本或外部网址。
 - `src/lib/post-links.ts` 的 `indexPostLinks` 同时供文章路由和 `scripts/doctor.mjs` 使用。公开文章引用不存在的 Wiki 目标、章节或资料 ID 会使构建失败。自检还会把草稿正文的缺失引用作为警告。自检用 `remark-mdx` 解析 MDX，不执行其中的代码。
 
+- Astro MDX 在自定义 rehype 插件之前执行 `rehype-raw`，会将 `data-*` 属性转为驼峰形式。加密、路径和链接插件需兼容两种写法。`remark-encrypted.mjs` 与 `rehype-encrypted.mjs` 核对块数，数量变化时终止构建。修改这条管线后，用真实 `.mdx` 文章构建，检查正文、内联口令和私密链接没有出现在公开 HTML、预览或搜索索引中，再验证解锁。
+
 ### 其他 Markdown 扩展
+
+- `remark-callouts.mjs` 为 `:::steps` 的有序列表和 `:::filetree` 的无序列表添加样式类，`list-blocks.css` 绘制序号、连线及文件图标。标题可选，原生列表语义和嵌套内容保留。
+- `rehype-image-dimensions.mjs` 在路径改写后、加密前处理图片。按文章缓存结果，校验真实路径属于 `public/` 后，使用 Astro 的 `imageMetadata` 读取最多 512 KiB。无法识别时保留原标记。显式宽高优先，自动标记的图片通过 CSS 自适应，实况照片和画廊保留原来的裁切规则。
 
 - 文章支持 `:::note`、`:::info`、`:::tips`、`:::warning`、`:::success` 和 `:::error` 提示块。
 - 提示块由 `remark-directive` 解析，并通过 `src/lib/markdown/remark-callouts.mjs` 转换为 `<aside class="callout callout-{type}">`。
@@ -344,6 +354,7 @@ tags: ["Framework", "Frontend"]
 - 使用 `getStaticPaths()` 为已发布文章生成静态路由。
 - 在 `getStaticPaths()` 内对每篇已发布文章调用一次 `render(post)`，统一读取 Markdown 与 MDX 的标题及插件元数据，构建双向关系。将 `post`、`headings`、`Content` 和当前文章的关系传给布局。
 - `article.backlinks` 默认开启。`PostConnections.astro` 按正文首次提及顺序列出目标，反向链接按来源文章发布时间倒序排列。按文章去重，保留首次提及的章节和回跳位置，跳过自身和草稿。关闭面板时保留 Wiki 解析与校验。
+- `article.linkPreview` 默认开启，独立于文末面板。`indexPostLinks` 只将已发布的非自身目标放入 `previews`。每个目标共用一个 `PostLinkPreview.astro` 提示框，重复提及通过序号匹配。只输出标题、摘要和发布日期，预览不计入 Pagefind。
 
 布局：`src/layouts/PostLayout.astro`
 

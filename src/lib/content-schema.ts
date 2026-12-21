@@ -38,6 +38,10 @@ export const blogSchema = z.object({
   translationKey: z.string().optional(),
   pubDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
+  revisions: z.array(z.object({
+    date: z.union([z.date(), z.iso.date()]).pipe(z.coerce.date()),
+    summary: z.string().trim().min(1)
+  })).optional(),
   tags: z.array(z.string()).default([]),
   category: z.string().default("Notes"),
   draft: z.boolean().default(false),
@@ -49,6 +53,18 @@ export const blogSchema = z.object({
   seriesOrder: z.number().int().positive().optional(),
   toc: z.boolean().default(true),
   pinned: z.boolean().default(false)
+}).transform((post, ctx) => {
+  const { pubDate, revisions } = post;
+  revisions?.forEach(({ date }, index) => {
+    if (date.toISOString().slice(0, 10) < pubDate.toISOString().slice(0, 10)) {
+      ctx.addIssue({ code: "custom", path: ["revisions", index, "date"], message: "Revision predates publication." });
+    }
+  });
+  // Normalize once so the article, recent updates and Open Graph agree.
+  revisions?.sort((a, b) => b.date.getTime() - a.date.getTime());
+  const latest = revisions?.[0]?.date;
+  if (latest && latest > (post.updatedDate ?? post.pubDate)) post.updatedDate = latest;
+  return post;
 });
 
 export const friendsSchema = z.object({

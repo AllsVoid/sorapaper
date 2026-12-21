@@ -40,6 +40,7 @@ export interface LocaleUiConfig {
     toc: string;
     copyHeading: string;
     updated: string;
+    revisions: string;
     share: string;
     shareDescription: string;
     copyLink: string;
@@ -194,6 +195,7 @@ export interface SoraPaperThemeConfig {
     rememberProgress: boolean;
     lightbox: boolean;
     wikiLinks: boolean;
+    linkPreview: boolean;
     backlinks: boolean;
   };
   search: {

@@ -1,18 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import remarkMdx from "remark-mdx";
 import astro from "../../astro.config.mjs";
 import { indexPostLinks } from "./post-links.ts";
 import rehypeBasePaths from "./markdown/rehype-base-paths.mjs";
 import rehypePostLinks from "./markdown/rehype-post-links.mjs";
 
-async function scenario(base = "/", backlinks = true) {
+async function scenario({ base = "/", backlinks = true, linkPreview = false, mdx = false } = {}) {
   const options = astro.markdown.processor.options;
   const processor = await createMarkdownProcessor({
     ...options,
     syntaxHighlight: false,
+    remarkPlugins: mdx ? [remarkMdx, ...options.remarkPlugins] : options.remarkPlugins,
     rehypePlugins: options.rehypePlugins.map(plugin =>
-      [rehypeBasePaths, rehypePostLinks].includes(plugin[0]) ? [plugin[0], { base, backlinks }] : plugin
+      [rehypeBasePaths, rehypePostLinks].includes(plugin[0]) ? [plugin[0], { base, backlinks, linkPreview }] : plugin
     )
   });
   const documents = [];
@@ -27,7 +29,7 @@ async function scenario(base = "/", backlinks = true) {
 
 test("link index keeps the first mention per post, preserves anchors and separates explicit translations", async () => {
   for (const base of ["/", "/garden", "/posts"]) {
-    const { add, index } = await scenario(base);
+    const { add, index } = await scenario({ base });
     const code = await add("source", "[[目录/目标#小节|标题]] [again](/posts/目录/目标/) [[source]] [other](../other/)");
     await add("target", "## 小节", { slug: "目录/目标", translationKey: "pair" });
     await add("translated", "## Section", { lang: "en", translationKey: "pair" });
@@ -36,6 +38,8 @@ test("link index keeps the first mention per post, preserves anchors and separat
     const { links, errors } = index();
     assert.deepEqual(errors, []);
     assert.match(code, /id="sp:mention:1"/);
+    assert.doesNotMatch(code, /data-post-link/);
+    assert.equal(links.get("source").previews.size, 0);
     assert.deepEqual(links.get("source").outgoing.map(item => item.post.id), ["target", "other"]);
     assert.equal(decodeURIComponent(links.get("source").outgoing[0].hash), "#小节");
     assert.equal(decodeURIComponent(links.get("目录/目标").incoming[0].hash), "#sp:mention:1");
@@ -45,8 +49,33 @@ test("link index keeps the first mention per post, preserves anchors and separat
   }
 });
 
+test("previews group repeated Markdown and Wiki links independently of backlinks", async () => {
+  for (const backlinks of [false, true]) {
+    for (const mdx of [false, true]) {
+      const { add, index } = await scenario({ base: "/garden", backlinks, linkPreview: true, mdx });
+      const code = await add(mdx ? "source.mdx" : "source.md", [
+        "[[目录/目标#章节|别名]] [other](../other/) [again](/posts/目录/目标/?q=test)",
+        "[[source]] [draft](/posts/draft/) [missing](../missing/)",
+        mdx ? '{"[[missing]]"}' : ""
+      ].join("\n\n"));
+      await add("target", "## 章节", { slug: "目录/目标" });
+      await add("other", "", { lang: "en" });
+      await add("draft", "[[source]]", { draft: true });
+      const { links, errors } = index();
+      assert.deepEqual(errors, []);
+      assert.match(code, /data-post-link="3"/);
+      assert.equal(code.includes("sp:mention:"), backlinks);
+      assert.deepEqual(Array.from(links.get("source").previews, ([post, ids]) => [post.id, ids]), [
+        ["target", [1, 3]], ["other", [2]]
+      ]);
+      assert.equal(links.get("source").outgoing.length, backlinks ? 2 : 0);
+      assert.equal(links.get("目录/目标").incoming.length, backlinks ? 1 : 0);
+    }
+  }
+});
+
 test("code, offsite and private links never create public connections or diagnostics", async () => {
-  const { add, index } = await scenario();
+  const { add, index } = await scenario({ linkPreview: true });
   await add("source", [
     "`[[missing]]` [remote](https://example.org/posts/target/) [network](//example.org/posts/target/)",
     ':::encrypted{password="local-example"}\n[private](/posts/target/) [[hidden]]\n:::',
@@ -56,11 +85,12 @@ test("code, offsite and private links never create public connections or diagnos
   const { links, errors, warnings } = index();
   assert.deepEqual(links.get("target").incoming, []);
   assert.deepEqual(links.get("source").outgoing, []);
+  assert.equal(links.get("source").previews.size, 0);
   assert.deepEqual([...errors, ...warnings], []);
 });
 
 test("validation covers repeated and missing headings, draft targets and disabled panels", async () => {
-  const { add, index } = await scenario("/", false);
+  const { add, index } = await scenario({ backlinks: false });
   const code = await add("source", "[[target#ok]] [[target#absent]] [[draft]] [[missing]] :cite[unknown]");
   await add("target", "## OK");
   await add("draft", "[[unfinished]]", { draft: true });

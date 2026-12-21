@@ -2,6 +2,14 @@
 
 All notable changes to SoraPaper are documented in this file.
 
+## 1.3.1 - 2026-12-21
+
+- Fix plaintext and inline passphrases reaching public output from encrypted MDX blocks. Rebuild affected sites and indexes, clear cached copies and rotate exposed secrets.
+- Preview linked posts on hover or keyboard focus and validate Wiki links in Astro's MDX pipeline.
+- Add optional revision histories, numbered steps and file trees.
+- Reserve space for local article images at build time and respect the deployment base for static MDX images.
+- Merge the series index into the archive and fix the gap above the header.
+
 ## 1.3.0 - 2026-12-20
 
 - Add Wiki links with optional section IDs and labels, plus a two-way links panel for published posts.

@@ -1,0 +1,56 @@
+---
+import type { Locale } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { formatDate, type BlogPost } from "@/lib/posts";
+
+interface Props {
+  locale: Locale;
+  revisions: NonNullable<BlogPost["data"]["revisions"]>;
+}
+
+const { locale, revisions } = Astro.props;
+---
+
+<details class="details-block revisions" data-pagefind-ignore>
+  <summary class="details-summary">
+    {getUi(locale).article.revisions}
+    <span>{revisions.length}</span>
+  </summary>
+  <ol>
+    {revisions.map(({ date, summary }) => (
+      <li>
+        <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
+        <span>{summary}</span>
+      </li>
+    ))}
+  </ol>
+</details>
+
+<style>
+  .revisions summary:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -3px;
+  }
+
+  summary span {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .revisions ol {
+    list-style: none;
+    padding: 0;
+    font: 0.95rem/1.65 var(--font-sans);
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    padding-block: 0.65rem;
+  }
+
+  li + li { border-top: 1px solid var(--border); }
+  li span { flex: 1 1 16rem; min-width: 0; }
+  time { flex-basis: 8rem; color: var(--muted); }
+</style>

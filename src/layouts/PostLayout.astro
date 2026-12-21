@@ -8,6 +8,8 @@ import LivePhotoLoader from "@/components/LivePhotoLoader.astro";
 import MermaidLoader from "@/components/MermaidLoader.astro";
 import MusicPlayerLoader from "@/components/MusicPlayerLoader.astro";
 import PostConnections from "@/components/PostConnections.astro";
+import PostLinkPreview from "@/components/PostLinkPreview.astro";
+import PostRevisions from "@/components/PostRevisions.astro";
 import PostShare from "@/components/PostShare.astro";
 import ReadingPreferences from "@/components/ReadingPreferences.astro";
 import ReadingProgress from "@/components/ReadingProgress.astro";
@@ -81,6 +83,7 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
       </div>
       <div class="article-content glass" data-copy-heading={t.article.copyHeading}>
         <Content />
+        {post.data.revisions?.length ? <PostRevisions revisions={post.data.revisions} locale={locale} /> : null}
         <ArticleLicense locale={locale} />
       </div>
       {post.data.toc && <TableOfContents headings={headings} locale={locale} />}
@@ -119,6 +122,7 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
       <a href={localizePath(locale, "/archive/")}>{t.article.browseArchive} →</a>
     </footer>
   </article>
+  {themeConfig.article.linkPreview && links.previews.size > 0 && <PostLinkPreview links={links} locale={locale} />}
   {themeConfig.article.lightbox && <ImageLightbox locale={locale} />}
   <LivePhotoLoader />
   {hasGalleries && <GalleryLoader />}

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { blogSchema } from "./content-schema.ts";
 import {
   assertUniquePostRoutes,
   formatPostDate,
@@ -61,6 +62,34 @@ test("recent updates ignore unchanged posts, sort by update date and keep the la
   assert.deepEqual(getRecentUpdates(unchanged), []);
   const updated = [3, 5, 2, 4].map((day) => post(String(day), { updatedDate: new Date(`2026-01-0${day}`) }));
   assert.deepEqual(getRecentUpdates([...unchanged, ...updated]).map(({ post }) => post.id), ["5", "4", "3"]);
+});
+
+test("revisions drive recent updates, retain same-day order and respect a later manual update", () => {
+  const base = { title: "Notes", description: "Test", pubDate: "2026-01-01" };
+  const revisions = [
+    { date: "2026-01-02", summary: "First" },
+    { date: "2026-01-04", summary: " Second " },
+    { date: new Date("2026-01-04"), summary: "Third" }
+  ];
+  const data = blogSchema.parse({ ...base, revisions });
+  assert.deepEqual(data.revisions.map(item => item.summary), ["Second", "Third", "First"]);
+  assert.deepEqual(getRecentUpdates([{ data }])[0].updatedDate, new Date("2026-01-04"));
+  for (const day of [3, 5]) {
+    const parsed = blogSchema.parse({ ...base, revisions, updatedDate: "2026-01-0" + day });
+    assert.deepEqual(parsed.updatedDate, new Date("2026-01-0" + Math.max(4, day)));
+  }
+  assert.equal(blogSchema.parse(base).revisions, undefined);
+  assert.equal(blogSchema.parse({ ...base, revisions: [] }).updatedDate, undefined);
+});
+
+test("revision entries require a valid date on or after publication and a nonempty summary", () => {
+  const base = { title: "Notes", description: "Test", pubDate: "2026-01-01T12:00:00Z" };
+  const item = { date: "2026-01-01", summary: "Edit" };
+  assert.equal(blogSchema.parse({ ...base, revisions: [item] }).updatedDate, undefined);
+  for (const invalid of [{ date: "2025-12-31" }, { date: "2026-02-30" }, { date: null }, { summary: " " }]) {
+    const result = blogSchema.safeParse({ ...base, revisions: [{ ...item, ...invalid }] });
+    assert.deepEqual(result.error.issues[0].path, ["revisions", 0, Object.keys(invalid)[0]]);
+  }
 });
 
 test("post slugs are globally unique and translation keys are unique within a language", () => {

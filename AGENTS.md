@@ -77,7 +77,9 @@ Read only the files relevant to the current task, but inspect existing implement
 | Locale helpers | `src/i18n/config.ts` |
 | Collection registration and shared schemas | `src/content.config.ts`, `src/lib/content-schema.ts` |
 | Post queries and pure data helpers | `src/lib/posts.ts`, `src/lib/post-data.ts`, `src/lib/categories.ts`, `src/lib/related.ts` |
-| Wiki links, references and backlinks | `src/lib/markdown/remark-wiki-links.mjs`, `src/lib/markdown/remark-citations.mjs`, `src/lib/markdown/rehype-post-links.mjs`, `src/lib/post-links.ts`, `src/components/PostConnections.astro` |
+| Wiki links, references, backlinks and previews | `src/lib/markdown/remark-wiki-links.mjs`, `src/lib/markdown/remark-citations.mjs`, `src/lib/markdown/rehype-post-links.mjs`, `src/lib/post-links.ts`, `src/components/PostConnections.astro`, `src/components/PostLinkPreview.astro` |
+| Revision history | `src/lib/content-schema.ts`, `src/components/PostRevisions.astro` |
+| Steps, file trees and local image dimensions | `src/lib/markdown/remark-callouts.mjs`, `src/styles/list-blocks.css`, `src/lib/markdown/rehype-image-dimensions.mjs` |
 | Author commands | `scripts/new.mjs`, `scripts/doctor.mjs` |
 | Routes | `src/pages/` |
 | Shared layout | `src/layouts/BaseLayout.astro` |
@@ -231,6 +233,8 @@ When adding or changing a post field:
 Do not silently rename frontmatter fields.
 
 Keep link indexing after URL rewriting and encryption. Use the shared `indexPostLinks` diagnostics in both the build and doctor. Test Markdown and MDX with missing targets, draft posts, private content and a non-root base. Never derive public backlinks by scanning raw article text.
+
+When changing the encryption or link pipeline, include an Astro build with an encrypted MDX fixture. Astro's MDX integration normalizes data attributes differently from the Markdown processor used by doctor. Verify that the public output excludes private text, links and inline passphrases.
 
 Prefer optional fields with safe defaults when possible.
 

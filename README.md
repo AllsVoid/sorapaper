@@ -120,7 +120,40 @@ In Markdown and MDX, use `[[en-markdown-extended-code]]` to link to a published 
 
 Wiki links and ordinary Markdown links to published posts feed the article’s outgoing links and backlinks. Backlinks jump to where the link appears in the source post. Wiki link parsing and the article links panel are enabled by default. Set `article.wikiLinks` or `article.backlinks` to `false` in `sorapaper.ts` to turn off the corresponding feature.
 
+Hover over a post link or focus it with the keyboard to preview the title, summary and publication date. Escape closes the preview. A tap opens the link directly. Set `article.linkPreview: false` in `sorapaper.ts` to disable previews independently of backlinks.
+
 For citations, list sources under `references` in a post’s frontmatter and insert `:cite[source-id]` in the body. Citations are numbered in order of first use, with one reference entry per source. See the [English Markdown example](src/content/blog/en-markdown-extended-preview.md) for both features.
+
+### Revision history and tutorials
+
+Add optional `revisions` to the frontmatter to show a collapsible history at the end of the post. Use a date on or after publication and a short plain-text summary. Entries appear newest first. The later of the latest revision and `updatedDate` drives the article date, recent updates and Open Graph modification time. RSS keeps the original publication date.
+
+```yaml
+revisions:
+  - date: 2026-12-21
+    summary: Added an example for subdirectory deployments.
+```
+
+Wrap ordered lists in `:::steps` and nested bullet lists in `:::filetree`. Both accept an optional title in brackets. A trailing slash marks an empty directory.
+
+```md
+:::steps[Preview a post]
+1. Edit the draft.
+2. Run `pnpm dev`.
+:::
+
+:::filetree[Project]
+- src/
+  - content/
+- sorapaper.ts
+:::
+```
+
+For supported images in `public/`, the build adds missing dimensions, lazy loading and asynchronous decoding to reduce layout shifts. Use root-relative paths such as `/covers/sky.svg`. Explicit sizes and remote images are left alone.
+
+**Upgrading sites with encrypted MDX** — Earlier versions could expose the contents and inline passphrase of an MDX `:::encrypted` block. Rebuild and redeploy the site and search index, purge cached copies and replace any exposed secrets. Use environment variables for private passphrases.
+
+### Diagrams
 
 Use the built-in Mermaid directive for diagrams:
 

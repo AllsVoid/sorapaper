@@ -39,6 +39,7 @@ export const defaultThemeConfig = {
     rememberProgress: true,
     lightbox: true,
     wikiLinks: true,
+    linkPreview: true,
     backlinks: true
   },
   search: {

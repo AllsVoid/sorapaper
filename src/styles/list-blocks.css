@@ -1,0 +1,94 @@
+.article-content :is(.steps-block, .filetree-block) {
+  margin: 1.25em 0;
+  overflow-wrap: anywhere;
+}
+
+.article-content :is(.steps-block, .filetree-block) > figcaption {
+  margin-bottom: 0.75em;
+  font: 700 1rem/1.5 var(--font-sans);
+}
+
+.article-content :is(.steps-list, .filetree-list) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-content .steps-list > li {
+  position: relative;
+  padding-inline-start: 2.6em;
+}
+
+.article-content .steps-list > li:not(:last-child) {
+  padding-bottom: 1em;
+}
+
+.article-content .steps-list > li > :first-child {
+  margin-top: 0;
+}
+
+.article-content .steps-list > li > :last-child {
+  margin-bottom: 0;
+}
+
+.article-content .steps-list > li::before {
+  content: counter(list-item);
+  position: absolute;
+  inset: 0.1em auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  background: var(--tag);
+  color: color-mix(in srgb, var(--primary) 42%, var(--text));
+  font: 700 0.82em/1 var(--font-sans);
+}
+
+.article-content .steps-list > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block: 2.05em 0.18em;
+  inset-inline-start: 0.86em;
+  border-inline-start: 1px solid color-mix(in srgb, var(--primary) 36%, var(--border));
+}
+
+.article-content .filetree-block {
+  overflow-x: auto;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: 0.94rem/1.9 var(--font-mono);
+}
+
+.article-content .filetree-list > li {
+  position: relative;
+  padding-inline-start: 1.65em;
+}
+
+.article-content .filetree-list > li > p {
+  margin: 0;
+}
+
+.article-content .filetree-list > li > .filetree-list {
+  margin-inline-start: -1.08em;
+  padding-inline-start: 1.08em;
+  border-inline-start: 1px solid var(--border);
+}
+
+.article-content .filetree-list > li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.38em;
+  inset-inline-start: 0;
+  width: 1.14em;
+  height: 1.14em;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 3H5v18h14V8zm0 0v5h5' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.article-content .filetree-list > [data-filetree-kind="directory"]::before {
+  background: color-mix(in srgb, var(--primary) 76%, var(--text));
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 6q0-2 2-2h6l2 2h8q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Z'/%3E%3C/svg%3E");
+}

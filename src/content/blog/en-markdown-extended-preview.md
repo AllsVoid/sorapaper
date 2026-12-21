@@ -4,6 +4,11 @@ description: "A preview of SoraPaper’s post links, references, notices, detail
 lang: en
 translationKey: markdown-extended-preview
 pubDate: 2026-07-07
+revisions:
+  - date: 2026-12-21
+    summary: Added publishing steps and a project file tree.
+  - date: 2026-12-20
+    summary: Added examples of post links and citations.
 tags: ["Markdown", "Preview"]
 category: "Theme Features"
 series: "Markdown Extensions Preview"
@@ -29,6 +34,25 @@ I split long tutorials into smaller pieces. To explain where a term comes from, 
 The section link above uses `[[en-markdown-extended-code#footnotes|the section on footnotes]]`. Follow “Linked from” on the destination article to return to this example.
 
 This article uses Astro’s Markdown support :cite[astro]. CommonMark covers the basic syntax :cite[commonmark]. Repeating `:cite[astro]` keeps the original reference number :cite[astro].
+
+## Steps and file trees
+
+:::steps[From draft to publication]
+1. Run `pnpm run new post "Rainy streets" --lang en --slug rain` to create a draft.
+2. Edit `rain.md` and put your photos in `public/photos/`.
+3. Set `draft` to `false` and run `pnpm run doctor` to check the post.
+:::
+
+:::filetree[Where the post and photos live]
+- src/
+  - content/
+    - blog/
+      - **rain.md**
+- public/
+  - photos/
+    - rain.jpg
+- sorapaper.ts
+:::
 
 ## Blockquotes
 

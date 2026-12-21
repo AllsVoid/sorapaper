@@ -64,6 +64,9 @@ Article page:
 - Keep related links inside the reading column after adjacent-post navigation. Long titles wrap. Omit empty recommendations.
 - Put mentioned posts and backlinks before adjacent-post navigation. Use one quiet card with a count for each nonempty direction. Stack columns on narrow screens and wrap long titles. Keep automatically recommended posts distinct from links already in the card.
 - Use a subtle dotted underline on Wiki links and compact, numbered superscripts for citations. Reference entries include a separate return link per occurrence. Highlight the target and leave room above it for sticky navigation on desktop and mobile.
+- Keep post previews inside the viewport on hover and keyboard focus. Escape dismisses the card without moving focus. A single tap follows the original link.
+- Show revision history in a collapsed disclosure above the license. Keep dates readable when summaries wrap on a phone.
+- Use numbered circles for tutorial steps and aligned folder and file icons for nested paths. Preserve ordered list numbering and keep narrow layouts free of page-level overflow.
 - Anchor the share panel to the metadata row so the open and closed states fit at 375px. Escape closes it and restores focus.
 - Group sharing and reading settings together. Provide a live sample, keyboard-accessible options and reset. Preserve the original typography by default. Keep a visible exit in focus mode while hiding the sticky navigation, series and contents.
 - The article body must stay visible at mobile widths even with no headings. Progress prompts stay in flow and never override section links.

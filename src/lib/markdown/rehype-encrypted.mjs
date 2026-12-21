@@ -20,8 +20,16 @@ function visit(node, callback) {
   }
 }
 
+// Astro MDX runs rehype-raw first, which converts data-* properties to camelCase.
+const mdxKeys = {
+  "data-encrypted-source": "dataEncryptedSource",
+  "data-encrypted-key": "dataEncryptedKey",
+  "data-encrypted-shared": "dataEncryptedShared",
+  "data-encrypted-passphrase": "dataEncryptedPassphrase"
+};
+
 function getProperty(node, key) {
-  const value = node.properties?.[key];
+  const value = node.properties?.[key] ?? node.properties?.[mdxKeys[key]];
   return typeof value === "string" ? value.trim() : undefined;
 }
 
@@ -229,7 +237,7 @@ function createUnconfiguredBlock(node, keyId) {
 }
 
 export default function rehypeEncrypted() {
-  return (tree) => {
+  return (tree, file) => {
     let blockIndex = 0;
 
     visit(tree, (node) => {
@@ -255,5 +263,9 @@ export default function rehypeEncrypted() {
 
       createEncryptedBlock(node, payload);
     });
+    const expected = file?.data?.sorapaperEncryptedCount;
+    if (expected !== undefined && blockIndex !== expected) {
+      throw new Error("Cannot safely render :::encrypted. The number of encrypted blocks changed during processing.");
+    }
   };
 }

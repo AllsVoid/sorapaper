@@ -5,7 +5,7 @@ interface LinkDocument {
   post: BlogPost;
   headings: { slug: string }[];
   remarkPluginFrontmatter: {
-    sorapaperPostLinks?: { href: string; wiki: boolean; id: string }[];
+    sorapaperPostLinks?: { href: string; wiki: boolean; id: string; preview?: number }[];
     sorapaperCitationErrors?: string[];
   };
 }
@@ -18,6 +18,7 @@ export interface PostMention {
 export interface PostLinks {
   outgoing: PostMention[];
   incoming: PostMention[];
+  previews: Map<BlogPost, number[]>;
 }
 
 function resolveTarget(href: string, source: string, directory: string) {
@@ -46,7 +47,7 @@ export function indexPostLinks(documents: LinkDocument[], base = "/") {
     if (doc.post.data.draft) continue;
     const slug = getPostSlug(doc.post);
     published.set(slug, doc);
-    links.set(slug, { outgoing: [], incoming: [] });
+    links.set(slug, { outgoing: [], incoming: [], previews: new Map() });
   }
 
   for (const { post, remarkPluginFrontmatter: metadata } of documents) {
@@ -65,9 +66,16 @@ export function indexPostLinks(documents: LinkDocument[], base = "/") {
       if (link.wiki && target.heading && !match.headings.some(({ slug }) => slug === target.heading)) {
         report(`missing Wiki heading: ${target.slug}#${target.heading}`);
       }
-      if (post.data.draft || !link.id || source === target.slug || seen.has(target.slug)) continue;
+      if (post.data.draft || source === target.slug) continue;
+      const sourceLinks = links.get(source)!;
+      if (link.preview) {
+        const mentions = sourceLinks.previews.get(match.post) ?? [];
+        mentions.push(link.preview);
+        sourceLinks.previews.set(match.post, mentions);
+      }
+      if (!link.id || seen.has(target.slug)) continue;
       seen.add(target.slug);
-      links.get(source)!.outgoing.push({ post: match.post, hash: target.hash });
+      sourceLinks.outgoing.push({ post: match.post, hash: target.hash });
       links.get(target.slug)!.incoming.push({ post, hash: "#" + encodeURIComponent(link.id) });
     }
   }

@@ -1,0 +1,141 @@
+---
+import type { Locale } from "@/i18n/config";
+import type { PostLinks } from "@/lib/post-links";
+import { formatDate, getPostSummary } from "@/lib/posts";
+
+interface Props {
+  links: PostLinks;
+  locale: Locale;
+}
+
+const { links, locale } = Astro.props;
+---
+
+{Array.from(links.previews, ([post, mentions]) => (
+  <div
+    hidden
+    role="tooltip"
+    class="glass"
+    id={`sp:preview:${mentions[0]}`}
+    data-post-preview={mentions.join(" ")}
+    data-pagefind-ignore
+    lang={post.data.lang}
+  >
+    <strong>{post.data.title}</strong>
+    <p>{getPostSummary(post)}</p>
+    <time lang={locale} datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, locale)}</time>
+  </div>
+))}
+
+<script>
+  const previews = new Map<string, HTMLElement>();
+  let current: { link: HTMLAnchorElement; card: HTMLElement } | undefined;
+  let timer: number;
+
+  function hide() {
+    clearTimeout(timer);
+    if (current) current.card.hidden = true;
+    current = undefined;
+  }
+
+  function position() {
+    if (!current) return;
+    const { link, card } = current;
+    const rect = link.getBoundingClientRect();
+    const gap = 10;
+    const width = document.documentElement.clientWidth;
+    const height = document.documentElement.clientHeight;
+    if (rect.bottom <= 0 || rect.top >= height || rect.right <= 0 || rect.left >= width) return hide();
+    const left = rect.left + (rect.width - card.offsetWidth) / 2;
+    const top = rect.bottom + gap + card.offsetHeight <= height - gap
+      ? rect.bottom + gap
+      : rect.top - card.offsetHeight - gap;
+    card.style.left = Math.max(gap, Math.min(left, width - card.offsetWidth - gap)) + "px";
+    card.style.top = Math.max(gap, Math.min(top, height - card.offsetHeight - gap)) + "px";
+  }
+
+  function show(link: HTMLAnchorElement, card: HTMLElement) {
+    hide();
+    current = { link, card };
+    card.hidden = false;
+    position();
+  }
+
+  // Let the pointer cross the gap between a link and its preview.
+  function leave() {
+    if (current?.link.matches(":focus-visible")) return;
+    clearTimeout(timer);
+    timer = window.setTimeout(hide, 160);
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-post-preview]").forEach((card) => {
+    for (const id of card.dataset.postPreview!.split(" ")) previews.set(id, card);
+    card.addEventListener("pointerenter", () => clearTimeout(timer));
+    card.addEventListener("pointerleave", leave);
+  });
+
+  if (previews.size) {
+    document.querySelectorAll<HTMLAnchorElement>(".article-content a[data-post-link]").forEach((link) => {
+      const card = previews.get(link.dataset.postLink!);
+      if (!card) return;
+      const description = link.getAttribute("aria-describedby");
+      link.setAttribute("aria-describedby", description ? description + " " + card.id : card.id);
+      link.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "touch") show(link, card);
+      });
+      link.addEventListener("pointerleave", () => {
+        if (current?.link === link) leave();
+      });
+      link.addEventListener("focus", () => {
+        if (link.matches(":focus-visible")) show(link, card);
+      });
+      link.addEventListener("blur", () => {
+        if (current?.link === link) hide();
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !current || event.isComposing) return;
+      hide();
+      if (!document.querySelector("dialog[open]")) event.preventDefault();
+    }, true);
+    window.addEventListener("resize", position);
+    document.addEventListener("scroll", position, true);
+  }
+</script>
+
+<style>
+  [data-post-preview] {
+    position: fixed;
+    z-index: 30;
+    width: min(21rem, calc(100% - 20px));
+    max-height: calc(100% - 20px);
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--surface-strong);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+
+  strong, p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  strong {
+    font: 600 1.05rem/1.4 var(--font-serif);
+  }
+
+  p {
+    margin: 0.45rem 0;
+    font-size: 0.92rem;
+    -webkit-line-clamp: 3;
+  }
+
+  time {
+    color: color-mix(in srgb, var(--muted) 75%, var(--text));
+    font-size: 0.8rem;
+  }
+</style>

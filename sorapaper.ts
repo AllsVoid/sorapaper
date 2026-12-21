@@ -37,6 +37,7 @@ const config = {
     rememberProgress: true,
     lightbox: true,
     wikiLinks: true,
+    linkPreview: true,
     backlinks: true
   },
   search: {
@@ -92,6 +93,7 @@ const config = {
         relatedPosts: "相关文章",
         outgoing: "本文提及",
         incoming: "引用本文",
+        revisions: "修订记录",
         previousPost: "上一篇",
         nextPost: "下一篇"
       },
@@ -147,6 +149,7 @@ const config = {
         relatedPosts: "Related posts",
         outgoing: "Mentioned here",
         incoming: "Linked from",
+        revisions: "Revision history",
         previousPost: "Previous",
         nextPost: "Next"
       },

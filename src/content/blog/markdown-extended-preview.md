@@ -4,6 +4,11 @@ description: "预览 SoraPaper 的文章内链、参考资料、提示、折叠�
 lang: zh
 translationKey: markdown-extended-preview
 pubDate: 2026-07-07
+revisions:
+  - date: 2026-12-21
+    summary: 增加发布步骤和项目文件树示例。
+  - date: 2026-12-20
+    summary: 补充文章内链与参考资料的写法。
 tags: ["Markdown", "预览"]
 category: "主题功能"
 series: "Markdown 扩展语法预览"
@@ -29,6 +34,25 @@ references:
 上面的章节链接写成 `[[markdown-extended-code#脚注|脚注的写法]]`。在目标文章的「引用本文」中，可以跳回这个例子。
 
 这篇文章使用 Astro 的 Markdown 支持 :cite[astro]。基础语法可查阅 CommonMark :cite[commonmark]。重复使用 `:cite[astro]` 时沿用第一次引用的编号 :cite[astro]。
+
+## 步骤与文件树
+
+:::steps[从草稿到发布]
+1. 用 `pnpm run new post "雨天的街道" --slug rain` 创建草稿。
+2. 编辑 `rain.md`，把配图放进 `public/photos/`。
+3. 将 `draft` 改为 `false`，运行 `pnpm run doctor` 检查文章。
+:::
+
+:::filetree[文章与配图的位置]
+- src/
+  - content/
+    - blog/
+      - **rain.md**
+- public/
+  - photos/
+    - rain.jpg
+- sorapaper.ts
+:::
 
 ## 引用块
 

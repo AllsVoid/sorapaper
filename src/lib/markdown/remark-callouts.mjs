@@ -1,3 +1,5 @@
+import { textContent } from "./remark-inline-text.mjs";
+
 const calloutLabels = {
   note: "Note",
   info: "Info",
@@ -326,6 +328,33 @@ function transformDetails(node) {
   });
 }
 
+function markList(list, name) {
+  list.data = { hProperties: { className: [`${name}-list`], role: "list" } };
+  if (name !== "filetree") return;
+
+  for (const item of list.children) {
+    const nested = item.children.filter((child) => child.type === "list" && !child.ordered);
+    const label = item.children[0];
+    const directory = nested.length > 0 || (label?.type === "paragraph" && textContent(label).endsWith("/"));
+    item.data = { hProperties: { "data-filetree-kind": directory ? "directory" : "file" } };
+    for (const child of nested) markList(child, name);
+  }
+}
+
+function transformListBlock(node) {
+  const lists = node.children.filter((child) => child.type === "list" && child.ordered === (node.name === "steps"));
+  if (!lists.length) return;
+
+  const [label] = node.children;
+  const caption = label.data?.directiveLabel;
+  if (caption) label.data.hName = "figcaption";
+  node.data = {
+    hName: caption ? "figure" : "div",
+    hProperties: { className: [`${node.name}-block`] }
+  };
+  for (const list of lists) markList(list, node.name);
+}
+
 function transformTabs(node, tabSetId) {
   const tabs = node.children?.filter((child) => child.type === "containerDirective" && child.name === "tab") ?? [];
 
@@ -375,6 +404,11 @@ export default function remarkCallouts() {
 
       if (node.name === "details") {
         transformDetails(node);
+        return;
+      }
+
+      if (node.name === "steps" || node.name === "filetree") {
+        transformListBlock(node);
         return;
       }
 

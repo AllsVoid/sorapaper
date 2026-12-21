@@ -41,11 +41,48 @@ draft: true
 
 译文使用相同的 `translationKey` 和不同的 slug。比如英文版可用 `lang: en`、`translationKey: rain` 和 `slug: notes/rain-en`。每个翻译键在同一种语言里只能发布一次。
 
+## 修订记录
+
+在 frontmatter 中按需记录对读者有用的变化。日期使用 `YYYY-MM-DD`，不得早于发布日期。说明使用非空纯文本，写在这里的内容会公开。
+
+```yaml
+revisions:
+  - date: 2026-12-21
+    summary: 补充雨夜拍摄参数。
+  - date: 2026-12-20
+    summary: 更正镜头型号。
+```
+
+记录默认折叠在文末，最新的排在最前面，同日记录保留书写顺序。最新修订晚于发布日期时，会自动更新文章日期。如另有更晚的 `updatedDate`，以它为准。没有记录的旧文章仍然只使用 `updatedDate`。
+
+## 步骤与文件树
+
+在 Markdown 和 MDX 中可以直接写以下两个块。方括号里的标题可省略。步骤沿用有序列表的起始编号。文件树用缩进表示层级，有子项或名称以 `/` 结尾的条目显示为目录。
+
+```md
+:::steps[预览文章]
+1. 编辑 `rain.md`。
+2. 运行 `pnpm dev` 查看效果。
+:::
+
+:::filetree[文件位置]
+- src/
+  - content/
+    - blog/
+      - **rain.md**
+- public/
+:::
+```
+
+普通图片、`:::img` 和画廊中的本地静态图片会在构建时尝试补齐宽高。外链、动态 JSX 和已有宽度或高度的图片会跳过尺寸推断。需要在 MDX 加密块里显示图片时，请使用 Markdown 图片语法。
+
 ## 链接文章与引用资料
 
 在 Markdown 或 MDX 正文中，用 `[[zh-astro-theme-design]]` 链接已发布的文章，显示文字默认是 slug。用 `[[zh-astro-theme-design#设计原则|设计原则]]` 跳到具体章节并指定显示文字。目标必须使用准确的 slug，可以包含目录。译文有各自的 slug，链接始终指向指定版本。文章或标题锚点不存在时，构建和 `pnpm run doctor` 会报错。要原样展示双括号，可以写成行内代码或在第一个左括号前加反斜杠，如 `\[[示例]]`。
 
 普通 Markdown 链接（如 `[主题设计](/posts/zh-astro-theme-design/)`）也会计入文章关系。文末的「本文提及」收集指向其他文章的链接，「引用本文」可以跳回来源文章的引用处。重复链接只保留第一次提及的位置和目标章节。自我链接、草稿以及代码或加密块中的链接不会出现在面板里。Wiki 链接解析和文末面板默认开启，可在 `sorapaper.ts` 中分别将 `article.wikiLinks` 和 `article.backlinks` 设为 `false`。
+
+悬停或用键盘聚焦链接可查看已发布目标文章的标题、摘要和发布日期。按 Esc 收起。将 `article.linkPreview` 设为 `false` 可关闭预览，文末面板不受影响。
 
 站内路径从站点根目录开始写，省略部署前缀。尤其是 `site.base` 为 `/posts` 时，关于页请写 `/about/`，因为 `/posts/about/` 会被当作文章链接。
 
