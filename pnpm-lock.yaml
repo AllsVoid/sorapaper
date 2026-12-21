@@ -87,6 +87,9 @@ importers:
       mdast-util-mdx-jsx:
         specifier: 3.2.0
         version: 3.2.0
+      mdast-util-to-hast:
+        specifier: 13.2.1
+        version: 13.2.1
       pagefind:
         specifier: 1.5.2
         version: 1.5.2
