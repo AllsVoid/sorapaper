@@ -2,6 +2,10 @@
 
 All notable changes to SoraPaper are documented in this file.
 
+## Unreleased
+
+- Move the Astro configuration, Markdown plugins, shared helpers, author tools and tests to TypeScript. Keep the standalone npm initializer and package hooks in JavaScript. Merge custom Astro settings into `astro.config.ts` before removing the old configuration.
+
 ## 1.3.1 - 2026-12-21
 
 - Fix plaintext and inline passphrases reaching public output from encrypted MDX blocks. Rebuild affected sites and indexes, clear cached copies and rotate exposed secrets.

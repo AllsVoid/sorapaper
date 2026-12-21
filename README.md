@@ -204,6 +204,8 @@ The Cloudflare build command is `pnpm run build`; the deployment command is `npx
 
 SoraPaper is a complete site starter, so keep your configuration and content separate from upstream changes.
 
+When upgrading from the JavaScript configuration, merge any custom Astro settings into `astro.config.ts` and remove the old `astro.config.mjs` after reviewing the changes. Update custom imports of renamed Markdown plugins to use `.ts`. Your `sorapaper.ts`, content and pnpm commands stay the same.
+
 1. Commit your site changes first.
 2. Read [CHANGELOG.md](CHANGELOG.md).
 3. Update the source, install the locked dependencies, and run checks:

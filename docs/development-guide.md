@@ -39,6 +39,12 @@ pnpm run preview
 
 依赖使用固定版本，提交 `pnpm-lock.yaml`。日常写作见[写作指南](writing.md)。项目自检要用 `pnpm run doctor`，避免与 pnpm 自带的诊断命令混淆。
 
+### TypeScript 与 JavaScript
+
+主题代码、Astro 配置、Markdown 插件、写作工具和测试都使用 TypeScript。Node 通过 `--experimental-strip-types` 直接执行写作工具和测试。它们及其依赖使用可擦除的类型语法，类型导入写成 `import type`，相对导入带 `.ts` 后缀，运行时不用 `@/` 别名。运行 `pnpm run check` 检查类型，无需生成单独的 JavaScript 副本。
+
+保留两个独立的 JavaScript 入口。创建器 `packages/create-sorapaper-astro-theme/bin/create.mjs` 在安装目录内由 Node 直接执行，`scripts/npm-package-lock.mjs` 负责 npm 打包前后的锁文件处理。Astro 的 `is:inline` 脚本由浏览器直接执行，保持原生 JavaScript。
+
 ### npm 发布
 
 主题模板包为 `sorapaper-astro-theme`；创建器为 `create-sorapaper-astro-theme`，因此用户命令是 `npm create sorapaper-astro-theme@latest <目录>`。发布时先发布模板的新版本，再发布创建器；创建器依赖模板包，并将其内容复制到用户的独立站点目录。
@@ -47,7 +53,7 @@ pnpm run preview
 
 ```text
 .
-├─ astro.config.mjs
+├─ astro.config.ts
 ├─ package.json
 ├─ sorapaper.ts
 ├─ tsconfig.json
@@ -55,7 +61,7 @@ pnpm run preview
 ├─ docs/
 │  ├─ design-handoff.md
 │  └─ development-guide.md
-├─ scripts/  # new.mjs、doctor.mjs 和打包脚本
+├─ scripts/  # new.ts、doctor.ts 和 npm-package-lock.mjs
 ├─ packages/
 │  └─ create-sorapaper-astro-theme/  # npm create initializer
 ├─ public/
@@ -128,7 +134,7 @@ flowchart TD
 - `/rss.xml`：RSS 输出。
 - Pagefind 在生产构建后生成 `/pagefind/` 静态搜索资产，客户端按当前语言过滤。
 
-路由本身保持无可见语言前缀。部署到子目录时，通过 `sorapaper.ts` 的 `site.base` 和 Astro `base` 输出到类似 `/repo-name/` 的路径。新增内部路由用 `routePath()` 或 `localizePath()`，输入不带部署前缀的站内路径。即使部署目录与路由同名也要保留两段。用户填写的资源和已带前缀的路径用 `withBase()`，生成绝对地址用 `absoluteUrl()`。Markdown 中的站内资源由 `rehype-base-paths.mjs` 在加密前处理。
+路由本身保持无可见语言前缀。部署到子目录时，通过 `sorapaper.ts` 的 `site.base` 和 Astro `base` 输出到类似 `/repo-name/` 的路径。新增内部路由用 `routePath()` 或 `localizePath()`，输入不带部署前缀的站内路径。即使部署目录与路由同名也要保留两段。用户填写的资源和已带前缀的路径用 `withBase()`，生成绝对地址用 `absoluteUrl()`。Markdown 中的站内资源由 `rehype-base-paths.ts` 在加密前处理。
 
 SEO 输出集中在 `src/layouts/BaseLayout.astro`：普通页面输出 canonical、Open Graph、Twitter Card 和默认分享图；文章页通过 `PostLayout.astro` 传入 article metadata，输出 `og:type=article`、发布时间、更新时间、标签和基于 `translationKey` 的 `hreflang` alternate links。RSS、Pagefind 搜索资产和 sitemap 使用 clean routes，并通过路径工具补齐 base path。
 
@@ -228,34 +234,34 @@ toc: true
 
 ### 文章链接与参考资料
 
-- `article.wikiLinks` 默认开启。`remark-wiki-links.mjs` 将正文里的 `[[目录/slug#章节-id|标签]]` 转成普通链接。省略标签时显示 slug。ID 使用目标文章实际生成的标题锚点，精确匹配，不自动切换到译文。slug 格式与内容校验共用 `post-slug.mjs`。
-- `remark-citations.mjs` 使用 `referencesSchema` 校验可选的资料列表。正文 `:cite[astro]` 按首次出现顺序编号，同一条资料只有一个文末条目，每次引用都有独立回跳链接。仅列出用过的来源，资料列表和引用标记不进入目录或 Pagefind。加密块中禁止引用指令，错误消息不输出私密资料 ID。
-- `astro.config.mjs` 从主题默认值和双语文案读取插件选项。这些模块也会被 Node 直接导入，运行时依赖使用显式扩展名和相对路径。
-- `rehype-post-links.mjs` 在路径改写和加密后收集站内文章链接，给来源位置设置 ID，将链接记录写入 `remarkPluginFrontmatter`。不要从原始 Markdown 推导引用关系。普通链接支持根相对路径和相对当前文章的路径，不分析动态 JSX、脚本或外部网址。
-- `src/lib/post-links.ts` 的 `indexPostLinks` 同时供文章路由和 `scripts/doctor.mjs` 使用。公开文章引用不存在的 Wiki 目标、章节或资料 ID 会使构建失败。自检还会把草稿正文的缺失引用作为警告。自检用 `remark-mdx` 解析 MDX，不执行其中的代码。
+- `article.wikiLinks` 默认开启。`remark-wiki-links.ts` 将正文里的 `[[目录/slug#章节-id|标签]]` 转成普通链接。省略标签时显示 slug。ID 使用目标文章实际生成的标题锚点，精确匹配，不自动切换到译文。slug 格式与内容校验共用 `post-slug.ts`。
+- `remark-citations.ts` 使用 `referencesSchema` 校验可选的资料列表。正文 `:cite[astro]` 按首次出现顺序编号，同一条资料只有一个文末条目，每次引用都有独立回跳链接。仅列出用过的来源，资料列表和引用标记不进入目录或 Pagefind。加密块中禁止引用指令，错误消息不输出私密资料 ID。
+- `astro.config.ts` 从主题默认值和双语文案读取插件选项。这些模块也会被 Node 直接导入，运行时依赖使用显式扩展名和相对路径。
+- `rehype-post-links.ts` 在路径改写和加密后收集站内文章链接，给来源位置设置 ID，将链接记录写入 `remarkPluginFrontmatter`。不要从原始 Markdown 推导引用关系。普通链接支持根相对路径和相对当前文章的路径，不分析动态 JSX、脚本或外部网址。
+- `src/lib/post-links.ts` 的 `indexPostLinks` 同时供文章路由和 `scripts/doctor.ts` 使用。公开文章引用不存在的 Wiki 目标、章节或资料 ID 会使构建失败。自检还会把草稿正文的缺失引用作为警告。自检用 `remark-mdx` 解析 MDX，不执行其中的代码。
 
-- Astro MDX 在自定义 rehype 插件之前执行 `rehype-raw`，会将 `data-*` 属性转为驼峰形式。加密、路径和链接插件需兼容两种写法。`remark-encrypted.mjs` 与 `rehype-encrypted.mjs` 核对块数，数量变化时终止构建。修改这条管线后，用真实 `.mdx` 文章构建，检查正文、内联口令和私密链接没有出现在公开 HTML、预览或搜索索引中，再验证解锁。
+- Astro MDX 在自定义 rehype 插件之前执行 `rehype-raw`，会将 `data-*` 属性转为驼峰形式。加密、路径和链接插件需兼容两种写法。`remark-encrypted.ts` 与 `rehype-encrypted.ts` 核对块数，数量变化时终止构建。修改这条管线后，用真实 `.mdx` 文章构建，检查正文、内联口令和私密链接没有出现在公开 HTML、预览或搜索索引中，再验证解锁。
 
 ### 其他 Markdown 扩展
 
-- `remark-callouts.mjs` 为 `:::steps` 的有序列表和 `:::filetree` 的无序列表添加样式类，`list-blocks.css` 绘制序号、连线及文件图标。标题可选，原生列表语义和嵌套内容保留。
-- `rehype-image-dimensions.mjs` 在路径改写后、加密前处理图片。按文章缓存结果，校验真实路径属于 `public/` 后，使用 Astro 的 `imageMetadata` 读取最多 512 KiB。无法识别时保留原标记。显式宽高优先，自动标记的图片通过 CSS 自适应，实况照片和画廊保留原来的裁切规则。
+- `remark-callouts.ts` 为 `:::steps` 的有序列表和 `:::filetree` 的无序列表添加样式类，`list-blocks.css` 绘制序号、连线及文件图标。标题可选，原生列表语义和嵌套内容保留。
+- `rehype-image-dimensions.ts` 在路径改写后、加密前处理图片。按文章缓存结果，校验真实路径属于 `public/` 后，使用 Astro 的 `imageMetadata` 读取最多 512 KiB。无法识别时保留原标记。显式宽高优先，自动标记的图片通过 CSS 自适应，实况照片和画廊保留原来的裁切规则。
 
 - 文章支持 `:::note`、`:::info`、`:::tips`、`:::warning`、`:::success` 和 `:::error` 提示块。
-- 提示块由 `remark-directive` 解析，并通过 `src/lib/markdown/remark-callouts.mjs` 转换为 `<aside class="callout callout-{type}">`。
+- 提示块由 `remark-directive` 解析，并通过 `src/lib/markdown/remark-callouts.ts` 转换为 `<aside class="callout callout-{type}">`。
 - 可使用 `:::warning[自定义标题]` 覆盖默认标题。
 - `tip` 是 `tips` 的兼容别名。
 - 文章支持 `:::details[标题]` 折叠块，默认输出原生 `<details>` / `<summary>`；可用 `{open=true}` 默认展开。
 - 文章支持 `::::tabs` 包裹多个 `:::tab[标题]`，标签切换使用纯 CSS。访问指向隐藏面板内的锚点时，文章脚本会选择对应标签页。
 - 文章可以继续使用标准 Markdown 图片语法 `![alt](src)`。
-- 代码块由 Astro/Shiki 在构建时高亮，`src/lib/markdown/code-blocks.mjs` 负责解析 fence meta、标记行号/高亮/diff，并在 rehype 阶段包裹为 Apple 风格代码窗口。支持 `title="..."`、`url="..."`、`linkText="..."`、`mark:1,3-4`、`ins:1`、`del:2`、`noLineNumbers` 和 `lineNumbers=false`。
+- 代码块由 Astro/Shiki 在构建时高亮，`src/lib/markdown/code-blocks.ts` 负责解析 fence meta、标记行号/高亮/diff，并在 rehype 阶段包裹为 Apple 风格代码窗口。支持 `title="..."`、`url="..."`、`linkText="..."`、`mark:1,3-4`、`ins:1`、`del:2`、`noLineNumbers` 和 `lineNumbers=false`。
 - `sorapaper.ts` 的 `codeBlocks.copyButton` 和 `codeBlocks.lineNumbers` 控制默认复制按钮与行号显示；旧文章无需迁移，未写 meta 的代码块会显示语言名。
-- 文章支持 `:::encrypted[公开标题]{password="页面输入密码"}` 局部加密块，用 `:::encrypted` 和 `:::` 包围要加密的内容。`src/lib/markdown/remark-encrypted.mjs` 负责识别 directive 并保留块内 Markdown 继续渲染，`src/lib/markdown/rehype-encrypted.mjs` 在 rehype 管线末尾把最终 HTML 用 AES-256-GCM 加密。构建时密码优先来自 directive 的 `password`/`passphrase` 属性，也可来自 `SORAPAPER_ENCRYPTION_KEYS` JSON、`SORAPAPER_ENCRYPTION_KEY_{KEY}` 或默认 `SORAPAPER_ENCRYPTION_KEY`；文章页仅在正文包含 `:::encrypted` 时加载 `EncryptedBlockLoader.astro`，浏览器端使用 Web Crypto 的 PBKDF2-SHA-256 派生密钥后解锁。`password` 不会输出到最终 HTML，但会留在 Markdown 源文件和仓库历史中；真正私密的密码应使用环境变量。同一 `key` 的多个块会在一次输入后一起尝试解锁。加密前校验会拒绝嵌套加密块、Mermaid 源码中的加密块，以及块内的脚注定义和链接定义。请将私密说明改为块内普通文本，链接使用行内形式。回归测试检查加密标题不进入 Astro 目录或 HTML。
+- 文章支持 `:::encrypted[公开标题]{password="页面输入密码"}` 局部加密块，用 `:::encrypted` 和 `:::` 包围要加密的内容。`src/lib/markdown/remark-encrypted.ts` 负责识别 directive 并保留块内 Markdown 继续渲染，`src/lib/markdown/rehype-encrypted.ts` 在 rehype 管线末尾把最终 HTML 用 AES-256-GCM 加密。构建时密码优先来自 directive 的 `password`/`passphrase` 属性，也可来自 `SORAPAPER_ENCRYPTION_KEYS` JSON、`SORAPAPER_ENCRYPTION_KEY_{KEY}` 或默认 `SORAPAPER_ENCRYPTION_KEY`；文章页仅在正文包含 `:::encrypted` 时加载 `EncryptedBlockLoader.astro`，浏览器端使用 Web Crypto 的 PBKDF2-SHA-256 派生密钥后解锁。`password` 不会输出到最终 HTML，但会留在 Markdown 源文件和仓库历史中；真正私密的密码应使用环境变量。同一 `key` 的多个块会在一次输入后一起尝试解锁。加密前校验会拒绝嵌套加密块、Mermaid 源码中的加密块，以及块内的脚注定义和链接定义。请将私密说明改为块内普通文本，链接使用行内形式。回归测试检查加密标题不进入 Astro 目录或 HTML。
 - 数学公式由 `remark-math` 解析，并通过 `rehype-katex` 在构建时渲染。行内公式使用 `$E = mc^2$`，块级公式使用 `$$...$$`，公式内容为 LaTeX 数学语法。
-- 音乐和视频引用由 `src/lib/markdown/remark-media-embeds.mjs` 在构建期转换。推荐使用标准叶子 directive：`::music{provider="netease" ref="19723756"}` 和 `::video{provider="youtube" ref="M7lc1UVf-VE"}`。`provider` 指定平台，统一的 `ref` 保存平台原生引用；网易云与 QQ 默认是单曲，也支持 `type="playlist"`、`type="album"` 和 `type="artist"`。Spotify 使用 `track:ID` / `album:ID` / `playlist:ID`，Bilibili 支持 `BV…` / `av…` / `ep…`。
+- 音乐和视频引用由 `src/lib/markdown/remark-media-embeds.ts` 在构建期转换。推荐使用标准叶子 directive：`::music{provider="netease" ref="19723756"}` 和 `::video{provider="youtube" ref="M7lc1UVf-VE"}`。`provider` 指定平台，统一的 `ref` 保存平台原生引用；网易云与 QQ 默认是单曲，也支持 `type="playlist"`、`type="album"` 和 `type="artist"`。Spotify 使用 `track:ID` / `album:ID` / `playlist:ID`，Bilibili 支持 `BV…` / `av…` / `ep…`。
 - 网易云、QQ 与 `provider="local"` 由 `MusicPlayerLoader.astro` 按文章内容加载 MetingJS/APlayer；本地音乐使用 `src` 和必填的 `title`，可选 `artist`、`cover` 与内联 `lyric`，站内文件应放在 `public/`。播放器保留原始链接作为无 JavaScript或初始化失败时的 fallback。Spotify 与视频仍输出官方 HTTPS iframe、`loading="lazy"`、受限 `allow` 权限和严格 referrer policy。
 - 解析器也支持平台完整 URL 写法，并兼容旧的 `:::music URL:::`、`:::video URL:::` 和空容器形式。它只接受已知域名、合法平台引用或安全的 HTTP(S)/站内本地媒体路径；缺少必要属性或无法识别的输入会让构建失败。短链不会在构建期联网解析，平台映射应继续集中在本地适配器中。
-- Mermaid 图表使用 `:::mermaid[可选标题]` directive，由 `src/lib/markdown/remark-mermaid.mjs` 转换为带源码 fallback 的 `<figure class="mermaid-block">`；文章页仅在原文包含 `:::mermaid` 时挂载 `MermaidLoader.astro`，动态加载官方 `mermaid` 包并按当前 CSS token 渲染 SVG。Mermaid 使用 `securityLevel: "strict"`，主题只承诺静态图表语法，不支持图表源定义的点击事件、不安全 HTML 或交互扩展；宽图在移动端保持原尺寸并可横向滚动，点击、触摸或键盘激活可打开 SVG 放大预览。
+- Mermaid 图表使用 `:::mermaid[可选标题]` directive，由 `src/lib/markdown/remark-mermaid.ts` 转换为带源码 fallback 的 `<figure class="mermaid-block">`；文章页仅在原文包含 `:::mermaid` 时挂载 `MermaidLoader.astro`，动态加载官方 `mermaid` 包并按当前 CSS token 渲染 SVG。Mermaid 使用 `securityLevel: "strict"`，主题只承诺静态图表语法，不支持图表源定义的点击事件、不安全 HTML 或交互扩展；宽图在移动端保持原尺寸并可横向滚动，点击、触摸或键盘激活可打开 SVG 放大预览。
 - 脚注由 `remark-gfm` 解析，使用标准 Markdown footnote 语法：正文写 `[^1]`，底部写 `[^1]: 脚注内容`。脚注样式集中在 `src/styles/global.css` 的 `.footnotes` 和 `data-footnote-*` 选择器。
 - 文章的 `h2`、`h3` 和 `h4` 标题会复用 Astro 生成的稳定 `id`；文章页脚本在最终 DOM 中追加锚点链接，点击锚点会跳转并复制完整小节 URL。
 - 文章支持 `:::img{src="..." alt="..."}` 图片块，用于图注、缩放、链接、图片来源和实况图片；`scale` 表示相对正文宽度的百分比，默认 `100`。`live` 非空时，构建阶段输出静态图片 fallback 和 LivePhotosKit 初始化数据，文章页由 `LivePhotoLoader.astro` 按需加载 Apple LivePhotosKit JS。Live Photo 素材应使用同一实况照片导出的 JPEG + MOV 配对；已验证可播放素材中 JPEG 的 `Apple:MediaGroupUUID` 与 MOV 的 `Keys:ContentIdentifier` 一致，MOV 还包含 `NRT Metadata` / `mebx` 元数据轨道和 `StillImageTime`。
@@ -413,7 +419,7 @@ tags: ["Framework", "Frontend"]
 - `getArchiveGroups(posts)`：按年份分组文章。
 
 - `src/lib/categories.ts` 按分类 slug 汇总。同一 slug 对应不同名称时报告冲突。切换语言优先匹配相同 slug，其次按 translationKey 找唯一对应分类。缺少译文或存在歧义时显示空状态。
-- `scripts/doctor.mjs` 检查站点和本地资源。新增路由时同步更新其中的路由集合。
+- `scripts/doctor.ts` 检查站点和本地资源。新增路由时同步更新其中的路由集合。
 
 ## 10. 交互功能
 

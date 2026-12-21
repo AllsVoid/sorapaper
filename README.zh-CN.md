@@ -189,6 +189,8 @@ Cloudflare 的构建命令为 `pnpm run build`，部署命令为 `npx wrangler d
 
 SoraPaper 是完整的站点起始项目。请将自己的配置和内容与上游更新分开处理。
 
+从旧版升级时，请将自定义 Astro 设置合并到 `astro.config.ts`，确认后移除旧的 `astro.config.mjs`。如果自行导入了改名的 Markdown 插件，请把导入路径更新为 `.ts`。`sorapaper.ts`、文章内容和 pnpm 命令保持不变。
+
 1. 先提交自己的站点改动。
 2. 阅读 [CHANGELOG.md](CHANGELOG.md)。
 3. 更新源码、安装锁定依赖并运行检查：

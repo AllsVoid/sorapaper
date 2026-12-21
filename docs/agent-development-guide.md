@@ -32,7 +32,7 @@ General context:
 - `docs/development-guide.md`
 - `docs/design-handoff.md`
 - `package.json`
-- `astro.config.mjs`
+- `astro.config.ts`
 - `sorapaper.ts`
 
 Configuration and i18n:
@@ -67,7 +67,7 @@ Read only the files relevant to the current task, but inspect existing implement
 | Responsibility | Location |
 |---|---|
 | User-facing theme configuration | `sorapaper.ts` |
-| Astro build settings | `astro.config.mjs` |
+| Astro build settings | `astro.config.ts` |
 | Internal theme defaults | `src/config/theme.ts` |
 | Config types | `src/config/types.ts` |
 | Config merge behavior | `src/config/merge.ts` |

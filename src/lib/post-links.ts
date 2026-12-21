@@ -1,11 +1,18 @@
-import { normalizeBase } from "./base-path.mjs";
+import { normalizeBase } from "./base-path.ts";
 import { getPostSlug, type BlogPost } from "./post-data.ts";
+
+export interface PostLinkRecord {
+  href: string;
+  wiki: boolean;
+  id: string;
+  preview?: number;
+}
 
 interface LinkDocument {
   post: BlogPost;
   headings: { slug: string }[];
   remarkPluginFrontmatter: {
-    sorapaperPostLinks?: { href: string; wiki: boolean; id: string; preview?: number }[];
+    sorapaperPostLinks?: PostLinkRecord[];
     sorapaperCitationErrors?: string[];
   };
 }

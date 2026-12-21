@@ -23,7 +23,7 @@ Live Photo support is implemented as progressive enhancement on top of `:::img`:
 - Article pages mount `LivePhotoLoader.astro`, which only loads Apple LivePhotosKit JS when live photo targets exist.
 - Runtime initialization prefers `augmentElementAsPlayer` / `augementElementAsPlayer` and falls back to older APIs only for compatibility.
 
-The Markdown transform stays in `src/lib/markdown/remark-callouts.mjs`; runtime loading stays isolated in `src/components/LivePhotoLoader.astro`; visual treatment stays in `src/styles/global.css`.
+The Markdown transform stays in `src/lib/markdown/remark-callouts.ts`; runtime loading stays isolated in `src/components/LivePhotoLoader.astro`; visual treatment stays in `src/styles/global.css`.
 
 ## Consequences
 

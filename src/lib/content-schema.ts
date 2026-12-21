@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import { postSlugPattern } from "./post-slug.mjs";
+import { postSlugPattern } from "./post-slug.ts";
 
 const imageMeta = z.object({
   src: z.string(),

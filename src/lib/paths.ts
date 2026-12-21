@@ -1,5 +1,5 @@
 import { themeConfig } from "@/config/theme";
-import { normalizeBase, withBasePath } from "./base-path.mjs";
+import { normalizeBase, withBasePath } from "./base-path.ts";
 
 export function getBasePath() {
   const base = normalizeBase(themeConfig.site.base);
