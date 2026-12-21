@@ -665,6 +665,16 @@ LLM 推荐排查顺序：
 
 ## 15. 验收清单
 
+### Dependabot 依赖更新
+
+GitHub 从默认分支 `master` 读取 `.github/dependabot.yml`。修改配置时同步到 `dev`。常规版本更新以 `dev` 为目标，安全更新仍指向默认分支，需单独审核。
+
+`.github/workflows/dependabot.yml` 只检查本仓库面向 `dev` 的 Dependabot npm PR。冻结安装、`doctor` 和 `release:check` 通过后，独立任务仅自动批准并 squash 合并由机器人触发、只修改根目录依赖清单或锁文件的更新，包含大版本。合并成功且分支仍指向已检查的提交时才删除该分支。人工接手的 PR 需手动审核。
+
+在仓库 Settings → Actions → General 中启用 **Allow GitHub Actions to create and approve pull requests**。默认工作流权限可保持只读。
+
+### 功能、视觉和工程
+
 功能验收：
 
 - 首页可打开，文章列表正常。
