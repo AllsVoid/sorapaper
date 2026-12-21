@@ -73,6 +73,7 @@ const config = {
         recentUpdates: "最近更新"
       },
       pages: {
+        timeline: "时间线",
         categoriesTitle: "按分类浏览文章",
         categoriesDescription: "从感兴趣的领域开始阅读。",
         categoryPost: "篇文章",
@@ -127,6 +128,7 @@ const config = {
         recentUpdates: "Recently updated"
       },
       pages: {
+        timeline: "Timeline",
         categoriesTitle: "Browse by category",
         categoriesDescription: "Explore the blog by subject.",
         categoryPost: "post",

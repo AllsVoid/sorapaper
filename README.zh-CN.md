@@ -17,7 +17,7 @@ pnpm dev
 
 可以浏览以下示例：
 
-- 首页、归档、标签、系列、友链和关于页面。
+- 首页、归档（时间线和系列）、标签、友链和关于页面。
 - 内容块与交互示例：`/posts/markdown-extended-preview/`。
 - 代码、公式和 Mermaid 示例：`/posts/markdown-extended-code/`。
 - 图片、实况图片与画廊示例：`/posts/markdown-extended-images/`。
@@ -107,6 +107,7 @@ tags: ["写作"]
 
 ### 组织文章
 
+- 归档默认显示时间线，分享 `/archive/#series` 可直接打开系列视图。旧链接 `/series/` 仍可用。用 `series` 将文章归入同一系列，用 `seriesOrder` 指定阅读顺序。两个视图的名称可在 `ui.<locale>.pages.timeline` 和 `ui.<locale>.nav.series` 中修改。
 - 首页每页 6 篇，后续页面从 `/page/2/` 开始。首页的「最近更新」最多显示 3 篇 `updatedDate` 晚于 `pubDate` 的文章。
 - 从首页侧栏或归档进入 `/categories/` 浏览分类。省略 `category` 会归入 `Notes`，空字符串表示不参加分类。
 - 文末自动推荐至多 3 篇同语言文章，参考系列、标签和分类。也可以用 `related: ["markdown-extended-code", "markdown-extended-images"]` 按文章 slug 指定顺序，或用 `related: []` 关闭推荐。

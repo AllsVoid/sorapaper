@@ -107,6 +107,7 @@ export interface LocaleUiConfig {
     next: string;
   };
   pages: {
+    timeline: string;
     archiveTitle: string;
     archiveDescription: string;
     categoriesTitle: string;

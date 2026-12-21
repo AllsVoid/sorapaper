@@ -31,7 +31,7 @@ const localeData = await Promise.all(locales.map(async (locale) => {
   {localeData.map(({ locale, t, item }) => (
     <section class="container page" data-lang={locale}>
       <header>
-        <a class="pill" href={localizePath(locale, "/series/")}>← {t.nav.series}</a>
+        <a class="pill" href={localizePath(locale, "/archive/#series")}>← {t.nav.series}</a>
         <h1>{item?.name ?? series}</h1>
         <p class="muted">{item ? `${item.posts.length} ${t.pages.seriesPosts}` : t.pages.seriesEmpty}</p>
       </header>

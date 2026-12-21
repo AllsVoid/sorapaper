@@ -18,7 +18,6 @@ const nav = [
   { zh: ui.zh.nav.home, en: ui.en.nav.home, href: "/" },
   { zh: ui.zh.nav.archive, en: ui.en.nav.archive, href: "/archive/" },
   { zh: ui.zh.nav.tags, en: ui.en.nav.tags, href: "/tags/" },
-  { zh: ui.zh.nav.series, en: ui.en.nav.series, href: "/series/" },
   { zh: ui.zh.nav.about, en: ui.en.nav.about, href: "/about/" },
   { zh: ui.zh.nav.friends, en: ui.en.nav.friends, href: "/friends/" },
   { zh: "RSS", en: "RSS", href: "/rss.xml" }
@@ -185,9 +184,19 @@ const nav = [
     fill: currentColor;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1024px) {
     .site-header {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand span {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
 
     .nav {
@@ -201,6 +210,40 @@ const nav = [
 
     .nav::-webkit-scrollbar {
       display: none;
+    }
+  }
+
+  @media (max-width: 500px) {
+    .site-header {
+      gap: 0.5rem;
+      padding-inline: 0.6rem;
+    }
+
+    .nav {
+      gap: 0;
+    }
+
+    .nav a {
+      flex: 1 0 auto;
+      padding-inline: 0.2rem;
+      font-size: 0.875rem;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .brand {
+      gap: 0.25rem;
+      font-size: 0.88rem;
+    }
+
+    .brand img {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    .actions {
+      gap: 0.1rem;
     }
   }
 </style>

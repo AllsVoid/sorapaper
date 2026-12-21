@@ -91,6 +91,16 @@ test("case variants share routes and each article contributes once per tag", () 
   assert.deepEqual(getAllSeries(posts), [{ name: "Astro Basics", slug: "astro-basics", posts: [posts[1], posts[0]] }]);
 });
 
+test("the archive keeps standalone posts in the timeline and orders series across years", () => {
+  const last = post("last", { series: "Guide", seriesOrder: 2 });
+  const note = post("note", { pubDate: new Date("2025-06-01") });
+  const first = post("first", { series: "Guide", seriesOrder: 1, pubDate: new Date("2025-01-01") });
+  const posts = [last, note, first];
+  assert.deepEqual(getAllSeries(posts)[0].posts, [first, last]);
+  assert.deepEqual(getArchiveGroups(posts), [["2026", [last]], ["2025", [note, first]]]);
+  assert.deepEqual(getAllSeries([note]), []);
+});
+
 test("date labels and archive groups use UTC around New Year", () => {
   const january = post("jan");
   const december = post("dec", { pubDate: new Date("2025-12-31T23:59:59Z") });

@@ -22,12 +22,13 @@ import { ui } from "./src/i18n/ui.ts";
 
 const { codeBlocks, article, site } = themeConfig;
 const base = normalizeBase(site.base);
+const legacySeriesIndex = `${base === "/" ? "" : base}/series/`;
 const labels = { zh: ui.zh.citations, en: ui.en.citations };
 
 export default defineConfig({
   site: site.url,
   base,
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => new URL(page).pathname !== legacySeriesIndex })],
   vite: {
     build: {
       chunkSizeWarningLimit: 700

@@ -118,10 +118,10 @@ flowchart TD
 - `/posts/[...slug]/`：文章详情页。
 - `/page/[page]/`：从第 2 页开始的首页文章列表。
 - `/categories/` 和 `/categories/[category]/`：分类总览和分类详情。
-- `/archive/`：归档页，按年份分组。
+- `/archive/` 默认按年月归档，`/archive/#series` 展示系列。
 - `/tags/`：标签总览。
 - `/tags/[tag]/`：标签详情页。
-- `/series/`：系列总览。
+- `/series/` 兼容旧链接，跳转到归档的系列视图。站点地图排除此跳转页，保留归档页和系列详情。
 - `/series/[series]/`：按阅读顺序展示系列文章。
 - `/about/`：关于页。
 - `/friends/`：友链页。
@@ -356,11 +356,12 @@ tags: ["Framework", "Frontend"]
 - 分享按钮通过点击、Enter 或空格打开。面板相对文章元信息行定位，Esc 关闭并归还焦点。
 - 目录组件只在存在可展示的标题时输出节点。移动端勿依靠最后一个子元素判断目录，纯正文和仅有加密标题的文章没有目录节点。
 
-### 归档、分类与标签
+### 归档、系列、分类与标签
 
 入口：
 
 - `src/pages/archive.astro`
+- `src/pages/series/index.astro` 与 `src/pages/series/[series].astro`
 - `src/pages/categories/index.astro` 与 `src/pages/categories/[category].astro`
 - `src/pages/tags/index.astro`
 - `src/pages/tags/[tag].astro`
@@ -368,7 +369,10 @@ tags: ["Framework", "Frontend"]
 工具函数：
 
 - `getArchiveGroups(posts)`
+- `getAllSeries(posts)`
 - `getAllTags(posts)`
+
+归档的两个视图共用当前语言的已发布文章。页面在语言区块外使用唯一的 `#series`，由 CSS `:target` 切换视图。验证时检查旧链接的 `?lang=en` 参数、浏览器前进后退、无脚本切换和系列详情的返回链接。
 
 新增筛选、分页或分类页面时，优先在 `src/lib/posts.ts` 扩展工具函数，避免每个页面重复实现。
 

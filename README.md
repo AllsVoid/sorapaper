@@ -17,7 +17,7 @@ pnpm dev
 
 Explore the included examples:
 
-- Home, archive, tags, series, friends, and about pages.
+- Home, archive with timeline and series views, tags, friends, and about pages.
 - Extended Markdown examples at `/posts/markdown-extended-preview/`.
 - Code, math, and Mermaid examples at `/posts/markdown-extended-code/`.
 - Images, Live Photos, and galleries at `/posts/markdown-extended-images/`.
@@ -109,6 +109,7 @@ Keep encrypted blocks separate. Nested blocks, footnote definitions and link def
 
 ### Organize your posts
 
+- Open `/archive/` for the timeline or share `/archive/#series` to open the series view directly. Older `/series/` links still work. Set `series` on related posts and use `seriesOrder` to choose their reading order. Customize the view labels with `ui.<locale>.pages.timeline` and `ui.<locale>.nav.series`.
 - The home feed shows six posts per page. Older entries start at `/page/2/`. The homepage lists up to three recent updates where `updatedDate` is later than `pubDate`.
 - Browse `/categories/` from the sidebar or archive. An omitted `category` defaults to `Notes`. An empty string opts out.
 - Each post can recommend up to three posts in its language, ranked by series, tags and category. Set `related: ["en-markdown-extended-code", "en-markdown-extended-images"]` to choose slugs in order, or `related: []` to hide recommendations.

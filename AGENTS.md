@@ -146,13 +146,13 @@ Keep routes without visible locale prefixes.
 Current routes include:
 
 - `/`
-- `/archive/`
+- `/archive/` (timeline) and `/archive/#series` (series overview)
 - `/page/[page]/` (page 2 onward)
 - `/categories/`
 - `/categories/[category]/`
 - `/tags/`
 - `/tags/[tag]/`
-- `/series/`
+- `/series/` (legacy redirect to the series view)
 - `/series/[series]/`
 - `/posts/[...slug]/`
 - `/about/`

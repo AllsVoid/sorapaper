@@ -28,6 +28,7 @@ The default card treatment is `glass`: translucent surface, subtle border, blur 
 
 Global layout:
 
+- The background gradient reaches the top edge at scroll position zero. Keep the sticky header inset by 1rem.
 - Main page containers should use the shared `--container` token and adapt to the viewport, targeting about 80% of desktop screen width instead of fixed pixel caps.
 - Small screens may use near-full-width containers to preserve readability and avoid overly narrow content.
 
@@ -71,7 +72,8 @@ Article page:
 
 Archive, categories and tags:
 
-- Archive should use a compact timeline layout instead of homepage post cards, with year markers, optional thumbnails, concise metadata and clipped summaries.
+- Keep one Archive link in the site navigation. Inside the archive, show a compact switch between Timeline and Series with a clear selected state. Series cards link to posts in reading order.
+- Default to a compact timeline with year markers, optional thumbnails, concise metadata and clipped summaries.
 - Use soft page headers and generous spacing.
 - Category cards show the name and localized post count. The grid collapses to one column on narrow screens. Detail pages reuse the post card.
 - Tags page uses a weighted typography cloud: larger, stronger and more saturated words indicate higher post counts, while hover/focus can reveal the exact count.

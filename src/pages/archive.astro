@@ -1,82 +1,135 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { locales, localizePath } from "@/i18n/config";
+import { defaultLocale, locales, localizePath } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
-import { formatDate, getArchiveGroups, getPostHref, getPostSummary, getPublishedPosts, getTagSlug, getTimelineMonthGroups } from "@/lib/posts";
+import { formatDate, getAllSeries, getArchiveGroups, getPostHref, getPostSummary, getPublishedPosts, getTagSlug, getTimelineMonthGroups } from "@/lib/posts";
 import { withBase } from "@/lib/paths";
 
+const meta = getUi(defaultLocale);
 const localeData = await Promise.all(
   locales.map(async (locale) => {
     const posts = await getPublishedPosts(locale);
-    return { locale, t: getUi(locale), posts, groups: getArchiveGroups(posts) };
+    return { locale, t: getUi(locale), posts, groups: getArchiveGroups(posts), series: getAllSeries(posts) };
   })
 );
 ---
 
-<BaseLayout title="Archive" description="Browse all posts by year.">
-  {localeData.map(({ locale, t, posts, groups }) => (
-    <section class="container page" data-lang={locale}>
-      <header>
-        <span class="pill">{t.nav.archive}</span>
-        <h1>{t.pages.archiveTitle}</h1>
-        <p class="muted">{posts.length} {t.pages.archiveDescription}</p>
-      </header>
+<BaseLayout title={meta.nav.archive} description={`${meta.pages.archiveTitle} · ${meta.pages.seriesTitle}`}>
+  <div id="series" class="container page">
+    {localeData.map(({ locale, t, posts, groups, series }) => (
+      <section data-lang={locale}>
+        <header>
+          <nav class="views" aria-label={t.nav.archive}>
+            <a href="#top">{t.pages.timeline}</a>
+            <a href="#series">{t.nav.series}</a>
+          </nav>
+          <h1>
+            <span class="by-date">{t.pages.archiveTitle}</span>
+            <span class="by-series">{t.pages.seriesTitle}</span>
+          </h1>
+          <p class="muted by-date">{posts.length} {t.pages.archiveDescription}</p>
+          <p class="muted by-series">{t.pages.seriesDescription}</p>
+        </header>
 
-      <div class="groups">
-        {groups.map(([year, yearPosts]) => (
-          <section class="year">
-            <div class="year-marker">
-              <span>{year}</span>
-            </div>
-            <div class="timeline">
-              {getTimelineMonthGroups(yearPosts).map(({ key, date, posts: monthPosts }) => (
-                <div class="timeline-entry">
-                  <time class="entry-date" datetime={date.toISOString()}>{formatDate(date, locale, "month")}</time>
-                  <span class="entry-node" aria-hidden="true"></span>
-                  <div class="month-posts" data-month={key}>
-                    {monthPosts.map((post) => (
-                      <article class:list={["timeline-item", "glass", { "without-cover": !post.data.cover }]}>
-                        {post.data.cover && (
-                          <a class="thumb" href={getPostHref(post)} aria-label={post.data.title}>
-                            <img src={withBase(post.data.cover.src)} alt={post.data.cover.alt} loading="lazy" />
-                          </a>
-                        )}
-                        <div class="content">
-                          <div class="meta">
-                            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, locale)}</time>
-                            {post.data.category.trim() && (
-                              <a href={localizePath(locale, `/categories/${getTagSlug(post.data.category)}/`)}>{post.data.category.trim()}</a>
+        <div class="by-series series-grid">
+          {series.length > 0 ? series.map((item) => (
+            <a class="series-card glass" href={localizePath(locale, `/series/${item.slug}/`)}>
+              <span>{item.posts.length} {t.pages.seriesPosts}</span>
+              <h2>{item.name}</h2>
+              <p>{item.posts[0]?.data.description}</p>
+            </a>
+          )) : <p class="series-card glass">{t.pages.seriesEmpty}</p>}
+        </div>
+
+        <div class="by-date groups">
+          {groups.map(([year, yearPosts]) => (
+            <section class="year">
+              <h2 class="year-marker">{year}</h2>
+              <div class="timeline">
+                {getTimelineMonthGroups(yearPosts).map(({ key, date, posts: monthPosts }) => (
+                  <div class="timeline-entry">
+                    <time class="entry-date" datetime={date.toISOString()}>{formatDate(date, locale, "month")}</time>
+                    <span class="entry-node" aria-hidden="true"></span>
+                    <div class="month-posts" data-month={key}>
+                      {monthPosts.map((post) => (
+                        <article class:list={["timeline-item", "glass", { "without-cover": !post.data.cover }]}>
+                          {post.data.cover && (
+                            <a class="thumb" href={getPostHref(post)} aria-label={post.data.title}>
+                              <img src={withBase(post.data.cover.src)} alt={post.data.cover.alt} loading="lazy" />
+                            </a>
+                          )}
+                          <div class="content">
+                            <div class="meta">
+                              <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, locale)}</time>
+                              {post.data.category.trim() && (
+                                <a href={localizePath(locale, `/categories/${getTagSlug(post.data.category)}/`)}>{post.data.category.trim()}</a>
+                              )}
+                            </div>
+                            <h3><a href={getPostHref(post)}>{post.data.title}</a></h3>
+                            <p>{getPostSummary(post)}</p>
+                            {post.data.tags.length > 0 && (
+                              <div class="tags">
+                                {post.data.tags.slice(0, 3).map((tag) => <a href={localizePath(locale, `/tags/${getTagSlug(tag)}/`)}>{tag}</a>)}
+                              </div>
                             )}
                           </div>
-                          <h3><a href={getPostHref(post)}>{post.data.title}</a></h3>
-                          <p>{getPostSummary(post)}</p>
-                          {post.data.tags.length > 0 && (
-                            <div class="tags">
-                              {post.data.tags.slice(0, 3).map((tag) => <a href={localizePath(locale, `/tags/${getTagSlug(tag)}/`)}>{tag}</a>)}
-                            </div>
-                          )}
-                        </div>
-                      </article>
-                    ))}
+                        </article>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-    </section>
-  ))}
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
 </BaseLayout>
 
 <style>
   .page {
-    padding: 3.2rem 0 0;
+    padding-top: 3.2rem;
+    scroll-margin-top: 12rem;
   }
 
-  header {
+  header,
+  .series-grid,
+  .groups {
     width: min(100%, var(--article));
     margin-inline: auto;
+  }
+
+  .views {
+    display: inline-flex;
+    max-width: 100%;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--tag);
+  }
+
+  .views a {
+    padding: 0.55rem 1.15rem;
+    border-radius: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .views a:hover {
+    background: var(--surface);
+  }
+
+  .page:not(:target) .views a[href="#top"],
+  .page:target .views a[href="#series"] {
+    background: var(--surface-strong);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .page:not(:target) .by-series,
+  .page:target .by-date {
+    display: none;
   }
 
   h1 {
@@ -87,11 +140,39 @@ const localeData = await Promise.all(
     line-height: 1.02;
   }
 
+  .series-grid,
   .groups {
     display: grid;
+    margin-top: 2.4rem;
+  }
+
+  .series-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+  }
+
+  .series-card {
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  a.series-card:hover {
+    border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+  }
+
+  .series-card span {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .series-card h2 {
+    margin: 0.35rem 0;
+    font-family: var(--font-serif);
+  }
+
+  .groups {
     gap: 2.4rem;
-    width: min(100%, var(--article));
-    margin: 2.4rem auto 0;
   }
 
   .year {
@@ -103,9 +184,8 @@ const localeData = await Promise.all(
   }
 
   .year-marker {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
+    margin: 0;
+    text-align: right;
     color: var(--primary);
     font-family: var(--font-serif);
     font-size: clamp(1.5rem, 3vw, 2.3rem);
@@ -275,7 +355,7 @@ const localeData = await Promise.all(
     }
 
     .year-marker {
-      justify-content: flex-start;
+      text-align: left;
     }
 
     .timeline {
