@@ -671,6 +671,8 @@ GitHub 从默认分支 `master` 读取 `.github/dependabot.yml`。修改配置�
 
 `.github/workflows/dependabot.yml` 只检查本仓库面向 `dev` 的 Dependabot npm PR。冻结安装、`doctor` 和 `release:check` 通过后，独立任务仅自动批准并 squash 合并由机器人触发、只修改根目录依赖清单或锁文件的更新，包含大版本。合并成功且分支仍指向已检查的提交时才删除该分支。人工接手的 PR 需手动审核。
 
+更新按顺序排队，每次检查最新的合并结果。若检查期间 `dev` 有新提交，工作流会停止合并。确认没有冲突后，重新运行整个工作流，以便重新检查最新的合并结果。
+
 在仓库 Settings → Actions → General 中启用 **Allow GitHub Actions to create and approve pull requests**。默认工作流权限可保持只读。
 
 ### 功能、视觉和工程
