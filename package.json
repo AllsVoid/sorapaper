@@ -60,7 +60,7 @@
     "github-slugger": "2.0.0",
     "hast-util-to-html": "9.0.5",
     "katex": "0.19.0",
-    "mermaid": "11.16.0",
+    "mermaid": "13.0.0",
     "meting": "2.0.2",
     "qrcode": "1.5.4",
     "rehype-katex": "7.0.1",
