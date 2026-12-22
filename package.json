@@ -79,7 +79,7 @@
     "mdast-util-mdx-jsx": "3.2.0",
     "mdast-util-to-hast": "13.2.1",
     "pagefind": "1.5.2",
-    "shiki": "4.3.1",
+    "shiki": "4.6.1",
     "typescript": "6.0.3",
     "vfile": "6.0.3"
   },
