@@ -7,6 +7,11 @@ on:
 
 permissions: {}
 
+# Check each PR against the result of the previous merge.
+concurrency:
+  group: dependabot-dev
+  queue: max
+
 jobs:
   check:
     if: >-
@@ -19,6 +24,7 @@ jobs:
     timeout-minutes: 20
     outputs:
       dependencies: ${{ steps.metadata.outputs.dependency-names }}
+      base: ${{ steps.revision.outputs.base }}
     permissions:
       contents: read
       pull-requests: read
@@ -29,7 +35,16 @@ jobs:
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          fetch-depth: 2
           persist-credentials: false
+      - name: Record the tested merge parents
+        id: revision
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD^2)" = "$HEAD_SHA"
+          echo "base=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -52,6 +67,7 @@ jobs:
       - name: Approve, squash and remove the merged branch
         env:
           GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ needs.check.outputs.base }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
@@ -60,7 +76,7 @@ jobs:
           repo="repos/$GITHUB_REPOSITORY"
           pr="$repo/pulls/$PR"
           gh api "$pr" | jq -e '
-            .state == "open" and (.draft | not) and .base.ref == "dev" and
+            .state == "open" and (.draft | not) and .base.ref == "dev" and .base.sha == env.BASE_SHA and
             .user.login == "dependabot[bot]" and .head.repo.full_name == env.GITHUB_REPOSITORY and
             .head.ref == env.GITHUB_HEAD_REF and .head.sha == env.HEAD_SHA and
             .changed_files <= 2'
