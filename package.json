@@ -53,7 +53,7 @@
     "@astrojs/mdx": "8.0.0",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.4",
-    "@expo-google-fonts/noto-sans-sc": "0.4.3",
+    "@expo-google-fonts/noto-sans-sc": "0.4.4",
     "@resvg/resvg-js": "2.6.2",
     "aplayer": "1.10.1",
     "astro": "7.3.1",
