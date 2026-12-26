@@ -6,6 +6,7 @@ All notable changes to SoraPaper are documented in this file.
 
 ## 1.5.0 - 2026-12-26
 
+- Update `create-sorapaper-astro-theme` to 1.0.1 so new sites use SoraPaper 1.5.0 or a compatible 1.x release.
 - Configure the homepage hero, page size, sidebar order, popular tags, public moment summaries and bilingual Markdown cards.
 - Customize header links, light and dark palettes, fonts, corner radii, glass blur and reduced motion in `sorapaper.ts`.
 - Add opt-in Giscus, Twikoo and Waline comments. Readers choose when to load them. Set `comments: false` on individual posts to opt out.
@@ -14,7 +15,6 @@ All notable changes to SoraPaper are documented in this file.
 
 ## 1.4.0 - 2026-12-26
 
-- Update `create-sorapaper-astro-theme` to 1.0.1 so new sites use SoraPaper 1.4.0 or a compatible 1.x release.
 - Add optional moments, photo albums, projects, a book/film/music shelf and writing stats under About. The example site enables these sections. Existing sites can opt in individually in `sorapaper.ts`.
 - Support local photo metadata, optional EXIF display, Live Photos and an optional original file link. Files in `public/` remain public.
 - Add optional `seriesTotal` targets and per-language statistics based on published posts after encryption. Extend `pnpm run doctor` to check personal pages, album links and media.
