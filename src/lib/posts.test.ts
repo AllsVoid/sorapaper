@@ -54,7 +54,7 @@ test("pagination keeps every post once and only promotes pins on the first page"
 });
 
 test("pagination links use the root for page one and recover to the last available locale page", () => {
-  assert.deepEqual([0, 6, 7, 12, 13].map(getHomePageCount), [1, 1, 2, 2, 3]);
+  assert.deepEqual([0, 6, 7, 12, 13].map((count) => getHomePageCount(count)), [1, 1, 2, 2, 3]);
   assert.equal(getHomePagination(6, 1).next, undefined);
   assert.equal(getHomePagination(7, 1).next, "/page/2/");
   assert.deepEqual(getHomePagination(13, 2), {
@@ -66,6 +66,18 @@ test("pagination links use the root for page one and recover to the last availab
   });
   assert.equal(getHomePagination(0, 3).fallback, "/");
   assert.equal(getHomePagination(6, 2).fallback, "/");
+});
+
+test("custom page sizes keep pins unique and locale fallback in sync with routes", () => {
+  const posts = Array.from({ length: 9 }, (_, i) => post(String(i), { pinned: i % 2 === 1 }));
+  for (const size of [1, 2, 4, 9, 12]) {
+    const total = getHomePageCount(posts.length, size);
+    const pages = Array.from({ length: total }, (_, i) => getHomePostItems(posts, i + 1, size));
+    assert.equal(pages[0].length, Math.min(posts.length, size));
+    assert.equal(pages[0][0].entry.id, "1");
+    assert.deepEqual(pages.flat().map((item) => item.entry.id).sort(), posts.map((entry) => entry.id));
+    assert.equal(getHomePagination(posts.length, total + 1, size).fallback, total === 1 ? "/" : "/page/" + total + "/");
+  }
 });
 
 test("recent updates ignore unchanged posts, sort by update date and keep the latest three", () => {

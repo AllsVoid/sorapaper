@@ -16,6 +16,9 @@ test("personal entries accept bilingual values, validate local paths and keep ze
   const moment = momentsSchema.parse({ date });
   assert.equal(moment.date.toISOString(), date + "T00:00:00.000Z");
   assert.equal(moment.draft, false);
+  assert.equal(moment.summary, undefined);
+  assert.equal(momentsSchema.parse({ date, summary: "  A moment  " }).summary, "A moment");
+  assert.throws(() => momentsSchema.parse({ date, summary: " " }));
   assert.throws(() => momentsSchema.parse({ date: "2026-02-30" }));
   assert.throws(() => momentsSchema.parse({ date, lang: "fr" }));
   const photo = { src: "/photo.jpg", alt: { zh: "天空", en: "Sky" }, date };

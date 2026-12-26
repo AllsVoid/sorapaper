@@ -11,6 +11,7 @@ cover:
   src: "/covers/room.svg"
   alt: "A warm room illustration with a desk and window light."
 pinned: false
+comments: false
 toc: true
 ---
 

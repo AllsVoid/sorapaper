@@ -62,6 +62,67 @@ pnpm run test
 pnpm run build
 ```
 
+## 首页与导航
+
+在 `sorapaper.ts` 中调整以下顶层配置。对象按字段合并，数组整组替换。省略这些字段时，旧站继续使用原来的导航、首屏和每页 6 篇的布局。
+
+```ts
+home: {
+  postsPerPage: 8,
+  hero: { enabled: true, artwork: false },
+  sidebar: [
+    "profile", "moments", "tags", "recentUpdates",
+    { title: { zh: "精选", en: "Picks" }, markdown: "[系列 · Series](/archive/#series)" }
+  ]
+},
+navigation: [
+  "home", "archive", "categories", "projects", "about", "rss",
+  { label: { zh: "代码", en: "Code" }, href: "https://github.com/", newTab: true }
+],
+```
+
+- `postsPerPage` 必须是正整数。修改后重新构建并完整部署，清理不再使用的旧分页。设 `hero.enabled: false` 可直接显示文章列表，`artwork: false` 只隐藏装饰图。
+- `sidebar` 按数组顺序排列。默认是 `profile`、`now`、`categories`、`recentUpdates`。还可加入热门标签 `tags` 和动态 `moments`。动态需要开启 `space.moments`。动态和最近更新只在第一页显示，各最多三条。空模块自动省略，`[]` 使用单栏。
+- 卡片的 `title` 和 `markdown` 均接受字符串或 `{ zh, en }`。正文支持段落、列表、强调、行内代码和链接。原始 HTML 不生效，图片、标题、代码块等复杂内容请写进文章。
+- 导航可用 `home`、`archive`、`categories`、`tags`、`series`、`about`、`friends`、`rss` 和个人空间页面名。系列指向归档内的系列视图。未开启的个人页面会自动隐藏。`navigation: []` 保留站名与操作按钮。自定义链接的 `label` 支持双语，`href` 支持站内根路径、锚点、HTTP(S) 或邮件地址。站内路径从 `/` 开始，省略部署前缀。
+
+## 自定义外观
+
+示例配置提供了 `forest` 配色。将 `colorSchemes` 改为 `["forest", "paper"]` 即可启用并设为首选。只保留一个名称可隐藏配色按钮。也可以在 `customSchemes` 中定义自己的配色。
+
+```ts
+customSchemes: {
+  moss: {
+    primary: "#38715c", background: "#f4f8f5", backgroundSoft: "#e3f1ec",
+    dark: { primary: "#95d5b2", background: "#12241f", backgroundSoft: "#19372d" }
+  }
+},
+colorSchemes: ["moss", "paper"],
+appearance: {
+  fonts: { serif: '"Noto Serif SC", Georgia, serif' },
+  radiusScale: 0.8, glassBlur: 12, reduceMotion: true
+},
+```
+
+配色名称使用字母、数字、下划线或连字符。亮色和 `dark` 分别支持 `primary`、`secondary`、`accent`、`background`、`backgroundSoft`、`text`、`muted`，颜色写成 `#RGB` 或 `#RRGGBB`。未指定的颜色沿用当前明暗模式的基础值。发布前检查两种模式下的文字对比度。字体可设 `sans`、`serif` 和 `mono`，不自动下载字体。圆角倍率范围为 0–2，玻璃模糊为 0–48 像素。系统的减少动态效果偏好始终有效。
+
+## 文章评论
+
+默认 `comments.provider` 为 `"none"`。在 `sorapaper.ts` 中选择一个服务，只填写它的公开参数。服务端需自行配置。
+
+```ts
+comments: {
+  provider: "giscus",
+  giscus: { repo: "owner/repo", repoId: "REPO_ID", category: "Announcements", categoryId: "CATEGORY_ID" }
+},
+```
+
+- Giscus 的仓库和分类 ID 可从 [Giscus 配置页](https://giscus.app/zh-CN) 获取。
+- Twikoo 使用 `provider: "twikoo"` 和 `twikoo: { envId: "https://comments.example.org" }`，也支持云开发环境 ID。
+- Waline 使用 `provider: "waline"` 和 `waline: { serverURL: "https://comments.example.org" }`。
+
+读者点击后才加载第三方资源，失败时可以重试。评论按包含部署前缀的文章路径区分，译文使用各自的讨论。路径改变后，旧评论可能需要在服务端迁移。不要填写令牌或密码。第三方脚本运行在文章页内，可以访问已解锁的内容。敏感文章请在 frontmatter 写 `comments: false`。
+
 ## 阅读与搜索
 
 v1.2 默认启用以下功能。旧配置可以直接使用。要关闭某项功能，在 `sorapaper.ts` 的对应对象里将它改为 `false`。
@@ -89,7 +150,7 @@ space: { photos: true, stats: true, photoDownloads: false },
 
 | 页面 | 目录 | 填写方式 |
 | --- | --- | --- |
-| 动态 `/moments/` | `moments/` | 必填 `date`。可选 `lang`、`mood` 和 `tags`。语言默认跟随站点设置。正文支持链接、图片和音乐块。 |
+| 动态 `/moments/` | `moments/` | 必填 `date`。可选 `lang`、`mood`、`tags` 和首页公开摘要 `summary`。语言默认跟随站点设置。侧栏没有摘要时显示心情、标签或日期。 |
 | 相册 `/photos/` | `photos/` | 必填 `src`、`alt` 和 `date`。填写 `album: autumn` 会生成 `/photos/autumn/`，可用 `albumTitle` 命名。实况照片用 `live` 指定配对视频。 |
 | 项目 `/projects/` | `projects/` | 必填 `name` 和 `description`。可选 `status`（active、paused、archived）、`order`（升序）、`tech`、`cover`、`repository`、`demo` 和 `related`。 |
 | 书影音 `/collections/` | `collections/` | 必填 `name` 和 `kind`（book、movie、music）。可选 `creator`、`status`（planned、current、finished）、`rating`（0–5 分）、`date`、`note`、`cover`、`href` 和 `related`。 |
@@ -130,7 +191,7 @@ tags: ["写作"]
 ### 组织文章
 
 - 归档默认显示时间线，分享 `/archive/#series` 可直接打开系列视图。旧链接 `/series/` 仍可用。用 `series` 将文章归入同一系列，用 `seriesOrder` 指定阅读顺序。两个视图的名称可在 `ui.<locale>.pages.timeline` 和 `ui.<locale>.nav.series` 中修改。
-- 首页每页 6 篇，后续页面从 `/page/2/` 开始。首页的「最近更新」最多显示 3 篇 `updatedDate` 晚于 `pubDate` 的文章。
+- 首页默认每页 6 篇，后续页面从 `/page/2/` 开始。首页的「最近更新」最多显示 3 篇 `updatedDate` 晚于 `pubDate` 的文章。
 - 从首页侧栏或归档进入 `/categories/` 浏览分类。省略 `category` 会归入 `Notes`，空字符串表示不参加分类。
 - 文末自动推荐至多 3 篇同语言文章，参考系列、标签和分类。也可以用 `related: ["markdown-extended-code", "markdown-extended-images"]` 按文章 slug 指定顺序，或用 `related: []` 关闭推荐。
 
@@ -224,7 +285,15 @@ pnpm run check
 pnpm run build
 ```
 
-如果使用 `npm create` 初始化，请先通过 `npm create sorapaper-astro-theme@latest /tmp/sorapaper-upstream` 在临时目录生成新版本，再有意识地迁移 `sorapaper.ts`、`src/content/` 和 `public/`。在阅读更新说明和差异前，不要直接覆盖已经定制的网站。
+如果使用 `npm create` 初始化，请在站点旁边准备一份干净的新模板和一份原版本模板。进入 **1.5 或更高版本的新模板目录**，运行以下命令。三个目录必须互相独立。
+
+```bash
+pnpm run upgrade:theme --site ../my-site --base ../original
+# 备份站点并核对预览后，再执行写入
+pnpm run upgrade:theme --site ../my-site --base ../original --apply
+```
+
+默认只预览。`--apply` 仅新增主题文件，或替换与原模板逐字节相同的主题源码。省略 `--base` 时只新增缺失文件。已有升级工具的站点也能从站点目录用 `--template ../new-template` 代替 `--site`。工具不删除文件，保留配置、内容、`public/`、包清单和锁文件。退出码 2 表示仍有 `REVIEW` 项需要手动合并，安全项可能已经写入。退出码 1 表示执行出错。逐文件写入不支持整体回滚。合并完成后在站点目录复核差异、安装依赖并运行 `pnpm run doctor` 和 `pnpm run build`。
 
 ## 提交 Bug 与功能建议
 
@@ -244,6 +313,7 @@ pnpm run build
 | `pnpm run test` | 检查文章数据、语言切换和 Markdown 渲染 |
 | `pnpm run new post "标题"` | 创建 Markdown 草稿 |
 | `pnpm run doctor` | 检查配置、文章、站内链接和本地资源 |
+| `pnpm run upgrade:theme --help` | 查看本地模板升级与预览选项 |
 | `pnpm run build` | 将生产站点构建至 `dist/` |
 | `pnpm run release:check` | 执行完整 npm 发行检查 |
 

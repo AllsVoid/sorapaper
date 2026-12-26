@@ -1,6 +1,6 @@
 {
   "name": "sorapaper-astro-theme",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "A soft, content-first Astro blog theme for long-form writing.",
   "keywords": [
     "astro",
@@ -42,6 +42,7 @@
     "check": "astro check",
     "new": "node --experimental-strip-types scripts/new.ts",
     "doctor": "node --experimental-strip-types scripts/doctor.ts",
+    "upgrade:theme": "node --experimental-strip-types scripts/upgrade.ts",
     "test": "node --experimental-strip-types --test src/lib/*.test.ts src/lib/markdown/*.test.ts scripts/*.test.ts",
     "release:check": "pnpm run check && pnpm run test && pnpm run build && npm pack --dry-run",
     "prepublishOnly": "pnpm run release:check",

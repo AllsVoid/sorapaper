@@ -1,0 +1,67 @@
+---
+import type { Locale } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import type { CommentService } from "@/lib/comments";
+
+interface Props {
+  service: CommentService;
+  path: string;
+  locale: Locale;
+}
+
+const { service, path, locale } = Astro.props;
+const t = getUi(locale).comments;
+const provider = { giscus: "Giscus", twikoo: "Twikoo", waline: "Waline" }[service.provider];
+---
+
+<section class="comments glass" aria-labelledby="comments-title" data-pagefind-ignore
+  data-comments={JSON.stringify(service)} data-path={path} lang={locale} hidden>
+  <h2 id="comments-title">{t.title}</h2>
+  <p id="comments-privacy">{t.privacy.replace("{provider}", provider)}</p>
+  <button type="button" aria-describedby="comments-privacy" aria-controls="sorapaper-comments"
+    data-retry={t.retry}>{t.load}</button>
+  <p role="status" data-loading={t.loading} data-error={t.error}></p>
+  <div id="sorapaper-comments" class:list={{ giscus: service.provider === "giscus" }}></div>
+</section>
+
+<script>
+  import { setupComments } from "@/lib/comments-client";
+
+  const section = document.querySelector<HTMLElement>("[data-comments]");
+  if (section) setupComments(section);
+</script>
+
+<style>
+  .comments {
+    width: min(100%, var(--article));
+    margin: 1rem auto 0;
+    border-radius: var(--radius-md);
+    padding: 1rem 1.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 0.6rem 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  p:empty { margin: 0; }
+
+  button {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+    background: var(--tag);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  button:disabled { cursor: wait; }
+</style>

@@ -8,5 +8,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "exclude": ["dist", "tmp", "node_modules", "packages/*/dist"]
+  "exclude": ["dist", "tmp", "node_modules", "packages/*/dist", "tests/visual"]
 }

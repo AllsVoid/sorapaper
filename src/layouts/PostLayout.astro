@@ -2,6 +2,7 @@
 import ArticleHeader from "@/components/ArticleHeader.astro";
 import ArticleLicense from "@/components/ArticleLicense.astro";
 import ArticleMedia from "@/components/ArticleMedia.astro";
+import Comments from "@/components/Comments.astro";
 import PostConnections from "@/components/PostConnections.astro";
 import PostLinkPreview from "@/components/PostLinkPreview.astro";
 import PostRevisions from "@/components/PostRevisions.astro";
@@ -12,6 +13,7 @@ import SeriesNavigation from "@/components/SeriesNavigation.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { themeConfig } from "@/config/theme";
+import { resolveComments } from "@/lib/comments";
 import type { PostLinks } from "@/lib/post-links";
 import "@/styles/citations.css";
 import { getPostHref, getPostOgImagePngHref, getPostSummary, type BlogPost } from "@/lib/posts";
@@ -35,6 +37,7 @@ interface Props {
 const { post, locale, alternatePath, alternates, previousPost, nextPost, seriesPosts = [], links, relatedPosts, headings, Content } = Astro.props;
 const t = getUi(locale);
 const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
+const comments = resolveComments(themeConfig.comments, post.data.comments);
 ---
 
 <BaseLayout
@@ -108,6 +111,7 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
         </ul>
       </section>
     )}
+    {comments && <Comments service={comments} path={getPostHref(post)} locale={locale} />}
     <footer class="post-footer" data-pagefind-ignore>
       <p>{t.article.copyright}</p>
       <a href={localizePath(locale, "/archive/")}>{t.article.browseArchive} →</a>

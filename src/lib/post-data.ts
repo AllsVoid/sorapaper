@@ -1,5 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 import type { Locale } from "@/i18n/config";
+import { defaultPostsPerPage } from "../config/types.ts";
 
 export type BlogPost = CollectionEntry<"blog">;
 
@@ -8,14 +9,12 @@ export function getTranslatedPost(post: BlogPost, posts: BlogPost[], targetLocal
   return posts.find((item) => item.data.lang === targetLocale && item.data.translationKey === post.data.translationKey);
 }
 
-const homePageSize = 6;
-
-export function getHomePageCount(postCount: number) {
-  return Math.max(1, Math.ceil(postCount / homePageSize));
+export function getHomePageCount(postCount: number, pageSize = defaultPostsPerPage) {
+  return Math.max(1, Math.ceil(postCount / pageSize));
 }
 
-export function getHomePagination(postCount: number, requestedPage: number) {
-  const total = getHomePageCount(postCount);
+export function getHomePagination(postCount: number, requestedPage: number, pageSize = defaultPostsPerPage) {
+  const total = getHomePageCount(postCount, pageSize);
   const page = Math.min(requestedPage, total);
   const path = (number: number) => number === 1 ? "/" : `/page/${number}/`;
   return {
@@ -27,12 +26,12 @@ export function getHomePagination(postCount: number, requestedPage: number) {
   };
 }
 
-export function getHomePostItems(posts: BlogPost[], page = 1) {
-  const pinned = posts.filter((post) => post.data.pinned).slice(0, homePageSize);
+export function getHomePostItems(posts: BlogPost[], page = 1, pageSize = defaultPostsPerPage) {
+  const pinned = posts.filter((post) => post.data.pinned).slice(0, pageSize);
   const pinnedIds = new Set(pinned.map((post) => post.id));
   const regular = posts.filter((post) => !pinnedIds.has(post.id));
-  const start = (page - 1) * homePageSize;
-  return [...pinned, ...regular].slice(start, start + homePageSize).map((entry, index) => ({
+  const start = (page - 1) * pageSize;
+  return [...pinned, ...regular].slice(start, start + pageSize).map((entry, index) => ({
     entry,
     featured: page === 1 && (index === 0 || entry.data.pinned)
   }));

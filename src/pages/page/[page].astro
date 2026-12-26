@@ -1,12 +1,13 @@
 ---
 import HomePage from "@/components/HomePage.astro";
+import { themeConfig } from "@/config/theme";
 import { locales } from "@/i18n/config";
 import { getHomePageCount, getPublishedPosts } from "@/lib/posts";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   const pages = Math.max(...locales.map((locale) =>
-    getHomePageCount(posts.filter((post) => post.data.lang === locale).length)
+    getHomePageCount(posts.filter((post) => post.data.lang === locale).length, themeConfig.home.postsPerPage)
   ));
   return Array.from({ length: pages - 1 }, (_, index) => ({
     params: { page: String(index + 2) }

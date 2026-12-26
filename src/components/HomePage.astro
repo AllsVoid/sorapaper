@@ -7,44 +7,45 @@ import { themeConfig } from "@/config/theme";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { defaultLocale, locales, localizePath } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
-import { formatDate, getHomePagination, getHomePostItems, getPostHref, getPublishedPosts, getRecentUpdates } from "@/lib/posts";
+import { getHomePagination, getHomePostItems, getPublishedPosts } from "@/lib/posts";
 
 interface Props {
   page?: number;
 }
 
 const { page = 1 } = Astro.props;
+const { hero, postsPerPage } = themeConfig.home;
+const FeedTitle = hero.enabled ? "h2" : "h1";
 const title = page === 1 ? undefined : `${getUi(defaultLocale).home.latestPosts} · ${page}`;
 const allPosts = await getPublishedPosts();
 const localeData = locales.map((locale) => {
   const posts = allPosts.filter((post) => post.data.lang === locale);
-  const pager = getHomePagination(posts.length, page);
+  const pager = getHomePagination(posts.length, page, postsPerPage);
   return {
     locale,
     posts,
     t: getUi(locale),
     pager,
-    items: getHomePostItems(posts, pager.page),
-    updates: page === 1 ? getRecentUpdates(posts) : []
+    items: getHomePostItems(posts, pager.page, postsPerPage)
   };
 });
 ---
 
 <BaseLayout title={title}>
   <div class="container">
-    {localeData.map(({ locale, posts, t, pager, items, updates }) => (
+    {localeData.map(({ locale, posts, t, pager, items }) => (
       <div class="home-page" data-lang={locale}>
-        <HeroSection locale={locale} />
-        <section class="home-grid">
+        {hero.enabled && <HeroSection locale={locale} artwork={hero.artwork} />}
+        <section class:list={["home-grid", { compact: !hero.enabled }]}>
           <div>
             {page === 1 && themeConfig.article.rememberProgress && <ContinueReading posts={posts} locale={locale} />}
             <div class="section-title">
-              <h2>{t.home.latestPosts}</h2>
+              <FeedTitle>{t.home.latestPosts}</FeedTitle>
               <a href={localizePath(locale, "/archive/")}>{t.home.viewAll} →</a>
             </div>
             <div class="posts">
               {items.map((item) => (
-                <PostCard post={item.entry} locale={locale} featured={page === 1 && item.featured} />
+                <PostCard post={item.entry} locale={locale} featured={page === 1 && item.featured} heading={hero.enabled ? "h3" : "h2"} />
               ))}
             </div>
             {(pager.total > 1 || pager.fallback) && (
@@ -65,22 +66,7 @@ const localeData = locales.map((locale) => {
               </nav>
             )}
           </div>
-          <div class="home-sidebar">
-            <Sidebar locale={locale} />
-            {updates.length > 0 && (
-              <section class="updates glass">
-                <h2>{t.home.recentUpdates}</h2>
-                <ul>
-                  {updates.map(({ post, updatedDate }) => (
-                    <li>
-                      <a href={getPostHref(post)}>{post.data.title}</a>
-                      <time class="muted" datetime={updatedDate.toISOString()}>{formatDate(updatedDate, locale)}</time>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
+          <Sidebar locale={locale} posts={posts} page={page} />
         </section>
       </div>
     ))}
@@ -96,10 +82,13 @@ const localeData = locales.map((locale) => {
 
   .home-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--home-aside);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--home-gap);
     align-items: start;
   }
+
+  .compact { padding-top: 2rem; }
+  .section-title h1 { margin: 0; font: 700 1.7rem/1.2 var(--font-serif); }
 
   .section-title h2 {
     margin: 0;
@@ -115,8 +104,7 @@ const localeData = locales.map((locale) => {
     margin-bottom: var(--home-section-gap);
   }
 
-  .posts,
-  .home-sidebar {
+  .posts {
     display: grid;
     gap: 1rem;
   }
@@ -144,40 +132,17 @@ const localeData = locales.map((locale) => {
     justify-self: end;
   }
 
-  .updates {
-    border-radius: var(--radius-lg);
-    padding: 1.25rem;
-    overflow-wrap: anywhere;
-  }
-
-  .updates h2 {
-    margin: 0;
-    font-size: 1.08rem;
-  }
-
-  .updates ul {
-    display: grid;
-    gap: 0.9rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.94rem;
-    line-height: 1.5;
-  }
-
-  .updates time {
-    display: block;
-    font-size: 0.8rem;
-  }
-
-  .updates a:hover,
   .pagination a:hover {
     color: var(--primary);
   }
 
-  @media (max-width: 940px) {
-    .home-grid {
-      grid-template-columns: 1fr;
+  @media (min-width: 941px) {
+    .home-grid:has(> :global(aside)) {
+      grid-template-columns: minmax(0, 1fr) var(--home-aside);
+    }
+    .home-page:not(:has(.home-grid > :global(aside))) {
+      max-width: 54rem;
+      margin-inline: auto;
     }
   }
 </style>

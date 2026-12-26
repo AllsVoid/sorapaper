@@ -3,7 +3,8 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
 import SearchDialog from "@/components/SearchDialog.astro";
 import { themeConfig } from "@/config/theme";
 import { localizePath, type Locale } from "@/i18n/config";
-import { getUi, ui } from "@/i18n/ui";
+import { ui } from "@/i18n/ui";
+import { getNavigation } from "@/lib/navigation";
 import { withBase } from "@/lib/paths";
 
 interface Props {
@@ -13,35 +14,33 @@ interface Props {
 }
 
 const { locale, currentPath, alternatePath } = Astro.props;
-const t = getUi(locale);
-const nav = [
-  { zh: ui.zh.nav.home, en: ui.en.nav.home, href: "/" },
-  { zh: ui.zh.nav.archive, en: ui.en.nav.archive, href: "/archive/" },
-  { zh: ui.zh.nav.tags, en: ui.en.nav.tags, href: "/tags/" },
-  { zh: ui.zh.nav.about, en: ui.en.nav.about, href: "/about/" },
-  { zh: ui.zh.nav.friends, en: ui.en.nav.friends, href: "/friends/" },
-  { zh: "RSS", en: "RSS", href: "/rss.xml" }
-];
+const nav = getNavigation(themeConfig.navigation, themeConfig.space, ui).map((link) => ({
+  ...link, href: link.href.startsWith("/") ? localizePath(locale, link.href) : link.href
+}));
+const labels = (zh: string, en: string) => ({
+  "aria-label": locale === "zh" ? zh : en, "data-label-zh": zh, "data-label-en": en
+});
 ---
 
 <header class="site-header container glass">
-  <a class="brand" href={localizePath(locale)} aria-label={`${themeConfig.name} ${t.nav.home}`}>
+  <a class="brand" href={localizePath(locale)} {...labels(themeConfig.name + " " + ui.zh.nav.home, themeConfig.name + " " + ui.en.nav.home)}>
     <img src={withBase("/favicon.svg")} alt="" width="34" height="34" />
     <span>{themeConfig.name}</span>
   </a>
 
-  <nav class="nav" aria-label="Primary navigation">
+  {nav.length > 0 && <nav class="nav" {...labels(ui.zh.controls.navigation, ui.en.controls.navigation)}>
     {nav.map((item) => (
-      <a href={localizePath(locale, item.href)}>
+      <a href={item.href} target={item.newTab ? "_blank" : undefined} rel={item.newTab ? "noopener noreferrer" : undefined}
+        aria-current={item.href === currentPath ? "page" : undefined}>
         <span data-lang="zh">{item.zh}</span>
         <span data-lang="en">{item.en}</span>
       </a>
     ))}
-  </nav>
+  </nav>}
 
   <div class="actions">
     {themeConfig.colorSchemes.length > 1 && (
-      <button class="scheme" type="button" aria-label="Change color scheme" data-scheme-toggle>
+      <button class="scheme" type="button" {...labels(ui.zh.controls.scheme, ui.en.controls.scheme)} data-scheme-toggle>
         <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
           <path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5c0-1.35-.96-2.28-2.22-2.28h-1.06c-.7 0-1.18-.55-1.18-1.16 0-.32.12-.62.34-.86.4-.44.33-1.15-.18-1.46A8.45 8.45 0 0 0 12 3.5Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"/>
           <circle cx="8.35" cy="10" r="1.05" fill="currentColor"/>
@@ -51,19 +50,19 @@ const nav = [
         </svg>
       </button>
     )}
-    <button class="search" type="button" aria-label={t.search.ariaOpen} data-search-trigger>
+    <button class="search" type="button" {...labels(ui.zh.search.ariaOpen, ui.en.search.ariaOpen)} data-search-trigger>
       <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
         <path d="m16.7 16.7 3.3 3.3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>
         <circle cx="10.9" cy="10.9" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
         <path d="M8.35 9.45c.55-1.05 1.52-1.7 2.72-1.82" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/>
       </svg>
     </button>
-    <button class="language" type="button" aria-label="Switch language" data-locale-toggle data-alternate-path={alternatePath ?? ""}>
+    <button class="language" type="button" {...labels(ui.zh.controls.language, ui.en.controls.language)} data-locale-toggle data-alternate-path={alternatePath ?? ""}>
       <svg xmlns="http://www.w3.org/2000/svg" height="22" viewBox="0 -960 960 960" width="22" aria-hidden="true">
         <path d="m476-80 182-480h84L924-80h-84l-43-122H603L560-80h-84ZM160-200l-56-56 202-202q-35-35-63.5-80T190-640h84q20 39 40 68t48 58q33-33 68.5-92.5T484-720H40v-80h280v-80h80v80h280v80H564q-21 72-63 148t-83 116l96 98-30 82-122-125-202 201Zm468-72h144l-72-204-72 204Z" />
       </svg>
     </button>
-    <ThemeToggle />
+    <ThemeToggle {...labels(ui.zh.controls.theme, ui.en.controls.theme)} />
   </div>
 </header>
 <SearchDialog />
@@ -71,6 +70,12 @@ const nav = [
 <script is:inline define:vars={{ currentPath, locale, schemes: themeConfig.colorSchemes }}>
   const button = document.querySelector("[data-scheme-toggle]");
   const localeButton = document.querySelector("[data-locale-toggle]");
+  function updateLabels() {
+    const attr = "data-label-" + document.documentElement.dataset.locale;
+    document.querySelectorAll(".site-header [data-label-zh]").forEach((el) => el.setAttribute("aria-label", el.getAttribute(attr)));
+  }
+  updateLabels();
+  document.addEventListener("sorapaper:locale-change", updateLabels);
 
   button?.addEventListener("click", () => {
     const current = document.documentElement.dataset.scheme;
@@ -105,7 +110,7 @@ const nav = [
     top: 1rem;
     z-index: 20;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, max-content) minmax(12rem, 1fr);
     align-items: center;
     gap: 1rem;
     margin-top: 1rem;
@@ -124,11 +129,19 @@ const nav = [
     gap: 0.65rem;
     font-weight: 700;
     letter-spacing: -0.02em;
-    min-width: max-content;
+    min-width: 0;
+  }
+
+  .brand span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .nav {
-    justify-content: center;
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: thin;
     gap: 0.35rem;
   }
 
@@ -140,12 +153,13 @@ const nav = [
     white-space: nowrap;
   }
 
-  .nav a:hover {
+  .nav a:is(:hover, :focus-visible, [aria-current]) {
     background: var(--tag);
     color: var(--text);
   }
 
   .actions {
+    grid-column: -2 / -1;
     justify-content: flex-end;
     gap: 0.5rem;
   }
@@ -189,21 +203,10 @@ const nav = [
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .brand {
-      min-width: 0;
-    }
-
-    .brand span {
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
     .nav {
       grid-column: 1 / -1;
       order: 3;
       justify-content: flex-start;
-      overflow-x: auto;
       padding-bottom: 0.1rem;
       scrollbar-width: none;
     }
@@ -225,7 +228,7 @@ const nav = [
 
     .nav a {
       flex: 1 0 auto;
-      padding-inline: 0.2rem;
+      padding-inline: 0.5rem;
       font-size: 0.875rem;
       text-align: center;
     }

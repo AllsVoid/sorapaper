@@ -82,7 +82,10 @@ Read only the files relevant to the current task, but inspect existing implement
 | Wiki links, references, backlinks and previews | `src/lib/markdown/remark-wiki-links.ts`, `src/lib/markdown/remark-citations.ts`, `src/lib/markdown/rehype-post-links.ts`, `src/lib/post-links.ts`, `src/components/PostConnections.astro`, `src/components/PostLinkPreview.astro` |
 | Revision history | `src/lib/content-schema.ts`, `src/components/PostRevisions.astro` |
 | Steps, file trees and local image dimensions | `src/lib/markdown/remark-callouts.ts`, `src/styles/list-blocks.css`, `src/lib/markdown/rehype-image-dimensions.ts` |
-| Author commands | `scripts/new.ts`, `scripts/doctor.ts` |
+| Homepage, navigation and appearance | `src/config/presentation.ts`, `src/components/HomePage.astro`, `src/components/Sidebar.astro`, `src/lib/sidebar-card.ts`, `src/lib/navigation.ts`, `src/components/SiteHeader.astro` |
+| Comment providers | `src/lib/comments.ts`, `src/lib/comments-client.ts`, `src/components/Comments.astro` |
+| Author commands and upgrades | `scripts/new.ts`, `scripts/doctor.ts`, `scripts/upgrade.ts` |
+| CI and visual regression | `.github/workflows/ci.yml`, `tests/visual/` |
 | Routes | `src/pages/` |
 | Shared layout | `src/layouts/BaseLayout.astro` |
 | Post layout | `src/layouts/PostLayout.astro` |
@@ -518,6 +521,8 @@ Do not:
 7. Run validation.
 
 Keep local link checks in `scripts/doctor.ts` aligned with new static routes.
+
+After building the default demo, follow `tests/visual/README.md` for Chrome regression checks. Keep Playwright in its own workspace. Test upgrade writes only in disposable site copies and preserve dry-run behavior. Verify that comments make no third-party requests before a reader opts in.
 
 Use `enabledPages` and `getAlbums` for the About navigation, personal routes and doctor. Keep disabled collections optional. Derive writing stats from published posts after encryption and test both Markdown and MDX. Only expose the allowed photo metadata when a local photo opts in.
 

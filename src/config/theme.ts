@@ -1,8 +1,15 @@
 import userConfig from "../../sorapaper.ts";
 import { mergeConfig } from "./merge.ts";
-import type { SoraPaperThemeConfig } from "@/config/types";
+import { validatePresentation } from "./presentation.ts";
+import { defaultPostsPerPage, type SoraPaperThemeConfig } from "./types.ts";
 
 export const defaultThemeConfig = {
+  comments: {
+    provider: "none",
+    giscus: { repo: "", repoId: "", category: "", categoryId: "" },
+    twikoo: { envId: "" },
+    waline: { serverURL: "" }
+  },
   space: {
     moments: false,
     photos: false,
@@ -54,10 +61,18 @@ export const defaultThemeConfig = {
     rememberRecent: true
   },
   footer: {},
+  navigation: ["home", "archive", "tags", "about", "friends", "rss"],
+  home: {
+    postsPerPage: defaultPostsPerPage,
+    hero: { enabled: true, artwork: true },
+    sidebar: ["profile", "now", "categories", "recentUpdates"]
+  },
+  appearance: { fonts: {}, radiusScale: 1, glassBlur: 18, reduceMotion: false },
+  customSchemes: {},
   colorSchemes: ["paper", "sakura", "moon", "ocean"]
 } satisfies SoraPaperThemeConfig;
 
-const mergedThemeConfig = mergeConfig(defaultThemeConfig, userConfig);
+const mergedThemeConfig: SoraPaperThemeConfig = mergeConfig(defaultThemeConfig, userConfig);
 const colorSchemes = [...new Set(mergedThemeConfig.colorSchemes.map((scheme) => scheme.trim()).filter(Boolean))];
 
 export const themeConfig: SoraPaperThemeConfig & { name: string; description: string } = {
@@ -68,3 +83,5 @@ export const themeConfig: SoraPaperThemeConfig & { name: string; description: st
 };
 
 export type ThemeConfig = typeof themeConfig;
+
+validatePresentation(themeConfig);

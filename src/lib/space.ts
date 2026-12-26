@@ -1,7 +1,7 @@
-import { spacePages, type LocaleCode, type SoraPaperThemeConfig } from "../config/types.ts";
+import { spacePages, type LocaleCode, type Localized, type SoraPaperThemeConfig } from "../config/types.ts";
 import { getArchiveGroups, getPostSlug, getTranslatedPost, type BlogPost } from "./post-data.ts";
 
-export type Localized = string | Record<LocaleCode, string>;
+export type { Localized } from "../config/types.ts";
 
 export function localText(value: Localized, locale: LocaleCode) {
   return typeof value === "string" ? value : value[locale];

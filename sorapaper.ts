@@ -27,6 +27,13 @@ const config = {
     reading: "The Design of Everyday Things",
     working: "A new project"
   },
+  // Choose "giscus", "twikoo" or "waline" and fill only that service's public settings.
+  comments: {
+    provider: "none",
+    giscus: { repo: "", repoId: "", category: "", categoryId: "" },
+    twikoo: { envId: "" }, // CloudBase environment ID or HTTPS endpoint
+    waline: { serverURL: "" } // HTTPS endpoint
+  },
   // Personal pages linked from About. Disable any page to omit its routes.
   space: {
     moments: true,
@@ -64,7 +71,32 @@ const config = {
       icon: "/assets/beian-gongan.png"
     }
   },
+  // Reorder or remove links. Optional personal pages are hidden when disabled.
+  navigation: [
+    "home", "archive", "tags", "about", "friends", "rss",
+    // "projects", { label: { zh: "代码", en: "Code" }, href: "https://github.com/", newTab: true }
+  ],
+  home: {
+    postsPerPage: 6,
+    hero: { enabled: true, artwork: true },
+    // Also accepts "tags", "moments" and { title: "Links", markdown: "[Archive](/archive/)" }.
+    sidebar: ["profile", "now", "categories", "recentUpdates"]
+  },
+  appearance: {
+    fonts: {}, // e.g. { serif: '"Noto Serif SC", Georgia, serif' }
+    radiusScale: 1,
+    glassBlur: 18,
+    reduceMotion: false
+  },
+  // Add "forest" to colorSchemes to activate it. The first scheme is the default.
   colorSchemes: ["paper", "sakura", "moon", "ocean"],
+  customSchemes: {
+    forest: {
+      primary: "#38715c", secondary: "#74ac96", accent: "#cba56c",
+      background: "#f4f8f5", backgroundSoft: "#e3f1ec",
+      dark: { primary: "#95d5b2", secondary: "#81bbae", background: "#12241f", backgroundSoft: "#19372d" }
+    }
+  },
   ui: {
     zh: {
       space: {
@@ -72,6 +104,7 @@ const config = {
         labels: { moments: "动态", photos: "相册", projects: "项目", collections: "书影音", stats: "写作统计" }
       },
       nav: {
+        rss: "RSS",
         home: "首页",
         archive: "归档",
         tags: "标签",
@@ -132,6 +165,7 @@ const config = {
         labels: { moments: "Moments", photos: "Photos", projects: "Projects", collections: "Shelf", stats: "Writing stats" }
       },
       nav: {
+        rss: "RSS",
         home: "Home",
         archive: "Archive",
         tags: "Tags",

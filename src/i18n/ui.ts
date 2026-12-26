@@ -5,6 +5,14 @@ import type { UiConfig } from "@/config/types";
 
 export const defaultUi = {
   zh: {
+    comments: {
+      title: "评论",
+      privacy: "点击后将加载 {provider}，评论服务和资源提供方可能会收到你的 IP 地址和页面信息。",
+      load: "加载评论",
+      loading: "正在加载评论…",
+      error: "评论加载失败，请稍后重试。",
+      retry: "重新加载评论"
+    },
     space: {
       title: "个人空间",
       labels: { moments: "动态", photos: "相册", projects: "项目", collections: "书影音", stats: "写作统计" },
@@ -33,7 +41,9 @@ export const defaultUi = {
       longest: "最长文章",
       monthly: "每格显示该月发布的文章数，按 UTC 统计。"
     },
+    controls: { navigation: "主导航", scheme: "切换配色", language: "切换语言", theme: "切换明暗模式" },
     nav: {
+      rss: "RSS",
       home: "首页",
       archive: "归档",
       tags: "标签",
@@ -189,6 +199,14 @@ export const defaultUi = {
     readingTime: "{minutes} 分钟阅读"
   },
   en: {
+    comments: {
+      title: "Comments",
+      privacy: "Loading {provider} may share your IP address and page information with the service and its content providers.",
+      load: "Load comments",
+      loading: "Loading comments…",
+      error: "Could not load comments. Please try again later.",
+      retry: "Retry loading comments"
+    },
     space: {
       title: "Personal space",
       labels: { moments: "Moments", photos: "Photos", projects: "Projects", collections: "Shelf", stats: "Writing stats" },
@@ -217,7 +235,9 @@ export const defaultUi = {
       longest: "Longest post",
       monthly: "Each cell shows the number of posts published that month in UTC."
     },
+    controls: { navigation: "Primary navigation", scheme: "Change color scheme", language: "Switch language", theme: "Toggle theme" },
     nav: {
+      rss: "RSS",
       home: "Home",
       archive: "Archive",
       tags: "Tags",

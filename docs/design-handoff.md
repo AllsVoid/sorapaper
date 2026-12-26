@@ -34,12 +34,13 @@ Global layout:
 
 Homepage:
 
-- Sticky glass navigation.
-- Large expressive hero with chips and decorative art.
+- Sticky glass navigation. Keep the brand and actions reachable with long link labels. Only the link row may scroll horizontally. A hidden navigation list leaves no empty row.
+- Large expressive hero with chips and optional art. When the hero is off, use the feed title as the page heading.
 - Latest post list on the left.
-- Profile, tags and now cards on the right.
+- Render the configured cards on the right, in order. With no cards, center the feed and align the hero to the same width.
 - Sidebar moves below posts on tablet and mobile.
-- Keep the category link in the sidebar and the previous/next page links under the post list. On page one, show up to three recently revised posts below the sidebar when available.
+- Keep the previous/next page links under the post list. The optional moments and recent updates cards show up to three items each on page one. Wrap long card titles, tags and links.
+- Custom palettes use the shared tokens. Review contrast in both modes, including the fallback when no dark overrides are supplied. Check zero blur, scaled corners and reduced motion.
 - Above the first page of posts, show at most one resume card for the active language. Omit it when there is no eligible history.
 
 Article page:
@@ -106,6 +107,7 @@ Posts use the shared schema in `src/lib/content-schema.ts`. Required fields are 
 - `seriesOrder`
 - `toc`
 - `pinned`
+- `comments`
 
 Friend links use the `friends` collection with `name`, `description`, `href`, optional `avatar` and `tags`.
 
@@ -123,9 +125,6 @@ Localized UI lives on clean routes without `/zh` or `/en` prefixes. The language
 
 ## Optional Integrations
 
-The theme is prepared for optional additions:
-
-- Search: replace the current lightweight search with Pagefind for larger sites.
-- Comments: integrate Giscus, Twikoo or Waline behind a config flag.
-- Analytics: add privacy-friendly analytics only when explicitly enabled.
-- Open Graph images: generate static OG cards from post metadata.
+- When comments are off, leave no placeholder or third-party requests. When on, show a short privacy notice and a keyboard-accessible load button at the end of the article. Announce failures and keep retry available.
+- Keep Pagefind focused on article content. Exclude comment widgets, controls and navigation.
+- Keep analytics opt-in and generate static Open Graph cards from post metadata.

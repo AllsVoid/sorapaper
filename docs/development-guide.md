@@ -49,6 +49,14 @@ pnpm run preview
 
 主题模板包为 `sorapaper-astro-theme`；创建器为 `create-sorapaper-astro-theme`，因此用户命令是 `npm create sorapaper-astro-theme@latest <目录>`。发布时先发布模板的新版本，再发布创建器；创建器依赖模板包，并将其内容复制到用户的独立站点目录。
 
+### 独立站点升级
+
+在干净的新模板中运行 `pnpm run upgrade:theme --site ../my-site --base ../original`。也可以在已有工具的站点中使用 `--template ../new-template`。没有安装依赖时可直接运行 `node --experimental-strip-types scripts/upgrade.ts` 并附加相同参数。三个目录不能嵌套，`--base` 应指向原版本的干净模板。
+
+`scripts/upgrade.ts` 只读取清单和文件，扫描范围是 `src` 内的主题代码和顶层 `scripts/*.ts`。默认仅预览，加 `--apply` 才写入。三方比较时仅自动替换与原版逐字节相同的文件，保留本地改动和删除。没有原模板时仅能新增缺失文件。工具拒绝链接路径，保留个人内容、配置、静态资源、清单和锁文件。逐文件写入前再次核对原文件，不保证整批回滚。
+
+遇到上游删除、修改冲突或需要合并的清单与构建配置时报告 `REVIEW` 并返回 2，安全项仍可写入。返回 1 表示执行错误。先备份站点，核对清单里的脚本、依赖版本和配置差异，合并后重新运行 `doctor` 和生产构建。维护工具时用临时目录测试预览、重复执行、用户修改、删除和目录链接。
+
 ## 3. 目录结构
 
 ```text
@@ -352,13 +360,19 @@ tags: ["Framework", "Frontend"]
 
 入口为 `src/pages/index.astro` 和 `src/pages/page/[page].astro`。两者复用 `src/components/HomePage.astro`。
 
-- 每种语言分别排序和分页，每页 6 篇。置顶文章优先填满第一页，其余文章按时间倒序，避免重复。
+- 每种语言分别排序和分页，`home.postsPerPage` 默认 6。列表、分页、静态路由与 `scripts/doctor.ts` 都使用这个值。置顶文章优先填满第一页，其余文章按时间倒序，避免重复。
 - 按两种语言的最大页数生成路由。较短的语言退回最后一个有效页面并提供该页链接。第 1 页始终是 `/`。
-- 侧栏的最近更新只在首页展示，最多列出 3 篇更新日期晚于发布日期的文章。没有符合条件的文章时省略整块。
+- `home.hero.enabled` 控制首屏，关闭时列表标题升为 h1，文章卡片使用 h2。`artwork` 仅控制装饰图。`Sidebar.astro` 按 `home.sidebar` 数组顺序输出模块，没有可见模块时列表改用居中的单栏。
+- 侧栏的最近更新只在第一页展示，最多列出 3 篇更新日期晚于发布日期的文章。热门标签复用 `getAllTags` 的排序取前 8 个。动态与 `/moments/` 共用 `getPublishedMoments`，第一页按语言展示最新 3 条。只使用公开的 `summary`、心情、标签和日期，跳转到对应动态，禁止从原始 Markdown 截取摘要。
+- 自定义卡片用 `src/lib/sidebar-card.ts` 在构建时处理正文。卡片只接受简单排版和链接，禁用原生 HTML，不进入文章链接、加密或搜索流程。`doctor` 检查两种语言的站内链接。
+
+### 主导航
+
+`src/config/types.ts` 提供内置路由表，`src/lib/navigation.ts` 根据 `navigation` 解析双语标签，跳过未启用的个人页面。`SiteHeader.astro` 给站内路由补上部署前缀，外链和锚点保持原值。切换语言时更新按钮和主导航的可访问名称。自定义链接的站内路径和 Markdown 卡片都从站点根路径算起。
 
 修改首页布局时注意：
 
-- 桌面端保持文章列表 + 右侧栏。
+- 桌面端只有在存在侧栏内容时才分栏。
 - 移动端侧栏必须下沉。
 - Hero 可以有视觉装饰，但不能影响首屏阅读层级。
 
@@ -458,6 +472,7 @@ tags: ["Framework", "Frontend"]
 - 按 `sorapaper.ts` 的 `colorSchemes` 顺序循环。去重后仅有一种配色时隐藏按钮，空列表回退到 `paper`。
 - 当前值保存在 `localStorage.scheme`。
 - CSS 通过 `:root[data-scheme="..."]` 修改 `--primary`、`--secondary`、`--accent`。
+- `src/config/presentation.ts` 在合并配置后校验配色、字体、外观范围、首页和导航。`BaseLayout.astro` 只为启用的自定义配色生成 CSS。亮色和暗色使用不同选择器，缺少暗色定义时沿用基础暗色。字体、圆角和模糊沿用全局变量，禁止将未经校验的用户 CSS 拼入页面。
 
 ### 搜索
 
@@ -566,16 +581,11 @@ links: [
 
 新增平台时，把同名 SVG 放到 `public/assets/social/<icon>.svg`，再在 `sorapaper.ts` 中使用 `icon: "<icon>"`。
 
-### 新增评论系统
+### 评论适配层
 
-建议创建：
+`comments.provider` 默认 `none`。文章的 `comments: false` 可单独关闭。`PostLayout.astro` 调用 `src/lib/comments.ts` 筛选当前服务的公开参数。无效配置会产生构建警告并隐藏评论区。`Comments.astro` 位于文末，排除在 Pagefind 索引外。讨论标识用 `getPostHref(post)`，包含部署前缀和末尾斜杠，译文使用独立标识。
 
-```text
-src/components/Comments.astro
-src/lib/comments.ts
-```
-
-在 `sorapaper.ts` 中新增对应配置，并同步类型、默认值和组件消费逻辑来控制启用。不要默认加载第三方脚本。
+`src/lib/comments-client.ts` 只在点击后加载服务。Giscus 通过 iframe 消息同步主题，Twikoo 支持 HTTPS 和云环境 ID，Waline 使用站点暗色选择器。调整 Twikoo 或 Waline 客户端版本时更新对应资源的完整性哈希，再验证加载、失败重试和窄屏显示。第三方脚本可访问当前页面，避免在敏感文章上启用。新增服务时同步类型、默认值、示例、双语文案和测试。
 
 ### 新增 Open Graph 图片
 
@@ -676,6 +686,10 @@ LLM 推荐排查顺序：
 
 ## 15. 验收清单
 
+### CI 与视觉回归
+
+`.github/workflows/ci.yml` 使用只读权限，检查 PR 和推送到 `master`、`dev` 的提交。构建后用独立的 `tests/visual` 工作区运行 Chrome 布局和交互基准。测试使用示例站点，覆盖手机、桌面、中英文和两种明暗模式，比较列位置、宽度、配色和关键交互。截图保存在本地供复核，避免把操作系统字体差异计为失败。运行方法和基准更新步骤见[视觉回归说明](../tests/visual/README.md)。
+
 ### Dependabot 依赖更新
 
 GitHub 从默认分支 `master` 读取 `.github/dependabot.yml`。修改配置时同步到 `dev`。常规版本更新以 `dev` 为目标，安全更新仍指向默认分支，需单独审核。
@@ -723,12 +737,10 @@ GitHub 从默认分支 `master` 读取 `.github/dependabot.yml`。修改配置�
 
 中期：
 
-- 增加评论适配层，支持 Giscus/Twikoo/Waline。
 - 增加主题配置文档页面。
 - 增加示例站点截图和部署指南。
 
 长期：
 
 - 抽成可复用 Astro theme template。
-- 建立视觉回归截图测试。
 - 为内容 schema 做迁移说明和版本化。

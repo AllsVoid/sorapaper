@@ -25,8 +25,10 @@ function page({ locale = "en", stored, query = "", isArticle = false, alternateP
   const preferences = new Map([["locale", stored], ["scheme", "sakura"]]);
   const location = { href: "https://example.org/posts/current/" + query, replace(url: string) { this.href = url; } };
   const buttons = new Map<string, () => void>();
+  const labels = new Map([["data-label-zh", "主导航"], ["data-label-en", "Primary navigation"]]);
   const document = Object.assign(new EventTarget(), {
     documentElement: root,
+    querySelectorAll: () => [{ getAttribute: (key: string) => labels.get(key), setAttribute: (key: string, label: string) => labels.set(key, label) }],
     querySelector(selector: string) {
       return {
         addEventListener: (_: string, click: () => void) => buttons.set(selector, click),
@@ -42,7 +44,7 @@ function page({ locale = "en", stored, query = "", isArticle = false, alternateP
   };
   runInline("layouts/BaseLayout", { ...context, isArticle });
   runInline("components/SiteHeader", { ...context, locale, currentPath: "/posts/current/" });
-  return { root, preferences, location, toggle: () => buttons.get("[data-locale-toggle]")!(), scheme: () => buttons.get("[data-scheme-toggle]")!() };
+  return { root, labels, preferences, location, toggle: () => buttons.get("[data-locale-toggle]")!(), scheme: () => buttons.get("[data-scheme-toggle]")!() };
 }
 
 test("shared pages honor query, preference and configured defaults, and cycle only enabled schemes", () => {
@@ -56,7 +58,9 @@ test("shared pages honor query, preference and configured defaults, and cycle on
   assert.equal(page({ stored: "zh" }).root.lang, "zh");
   const explicit = page({ stored: "zh", query: "?lang=en&q=1#anchor" });
   assert.equal(explicit.root.lang, "en");
+  assert.equal(explicit.labels.get("aria-label"), "Primary navigation");
   explicit.toggle();
+  assert.equal(explicit.labels.get("aria-label"), "主导航");
   assert.equal(explicit.location.href, "https://example.org/posts/current/?q=1#anchor");
   assert.equal(explicit.preferences.get("locale"), "zh");
 });

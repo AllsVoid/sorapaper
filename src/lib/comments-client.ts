@@ -1,0 +1,92 @@
+import type { CommentService } from "./comments.ts";
+
+const twikoo = "https://cdn.jsdelivr.net/npm/twikoo@2.0.22/dist/";
+const waline = "https://cdn.jsdelivr.net/npm/@waline/client@3.18.0/dist/";
+const giscus = "https://giscus.app";
+
+function loadAsset(asset: HTMLScriptElement | HTMLLinkElement) {
+  return new Promise<void>((resolve, reject) => {
+    function fail() {
+      clearTimeout(timeout);
+      asset.remove();
+      reject(new Error("Comment resource unavailable"));
+    }
+    const timeout = setTimeout(fail, 15000);
+    asset.crossOrigin = "anonymous";
+    asset.referrerPolicy = "no-referrer";
+    asset.onerror = fail;
+    asset.onload = () => {
+      clearTimeout(timeout);
+      resolve();
+    };
+    document.head.append(asset);
+  });
+}
+
+async function mount(service: CommentService, container: HTMLElement, path: string, locale: string) {
+  const script = document.createElement("script");
+  const options = { el: "#" + container.id, path, lang: locale === "zh" ? "zh-CN" : "en" };
+  const clients = window as Window & {
+    twikoo?: { init(config: typeof options & { envId: string }): Promise<void> };
+    Waline?: { init(config: typeof options & { serverURL: string; dark: string; emoji: false }): unknown };
+  };
+
+  if (service.provider === "giscus") {
+    const root = document.documentElement;
+    const theme = () => root.dataset.theme === "dark" ? "dark" : "light";
+    const { repo, repoId, category, categoryId } = service;
+    script.src = giscus + "/client.js";
+    Object.assign(script.dataset, {
+      repo, repoId, category, categoryId, mapping: "specific", term: path, strict: "1",
+      lang: options.lang, theme: theme()
+    });
+    await loadAsset(script);
+    const frame = container.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+    if (!frame) throw new Error("Giscus did not initialize");
+    const syncTheme = () => frame.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, giscus);
+    frame.addEventListener("load", syncTheme);
+    new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  } else if (service.provider === "twikoo") {
+    const cloud = !service.envId.startsWith("https://");
+    script.src = twikoo + (cloud ? "twikoo.all.min.js" : "twikoo.min.js");
+    script.integrity = cloud
+      ? "sha384-966aTSoX+J7GFf8VayD+giHJOMxMjkFKsLzML4lS7GUnrve5WQw4D55kUlAejHfB"
+      : "sha384-NCtrL87+SENINGUsdONIk9a2+s32kHrXeoMGl3My6cbZBBBwJU+unq1pvZaNhMqc";
+    await loadAsset(script);
+    await clients.twikoo!.init({ ...options, envId: service.envId });
+  } else if (service.provider === "waline") {
+    script.src = waline + "waline.umd.js";
+    script.integrity = "sha384-HJk6ZnhGdtFHB5YGG3EN7jILVvMsH8vpcr8u4FJOsTr2/pZ4TSWwYLCbDqmy17ND";
+    await loadAsset(script);
+    const styles = document.createElement("link");
+    styles.rel = "stylesheet";
+    styles.href = waline + "waline.css";
+    styles.integrity = "sha384-yesRabmiuGv/Z3xiBjuxYToC8f1QseUDH2GEdJykIhdAStzw9yoOslJYv4Vo6PxP";
+    await loadAsset(styles);
+    await clients.Waline!.init({
+      ...options, serverURL: service.serverURL, dark: 'html[data-theme="dark"]', emoji: false
+    });
+  }
+}
+
+export function setupComments(section: HTMLElement) {
+  const button = section.querySelector("button")!;
+  const status = section.querySelector<HTMLElement>('[role="status"]')!;
+  const container = section.querySelector<HTMLElement>("#sorapaper-comments")!;
+  section.hidden = false;
+  button.addEventListener("click", async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    status.textContent = status.dataset.loading!;
+    try {
+      await mount(JSON.parse(section.dataset.comments!), container, section.dataset.path!, section.lang);
+      status.textContent = "";
+      button.hidden = true;
+    } catch {
+      container.replaceChildren();
+      status.textContent = status.dataset.error!;
+      button.textContent = button.dataset.retry!;
+      button.disabled = false;
+    }
+  });
+}

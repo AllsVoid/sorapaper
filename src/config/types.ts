@@ -9,12 +9,30 @@ export type DeepPartial<T> = T extends Primitive
       };
 
 export type LocaleCode = "zh" | "en";
+export const defaultPostsPerPage = 6;
+export type Localized = string | Record<LocaleCode, string>;
+export const sidebarModules = ["profile", "now", "categories", "tags", "moments", "recentUpdates"] as const;
+export type SidebarItem = typeof sidebarModules[number] | { title: Localized; markdown: Localized };
+export const navRoutes = {
+  home: "/", archive: "/archive/", categories: "/categories/", tags: "/tags/",
+  series: "/archive/#series", about: "/about/", friends: "/friends/", rss: "/rss.xml"
+} as const;
+export type NavigationItem = keyof typeof navRoutes | SpacePage | { label: Localized; href: string; newTab?: boolean };
+export type SchemeColors = Partial<Record<"primary" | "secondary" | "accent" | "background" | "backgroundSoft" | "text" | "muted", string>>;
 export const spacePages = ["moments", "photos", "projects", "collections", "stats"] as const;
 export type SpacePage = typeof spacePages[number];
 export type SpaceCollection = Exclude<SpacePage, "stats">;
 export type ArticleLicense = "cc-by-4.0" | "cc-by-nc-4.0";
 
 export interface LocaleUiConfig {
+  comments: {
+    title: string;
+    privacy: string;
+    load: string;
+    loading: string;
+    error: string;
+    retry: string;
+  };
   space: {
     title: string;
     labels: Record<SpacePage, string>;
@@ -37,7 +55,8 @@ export interface LocaleUiConfig {
     longest: string;
     monthly: string;
   };
-  nav: Record<"home" | "archive" | "categories" | "tags" | "series" | "about" | "friends", string>;
+  nav: Record<keyof typeof navRoutes, string>;
+  controls: { navigation: string; scheme: string; language: string; theme: string };
   hero: {
     eyebrow: string;
     title: string;
@@ -185,6 +204,12 @@ export interface LocaleUiConfig {
 export type UiConfig = Record<LocaleCode, LocaleUiConfig>;
 
 export interface SoraPaperThemeConfig {
+  comments: {
+    provider: "none" | "giscus" | "twikoo" | "waline";
+    giscus: { repo: string; repoId: string; category: string; categoryId: string };
+    twikoo: { envId: string };
+    waline: { serverURL: string };
+  };
   space: Record<SpacePage, boolean> & { photoDownloads: boolean };
   site: {
     name: string;
@@ -239,6 +264,19 @@ export interface SoraPaperThemeConfig {
     };
   };
   colorSchemes: string[];
+  customSchemes: Record<string, SchemeColors & { dark?: SchemeColors }>;
+  appearance: {
+    fonts: { sans?: string; serif?: string; mono?: string };
+    radiusScale: number;
+    glassBlur: number;
+    reduceMotion: boolean;
+  };
+  navigation: NavigationItem[];
+  home: {
+    postsPerPage: number;
+    hero: { enabled: boolean; artwork: boolean };
+    sidebar: SidebarItem[];
+  };
 }
 
 export interface SoraPaperConfig extends SoraPaperThemeConfig {

@@ -54,6 +54,7 @@ export const blogSchema = z.object({
   seriesOrder: z.number().int().positive().optional(),
   seriesTotal: z.number().int().positive().optional(),
   toc: z.boolean().default(true),
+  comments: z.boolean().optional(),
   pinned: z.boolean().default(false)
 }).transform((post, ctx) => {
   const { pubDate, revisions } = post;
@@ -88,6 +89,7 @@ const dated = z.union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })]
 export const momentsSchema = z.object({
   ...published,
   date: dated,
+  summary: referenceText.optional(),
   lang: z.enum(["zh", "en"]).optional(),
   mood: referenceText.optional(),
   tags: z.array(referenceText).default([])

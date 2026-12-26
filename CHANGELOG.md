@@ -4,6 +4,14 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.5.0 - 2026-12-26
+
+- Configure the homepage hero, page size, sidebar order, popular tags, public moment summaries and bilingual Markdown cards.
+- Customize header links, light and dark palettes, fonts, corner radii, glass blur and reduced motion in `sorapaper.ts`.
+- Add opt-in Giscus, Twikoo and Waline comments. Readers choose when to load them. Set `comments: false` on individual posts to opt out.
+- Preview local template upgrades with `pnpm run upgrade:theme`. Apply clean changes with `--apply` and review conflicts separately.
+- Add a read-only CI workflow and Chrome layout checks for desktop and mobile in both languages and themes.
+
 ## 1.4.0 - 2026-12-26
 
 - Update `create-sorapaper-astro-theme` to 1.0.1 so new sites use SoraPaper 1.4.0 or a compatible 1.x release.

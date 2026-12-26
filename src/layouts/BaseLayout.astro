@@ -3,6 +3,7 @@ import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import ScrollProgress from "@/components/ScrollProgress.astro";
 import { themeConfig } from "@/config/theme";
+import { presentationCss } from "@/config/presentation";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { absoluteUrl, withBase } from "@/lib/paths";
 import "katex/dist/katex.min.css";
@@ -46,6 +47,7 @@ const imageType = imageUrl.endsWith(".svg") ? "image/svg+xml" : imageUrl.endsWit
 const alternateEntries = Object.entries(seo.alternates ?? {}) as Array<[Locale, string]>;
 const xDefaultPath = seo.alternates?.[defaultLocale] ?? seo.alternates?.[locale] ?? seo.canonicalPath ?? Astro.url.pathname;
 const faviconPath = withBase("/favicon.svg");
+const customCss = presentationCss(themeConfig);
 
 function getOgLocale(value: Locale) {
   return value === "zh" ? "zh_CN" : "en_US";
@@ -57,7 +59,7 @@ function getHrefLang(value: Locale) {
 ---
 
 <!doctype html>
-<html lang={locale} data-locale={locale} data-scheme={themeConfig.colorSchemes[0]}>
+<html lang={locale} data-locale={locale} data-scheme={themeConfig.colorSchemes[0]} data-reduce-motion={themeConfig.appearance.reduceMotion || undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
@@ -93,6 +95,7 @@ function getHrefLang(value: Locale) {
     )}
     <link rel="icon" type="image/svg+xml" href={faviconPath} />
     <title>{pageTitle}</title>
+    {customCss && <style is:inline set:html={customCss} />}
     <script is:inline define:vars={{ schemes: themeConfig.colorSchemes, isArticle: seoType === "article", alternatePath }}>
       const root = document.documentElement;
       const url = new URL(window.location.href);

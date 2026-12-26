@@ -1,4 +1,4 @@
-<button class="theme-toggle" type="button" aria-label="Toggle theme" data-theme-toggle>
+<button class="theme-toggle" type="button" {...Astro.props} data-theme-toggle>
   <span class="theme-icon" aria-hidden="true">
     <svg class="moon" viewBox="0 0 24 24" width="21" height="21">
       <path d="M20.1 14.6A7.7 7.7 0 0 1 9.4 3.9a8.5 8.5 0 1 0 10.7 10.7Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"/>
@@ -18,11 +18,10 @@
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     if (next === "dark") {
       document.documentElement.dataset.theme = "dark";
-      localStorage.setItem("theme", "dark");
     } else {
       delete document.documentElement.dataset.theme;
-      localStorage.setItem("theme", "light");
     }
+    try { localStorage.setItem("theme", next); } catch { /* Keep the current page usable. */ }
   });
 </script>
 

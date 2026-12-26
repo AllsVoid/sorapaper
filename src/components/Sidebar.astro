@@ -1,15 +1,34 @@
 ---
 import { themeConfig } from "@/config/theme";
-import { localizePath, type Locale } from "@/i18n/config";
+import { defaultLocale, localizePath, type Locale } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
-import { withBase } from "@/lib/paths";
+import { getPublishedMoments } from "@/lib/moments";
+import { getBasePath, withBase } from "@/lib/paths";
+import { formatDate, getAllTags, getPostHref, getRecentUpdates, type BlogPost } from "@/lib/posts";
+import { renderSidebarCard } from "@/lib/sidebar-card";
+import { localText } from "@/lib/space";
 
 interface Props {
   locale: Locale;
+  posts: BlogPost[];
+  page: number;
 }
 
-const { locale } = Astro.props;
+const { locale, posts, page } = Astro.props;
 const t = getUi(locale);
+const { sidebar } = themeConfig.home;
+const tags = sidebar.includes("tags") ? getAllTags(posts).slice(0, 8) : [];
+const updates = page === 1 && sidebar.includes("recentUpdates") ? getRecentUpdates(posts) : [];
+const moments = page === 1 && themeConfig.space.moments && sidebar.includes("moments")
+  ? (await getPublishedMoments()).filter(({ data }) => (data.lang ?? defaultLocale) === locale).slice(0, 3)
+  : [];
+const modules = await Promise.all(sidebar
+  .filter((item) => (item !== "tags" || tags.length) && (item !== "recentUpdates" || updates.length) && (item !== "moments" || moments.length))
+  .map(async (item) => {
+    if (typeof item === "string") return item;
+    const { code } = await renderSidebarCard(localText(item.markdown, locale), getBasePath());
+    return { title: localText(item.title, locale), code };
+  }));
 
 const socialIconAliases: Record<string, string> = {
   github: "github",
@@ -43,50 +62,99 @@ function getSocialIcon(link: { label: string; icon?: string }) {
 }
 ---
 
-<aside class="sidebar">
-  <section class="profile glass">
-    <img src={withBase(themeConfig.author.avatar)} alt="" width="92" height="92" />
-    <h2>{themeConfig.author.name}</h2>
-    <p class="title">{themeConfig.author.title}</p>
-    <p>{themeConfig.author.bio}</p>
-    <div class="links">
-      {themeConfig.author.links.map((link) => {
-        const icon = getSocialIcon(link);
-        return (
-          <a href={link.href} aria-label={link.label} title={link.label}>
-            <span class="social-icon" style={`--icon-url: url("${withBase(`/assets/social/${icon}.svg`)}")`}></span>
-          </a>
-        );
-      })}
-    </div>
-  </section>
-
-  <section class="panel glass">
-    <h2>{t.sidebar.now}</h2>
-    <dl>
-      <div>
-        <dt>{t.sidebar.listening}</dt>
-        <dd>{themeConfig.now.listening}</dd>
-      </div>
-      <div>
-        <dt>{t.sidebar.reading}</dt>
-        <dd>{themeConfig.now.reading}</dd>
-      </div>
-      <div>
-        <dt>{t.sidebar.working}</dt>
-        <dd>{themeConfig.now.working}</dd>
-      </div>
-    </dl>
-  </section>
-  <a class="panel glass categories" href={localizePath(locale, "/categories/")}>
-    <strong>{t.nav.categories}</strong>
-    <span aria-hidden="true">→</span>
-  </a>
-</aside>
+{modules.length > 0 && <aside class="sidebar">
+  {modules.map((item) => {
+    if (item === "profile") return (
+      <section class="profile glass">
+        <img src={withBase(themeConfig.author.avatar)} alt="" width="92" height="92" />
+        <h2>{themeConfig.author.name}</h2>
+        <p class="title">{themeConfig.author.title}</p>
+        <p>{themeConfig.author.bio}</p>
+        <div class="links">
+          {themeConfig.author.links.map((link) => {
+            const icon = getSocialIcon(link);
+            return (
+              <a href={link.href} aria-label={link.label} title={link.label}>
+                <span class="social-icon" style={`--icon-url: url("${withBase(`/assets/social/${icon}.svg`)}")`}></span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    );
+    if (item === "now") return (
+      <section class="panel glass">
+        <h2>{t.sidebar.now}</h2>
+        <dl>
+          <div>
+            <dt>{t.sidebar.listening}</dt>
+            <dd>{themeConfig.now.listening}</dd>
+          </div>
+          <div>
+            <dt>{t.sidebar.reading}</dt>
+            <dd>{themeConfig.now.reading}</dd>
+          </div>
+          <div>
+            <dt>{t.sidebar.working}</dt>
+            <dd>{themeConfig.now.working}</dd>
+          </div>
+        </dl>
+      </section>
+    );
+    if (item === "categories") return (
+      <a class="panel glass categories" href={localizePath(locale, "/categories/")}>
+        <strong>{t.nav.categories}</strong>
+        <span aria-hidden="true">→</span>
+      </a>
+    );
+    if (item === "tags") return (
+      <section class="panel glass">
+        <h2>{t.sidebar.tags}</h2>
+        <div class="tags">
+          {tags.map(({ name, slug, count }) => (
+            <a class="pill" href={localizePath(locale, "/tags/" + slug + "/")}>{name} · {count}</a>
+          ))}
+        </div>
+        <a class="more" href={localizePath(locale, "/tags/")}>{t.sidebar.browseAllTags} →</a>
+      </section>
+    );
+    if (item === "recentUpdates" || item === "moments") {
+      const entries = item === "recentUpdates"
+        ? updates.map(({ post, updatedDate }) => ({ title: post.data.title, href: getPostHref(post), date: updatedDate }))
+        : moments.map(({ id, data }) => ({
+            title: data.summary ?? data.mood ?? data.tags.join(" · "),
+            href: localizePath(locale, "/moments/#moment-" + encodeURIComponent(id)), date: data.date
+          }));
+      return (
+        <section class="panel glass updates">
+          <h2>{item === "recentUpdates" ? t.home.recentUpdates : t.space.labels.moments}</h2>
+          <ul>
+            {entries.map(({ title, href, date }) => (
+              <li>
+                <a href={href}>
+                  {title}
+                  <time class="muted" datetime={date.toISOString()}>{formatDate(date, locale)}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
+    return (
+      <section class="panel glass">
+        <h2>{item.title}</h2>
+        <div class="markdown" set:html={item.code} />
+      </section>
+    );
+  })}
+</aside>}
 
 <style>
   .sidebar {
     display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
     align-content: start;
     gap: 1rem;
   }
@@ -128,9 +196,26 @@ function getSocialIcon(link: { label: string; icon?: string }) {
   }
 
   h2 {
-    margin-top: 0.75rem;
     font-size: 1.08rem;
   }
+
+  .profile h2 { margin-top: 0.75rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: 1rem; }
+  .tags a { max-width: 100%; line-height: 1.4; }
+  .more, .markdown :global(a) { color: color-mix(in srgb, var(--primary) 50%, var(--text)); text-decoration: underline; }
+  .markdown, .more { font-size: .94rem; line-height: 1.65; }
+  .markdown :global(:last-child) { margin-bottom: 0; }
+  .updates ul {
+    display: grid;
+    gap: .9rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: .94rem;
+    line-height: 1.5;
+  }
+  .updates time { display: block; font-size: .8rem; }
+  .updates a:hover, .tags a:hover { color: var(--primary); }
 
   .title,
   p {

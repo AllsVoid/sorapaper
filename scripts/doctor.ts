@@ -12,6 +12,7 @@ import { themeConfig } from "../src/config/theme.ts";
 import type { SpaceCollection } from "../src/config/types.ts";
 import { blogSchema, collectionsSchema, friendsSchema, momentsSchema, photosSchema, projectsSchema } from "../src/lib/content-schema.ts";
 import { enabledPages, getAlbums } from "../src/lib/space.ts";
+import { renderSidebarCard } from "../src/lib/sidebar-card.ts";
 import { getAllCategories } from "../src/lib/categories.ts";
 import { indexPostLinks } from "../src/lib/post-links.ts";
 import { assertUniquePostRoutes, getHomePageCount, getPostSlug, getSeriesSlug, getTagSlug, type BlogPost } from "../src/lib/post-data.ts";
@@ -48,7 +49,7 @@ function getRoutes(posts: BlogPost[], errors: string[]) {
     errors.push(errorMessage(error));
   }
   for (const lang of ["zh", "en"]) {
-    const pages = getHomePageCount(posts.filter((post) => post.data.lang === lang).length);
+    const pages = getHomePageCount(posts.filter((post) => post.data.lang === lang).length, themeConfig.home.postsPerPage);
     for (let page = 2; page <= pages; page++) routes.add("/page/" + page);
   }
   for (const post of posts) {
@@ -99,7 +100,7 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
       errors.push(errorMessage(error));
     }
   }
-  const base = astro.base === "/" ? "" : astro.base;
+  const base = astro.base === "/" ? "" : astro.base ?? "";
   type Source = BlogPost | typeof moments[number];
   function checkUrl(value: unknown, source: string, post?: Source, image = false) {
     if (typeof value !== "string" || !value || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value)) return;
@@ -124,6 +125,20 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
   checkUrl(config.site?.ogImage, "sorapaper.ts", undefined, true);
   checkUrl(config.author?.avatar, "sorapaper.ts", undefined, true);
   for (const link of config.author?.links ?? []) checkUrl(link.href, "sorapaper.ts");
+  for (const item of themeConfig.navigation) {
+    if (typeof item !== "string") checkUrl(item.href, "sorapaper.ts navigation");
+  }
+  for (const item of themeConfig.home.sidebar) {
+    if (typeof item === "string") continue;
+    for (const text of typeof item.markdown === "string" ? [item.markdown] : Object.values(item.markdown)) {
+      try {
+        const { links } = await renderSidebarCard(text, base);
+        for (const href of links) checkUrl(href, "sorapaper.ts home.sidebar");
+      } catch (error) {
+        errors.push("sorapaper.ts: " + errorMessage(error));
+      }
+    }
+  }
   for (const friend of readCollection(root, "friends", friendsSchema, errors)) {
     checkUrl(friend.data.avatar, "friends/" + friend.id, undefined, true);
   }

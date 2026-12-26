@@ -8,9 +8,10 @@ interface Props {
   post: BlogPost;
   locale: Locale;
   featured?: boolean;
+  heading?: "h2" | "h3";
 }
 
-const { post, locale, featured = false } = Astro.props;
+const { post, locale, featured = false, heading: Heading = "h3" } = Astro.props;
 const hasCover = Boolean(post.data.cover);
 const summary = getPostSummary(post);
 ---
@@ -26,7 +27,7 @@ const summary = getPostSummary(post);
       <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, locale)}</time>
       {post.data.tags[0] && <a class="tag" href={localizePath(locale, `/tags/${getTagSlug(post.data.tags[0])}/`)}>{post.data.tags[0]}</a>}
     </div>
-    <h3><a href={getPostHref(post)}>{post.data.title}</a></h3>
+    <Heading><a href={getPostHref(post)}>{post.data.title}</a></Heading>
     <p>{summary}</p>
     <div class="foot">
       <span>{getReadingTime(post.body, locale)}</span>
@@ -56,7 +57,7 @@ const summary = getPostSummary(post);
 
   .cover {
     overflow: hidden;
-    border-radius: calc(var(--radius-md) - 7px);
+    border-radius: max(0px, var(--radius-md) - 7px);
     background: var(--tag);
   }
 
@@ -94,17 +95,17 @@ const summary = getPostSummary(post);
     padding: 0.26rem 0.58rem;
   }
 
-  h3,
+  :is(h2, h3),
   p {
     margin: 0;
   }
 
-  h3 {
+  :is(h2, h3) {
     font-size: 1.05rem;
     line-height: 1.35;
   }
 
-  h3 a:hover {
+  :is(h2, h3) a:hover {
     color: var(--primary);
   }
 

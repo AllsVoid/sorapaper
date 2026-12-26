@@ -4,13 +4,14 @@ import { getUi } from "@/i18n/ui";
 
 interface Props {
   locale: Locale;
+  artwork: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, artwork } = Astro.props;
 const t = getUi(locale);
 ---
 
-<section class="hero">
+<section class:list={["hero", { "text-only": !artwork }]}>
   <div class="copy">
     <span class="pill">✦ {t.hero.eyebrow}</span>
     <h1>{t.hero.title}</h1>
@@ -19,11 +20,11 @@ const t = getUi(locale);
       {t.hero.chips.map((chip) => <span class="pill">{chip}</span>)}
     </div>
   </div>
-  <div class="art glass" aria-hidden="true">
+  {artwork && <div class="art glass" aria-hidden="true">
     <div class="moon"></div>
     <span class="star s1">✦</span>
     <span class="star s2">✧</span>
-  </div>
+  </div>}
 </section>
 
 <style>
@@ -35,7 +36,10 @@ const t = getUi(locale);
     padding: clamp(3.2rem, 8vw, 6.2rem) 0 2rem;
   }
 
+  .hero.text-only { grid-template-columns: minmax(0, 1fr); }
   .copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: grid;
     justify-items: start;
     gap: 1.15rem;
@@ -74,6 +78,8 @@ const t = getUi(locale);
     flex-wrap: wrap;
     gap: 0.7rem;
   }
+
+  .pill { max-width: 100%; white-space: normal; }
 
   .art {
     position: relative;

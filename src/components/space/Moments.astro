@@ -1,12 +1,12 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import ArticleMedia from "@/components/ArticleMedia.astro";
 import { defaultLocale, locales } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
 import { formatDate } from "@/lib/posts";
+import { getPublishedMoments } from "@/lib/moments";
 
-const entries = (await getCollection("moments", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
+const entries = await getPublishedMoments();
 const moments = await Promise.all(entries.map(async (entry) => ({
   ...entry, Content: (await render(entry)).Content
 })));
@@ -16,8 +16,8 @@ const moments = await Promise.all(entries.map(async (entry) => ({
   return (
     <div data-lang={locale} class="moments">
       {!items.length && <p class="space-empty">{getUi(locale).space.empty}</p>}
-      {items.map(({ data, Content }) => (
-        <article class="space-card glass">
+      {items.map(({ id, data, Content }) => (
+        <article class="space-card glass" id={"moment-" + id}>
           <header class="space-row">
             <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
             {data.mood && <span class="pill">{data.mood}</span>}
@@ -33,7 +33,7 @@ const moments = await Promise.all(entries.map(async (entry) => ({
 
 <style>
   .moments { display: grid; gap: 1.25rem; max-width: 48rem; margin-inline: auto; }
-  article { border-inline-start: .25rem solid var(--primary); }
+  article { border-inline-start: .25rem solid var(--primary); scroll-margin-top: 10rem; }
   time { font-weight: 650; }
   footer { font-size: .9rem; }
 </style>
