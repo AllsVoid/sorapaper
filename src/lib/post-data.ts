@@ -3,6 +3,11 @@ import type { Locale } from "@/i18n/config";
 
 export type BlogPost = CollectionEntry<"blog">;
 
+export function getTranslatedPost(post: BlogPost, posts: BlogPost[], targetLocale: Locale) {
+  if (!post.data.translationKey) return undefined;
+  return posts.find((item) => item.data.lang === targetLocale && item.data.translationKey === post.data.translationKey);
+}
+
 const homePageSize = 6;
 
 export function getHomePageCount(postCount: number) {
@@ -64,6 +69,7 @@ export function assertUniquePostRoutes(posts: BlogPost[]) {
   const translations = new Map<string, string>();
   const tags = new Map<string, SlugOwner>();
   const series = new Map<string, SlugOwner>();
+  const progress = new Map<string, { published: number; total?: number }>();
 
   for (const post of posts) {
     const slug = getPostSlug(post);
@@ -93,7 +99,18 @@ export function assertUniquePostRoutes(posts: BlogPost[]) {
       registerSlug(tags, "tag", getTagSlug(name), name, post.id);
     }
     const name = post.data.series?.trim();
-    if (name) registerSlug(series, "series", getSeriesSlug(name), name, post.id);
+    if (name) {
+      const slug = getSeriesSlug(name);
+      registerSlug(series, "series", slug, name, post.id);
+      const key = lang + ":" + slug;
+      const state = progress.get(key) ?? { published: 0 };
+      state.total ??= post.data.seriesTotal;
+      state.published++;
+      if (state.total && ((post.data.seriesTotal && post.data.seriesTotal !== state.total) || state.published > state.total)) {
+        throw new Error(`Inconsistent seriesTotal for "${name}" (${lang}) in "${post.id}".`);
+      }
+      progress.set(key, state);
+    }
   }
 }
 

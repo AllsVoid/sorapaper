@@ -4,10 +4,11 @@ import { imageMetadata } from "astro/assets/utils";
 import type { Element, Nodes, Properties, Root } from "hast";
 import type { MdxJsxFlowElementHast, MdxJsxTextElementHast } from "mdast-util-mdx-jsx";
 import { normalizeBase } from "../base-path.ts";
+import { readPhotoExif } from "../photo-exif.ts";
 
 type ImageNode = Element | MdxJsxFlowElementHast | MdxJsxTextElementHast;
 
-async function readDimensions(publicDir: string, path: string) {
+export async function inspectLocalImage(publicDir: string, path: string, includeExif = false) {
   try {
     const name = decodeURIComponent(path);
     if (/[:\\\0]/.test(name) || name.split("/").includes("..")) return;
@@ -22,9 +23,10 @@ async function readDimensions(publicDir: string, path: string) {
       const stat = await handle.stat();
       if (!stat.isFile()) return;
       const { buffer, bytesRead } = await handle.read(Buffer.alloc(Math.min(stat.size, 512 * 1024)));
-      const { width, height } = await imageMetadata(buffer.subarray(0, bytesRead), file);
+      const header = buffer.subarray(0, bytesRead);
+      const { width, height } = await imageMetadata(header, file);
       if (Number.isSafeInteger(width) && Number.isSafeInteger(height) && width > 0 && height > 0) {
-        return { width, height };
+        return { size: { width, height }, details: includeExif ? await readPhotoExif(header) : undefined };
       }
     } finally {
       await handle.close();
@@ -39,7 +41,7 @@ export default function rehypeImageDimensions({ base = "/", publicDir = "public"
   const start = prefix === "/" ? "/" : prefix + "/";
 
   return async (tree: Root) => {
-    const cache = new Map<string, Awaited<ReturnType<typeof readDimensions>>>();
+    const cache = new Map<string, { width: number; height: number } | undefined>();
 
     async function enrich(node: ImageNode) {
       // MDX keeps literal JSX attributes separate from ordinary Markdown image properties.
@@ -55,7 +57,7 @@ export default function rehypeImageDimensions({ base = "/", publicDir = "public"
       if (!src.startsWith(start) || src.startsWith("//")) return;
       const path = src.slice(start.length).split(/[?#]/, 1)[0];
       if (!path) return;
-      if (!cache.has(path)) cache.set(path, await readDimensions(publicDir, path));
+      if (!cache.has(path)) cache.set(path, (await inspectLocalImage(publicDir, path))?.size);
       const dimensions = cache.get(path);
       if (!dimensions) return;
 

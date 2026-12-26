@@ -9,6 +9,8 @@ export default function rehypePostLinks({ base = "/", backlinks = true, linkPrev
   const postsPath = prefix === "/" ? "/posts/" : prefix + "/posts/";
 
   return (tree: Root, file: VFile) => {
+    // Several moments share one page. Article-only mention IDs would collide there.
+    if (file.path?.replaceAll("\\", "/").includes("/src/content/moments/")) return;
     const links: PostLinkRecord[] = [];
     function visit(node: Nodes) {
       if (!("children" in node)) return;

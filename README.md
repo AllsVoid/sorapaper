@@ -79,6 +79,28 @@ Use Ctrl + K (⌘ + K on macOS) to open search, Up and Down to move, Enter to op
 
 Preferences stay in the current browser, scoped to the deployment path. Focus mode lasts only for the current page. Reading and search histories are separate for each language. Progress stores up to 20 paths and reading percentages, dropping each article when you reach the end. Layout or content changes can shift the restored position. If storage is blocked, search and temporary reading adjustments still work.
 
+## Personal space
+
+Open **About** to browse the five optional sections. The example site enables all five. Existing configurations without `space` keep them off. To publish only photos and writing stats, replace the top-level `space` block in `sorapaper.ts` with this one.
+
+```ts
+space: { photos: true, stats: true, photoDownloads: false },
+```
+
+Each enabled section loads one `.md` file per item from its folder under `src/content/`. Copy the bundled examples, set `draft: true` to hide unfinished entries and run `pnpm run doctor`. Only moments use a Markdown body. Names, captions and descriptions accept a string or a pair such as `{ zh: 天空, en: Sky }`. Customize interface text in `ui.zh.space` and `ui.en.space`.
+
+| Page | Folder | What to write |
+| --- | --- | --- |
+| `/moments/` | `moments/` | Give each short note a `date` and optional `lang`, `mood` and `tags`. The language defaults to the site language. Use Markdown for links, images and music blocks. |
+| `/photos/` | `photos/` | Set `src`, `alt` and `date`. Set `album: autumn` to create `/photos/autumn/`. Add an optional `albumTitle` or a paired `live` video. |
+| `/projects/` | `projects/` | Supply `name` and `description`. Optional fields include `status` (active, paused, archived), `order` (ascending), `tech`, `cover`, `repository`, `demo` and `related`. |
+| `/collections/` | `collections/` | Supply `name` and `kind` (book, movie, music). Add `creator`, `status` (planned, current, finished), `rating` (0–5), `date`, `note`, `cover`, `href` or `related`. |
+| `/stats/` | Generated from posts | View monthly totals in UTC, public word counts, translation coverage, tags, categories, series and recent updates for the selected language. |
+
+Use site-root paths for local files. For a local photo, opt in with `exif: true` to read camera, lens and exposure from its header at build time. Manually entered `camera`, `lens` and `exposure` take priority. GPS coordinates are excluded from the display. **Files in `public/` are served unchanged**, even when a photo is a draft or the download link is off. Remove sensitive metadata before uploading.
+
+Project and shelf entries can link to posts with `related: [astro-theme-design]`. The theme looks up published translations by `translationKey`. Set `seriesTotal: 4` on one post per language to show a series target. Without a target, stats show only the published count. Word counts estimate visible prose after encryption, counting each Han character and each run of letters or digits. Code, diagrams and private blocks are excluded. RSS and search remain focused on articles.
+
 ## Write a post
 
 Create a draft with the site language and a slug derived from the title, or specify both explicitly. Existing files are never overwritten.

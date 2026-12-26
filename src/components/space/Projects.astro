@@ -1,0 +1,45 @@
+---
+import { getCollection } from "astro:content";
+import RelatedLinks from "./RelatedLinks.astro";
+import { locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { withBase } from "@/lib/paths";
+import { getPublishedPosts } from "@/lib/posts";
+import { localText } from "@/lib/space";
+
+const projects = (await getCollection("projects", ({ data }) => !data.draft))
+  .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const posts = await getPublishedPosts();
+---
+{locales.map((locale) => {
+  const t = getUi(locale).space;
+  return (
+    <div class="space-grid" data-lang={locale}>
+      {!projects.length && <p class="space-empty">{t.empty}</p>}
+      {projects.map(({ data }) => (
+        <article class="space-card glass">
+          {data.cover && <img src={withBase(data.cover)} alt="" loading="lazy" />}
+          <header class="space-row">
+            <h2>{localText(data.name, locale)}</h2>
+            <span class="pill">{t.projectStatus[data.status]}</span>
+          </header>
+          <p>{localText(data.description, locale)}</p>
+          {data.tech.length > 0 && <p class="space-row muted">{data.tech.map((name) => <span>{name}</span>)}</p>}
+          {(data.repository || data.demo) && (
+            <div class="space-row">
+              {data.repository && <a class="pill" href={data.repository}>{t.repository} ↗</a>}
+              {data.demo && <a class="pill" href={withBase(data.demo)}>{t.demo} →</a>}
+            </div>
+          )}
+          <RelatedLinks slugs={data.related} posts={posts} locale={locale} />
+        </article>
+      ))}
+    </div>
+  );
+})}
+<style>
+  img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; margin-bottom: 1.25rem; border-radius: var(--radius-md); }
+  header { justify-content: space-between; }
+  header h2 { margin: 0; font-size: 1.3rem; }
+  .muted { font-size: .88rem; font-family: var(--font-mono); }
+</style>

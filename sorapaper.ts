@@ -27,6 +27,15 @@ const config = {
     reading: "The Design of Everyday Things",
     working: "A new project"
   },
+  // Personal pages linked from About. Disable any page to omit its routes.
+  space: {
+    moments: true,
+    photos: true,
+    projects: true,
+    collections: true,
+    stats: true,
+    photoDownloads: false
+  },
   codeBlocks: {
     copyButton: true,
     lineNumbers: false
@@ -58,6 +67,10 @@ const config = {
   colorSchemes: ["paper", "sakura", "moon", "ocean"],
   ui: {
     zh: {
+      space: {
+        title: "个人空间",
+        labels: { moments: "动态", photos: "相册", projects: "项目", collections: "书影音", stats: "写作统计" }
+      },
       nav: {
         home: "首页",
         archive: "归档",
@@ -114,6 +127,10 @@ const config = {
       }
     },
     en: {
+      space: {
+        title: "Personal space",
+        labels: { moments: "Moments", photos: "Photos", projects: "Projects", collections: "Shelf", stats: "Writing stats" }
+      },
       nav: {
         home: "Home",
         archive: "Archive",

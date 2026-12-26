@@ -1,0 +1,58 @@
+---
+import { getCollection } from "astro:content";
+import RelatedLinks from "./RelatedLinks.astro";
+import { locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { withBase } from "@/lib/paths";
+import { formatDate, getPublishedPosts } from "@/lib/posts";
+import { localText } from "@/lib/space";
+
+const items = (await getCollection("collections", ({ data }) => !data.draft))
+  .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.id.localeCompare(b.id));
+const kinds = (["book", "movie", "music"] as const).filter((kind) => items.some(({ data }) => data.kind === kind));
+const posts = await getPublishedPosts();
+---
+{locales.map((locale) => {
+  const t = getUi(locale).space;
+  return (
+    <div data-lang={locale}>
+      {!items.length && <p class="space-empty">{t.empty}</p>}
+      {kinds.length > 1 && <nav class="space-row" aria-label={t.labels.collections}>
+        {kinds.map((kind) => <a class="pill" href={"#" + kind + "-" + locale}>{t.kind[kind]}</a>)}
+      </nav>}
+      {kinds.map((kind) => (
+        <section id={kind + "-" + locale}>
+          <h2>{t.kind[kind]}</h2>
+          <div class="space-grid">
+            {items.filter(({ data }) => data.kind === kind).map(({ data }) => (
+              <article class="space-card glass">
+                <header>
+                  {data.cover && <img src={withBase(data.cover)} alt="" loading="lazy" />}
+                  <div>
+                    <h3>{data.href ? <a href={data.href}>{localText(data.name, locale)}</a> : localText(data.name, locale)}</h3>
+                    {data.creator && <p class="muted">{localText(data.creator, locale)}</p>}
+                    <div class="space-row">
+                      <span class="pill">{t.progress[data.status]}</span>
+                      {data.rating !== undefined && <strong>{t.rating} {data.rating} / 5</strong>}
+                      {data.date && <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>}
+                    </div>
+                  </div>
+                </header>
+                {data.note && <p>{localText(data.note, locale)}</p>}
+                <RelatedLinks slugs={data.related} posts={posts} locale={locale} />
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+})}
+<style>
+  section { scroll-margin-top: 10rem; margin-top: 1.75rem; }
+  h2 { font-size: 1.25rem; }
+  header { display: flex; align-items: center; gap: 1rem; }
+  img { width: min(25%, 6.5rem); border-radius: var(--radius-sm); }
+  header p { margin: -.3rem 0 .8rem; }
+  header .space-row { font-size: .9rem; }
+</style>

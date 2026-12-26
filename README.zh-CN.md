@@ -77,6 +77,28 @@ v1.2 默认启用以下功能。旧配置可以直接使用。要关闭某项功
 
 设置只保存在当前浏览器，专注模式只对当前页面生效。不同部署路径分别存储，阅读进度和搜索记录还按语言区分。每种语言最多保留 20 篇文章的路径和正文阅读比例，读到底会移除该篇。排版或内容变化可能使恢复位置略有偏差。浏览器阻止存储时仍可临时调整排版和搜索。
 
+## 个人空间
+
+从「关于」页进入。示例站点开启了全部五个模块。旧配置没有 `space` 时默认全部关闭。若只想展示相册和统计，把 `sorapaper.ts` 顶层的 `space` 换成下面这行。
+
+```ts
+space: { photos: true, stats: true, photoDownloads: false },
+```
+
+在 `src/content/` 对应目录中复制示例，每条记录一个 `.md` 文件。设为 `draft: true` 可隐藏未完成的记录。只有动态需要写 Markdown 正文。名称、图片说明、简介等可写成字符串或 `{ zh: 天空, en: Sky }`。界面文案在 `ui.zh.space` 和 `ui.en.space` 中调整。发布前运行 `pnpm run doctor`。
+
+| 页面 | 目录 | 填写方式 |
+| --- | --- | --- |
+| 动态 `/moments/` | `moments/` | 必填 `date`。可选 `lang`、`mood` 和 `tags`。语言默认跟随站点设置。正文支持链接、图片和音乐块。 |
+| 相册 `/photos/` | `photos/` | 必填 `src`、`alt` 和 `date`。填写 `album: autumn` 会生成 `/photos/autumn/`，可用 `albumTitle` 命名。实况照片用 `live` 指定配对视频。 |
+| 项目 `/projects/` | `projects/` | 必填 `name` 和 `description`。可选 `status`（active、paused、archived）、`order`（升序）、`tech`、`cover`、`repository`、`demo` 和 `related`。 |
+| 书影音 `/collections/` | `collections/` | 必填 `name` 和 `kind`（book、movie、music）。可选 `creator`、`status`（planned、current、finished）、`rating`（0–5 分）、`date`、`note`、`cover`、`href` 和 `related`。 |
+| 写作统计 `/stats/` | 从文章生成 | 按界面语言展示每月发布量、公开字数、翻译覆盖率、标签、分类、系列进度和最近更新。月份按 UTC 划分。 |
+
+本地资源填写以 `/` 开头的站内路径。单张本地照片设置 `exif: true` 后，构建时会尝试从文件头提取相机、镜头和曝光参数，手填的 `camera`、`lens`、`exposure` 优先。页面不会展示 GPS 信息。**`public/` 中的文件会原样公开**，即使标记为草稿或关闭原图下载入口，也请在上传前自行移除敏感元数据。
+
+项目和书影音可以用 `related: [astro-theme-design]` 关联文章，主题会按 `translationKey` 查找当前语言的公开译文。每个语言的系列任选一篇填写 `seriesTotal: 4` 即可显示进度，省略时只展示已发布篇数。公开字数在加密处理后估算，汉字按单字计，其他连续字母或数字计为一词，排除代码、图表和加密块。RSS 和搜索仍只收录博客文章。
+
 ## 写一篇文章
 
 运行以下命令可创建草稿。省略 `--lang` 时采用站点默认语言，省略 `--slug` 时根据标题生成路径。命令不会覆盖已有文章。

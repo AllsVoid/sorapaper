@@ -1,0 +1,16 @@
+---
+import { getCollection } from "astro:content";
+import Photos from "@/components/space/Photos.astro";
+import SpaceLayout from "@/layouts/SpaceLayout.astro";
+import { themeConfig } from "@/config/theme";
+import { getAlbums } from "@/lib/space";
+
+export async function getStaticPaths() {
+  if (!themeConfig.space.photos) return [];
+  const albums = getAlbums(await getCollection("photos"));
+  return Array.from(albums, ([album, albumTitle]) => ({ params: { album }, props: { albumTitle } }));
+}
+---
+<SpaceLayout page="photos" albumTitle={Astro.props.albumTitle}>
+  <Photos album={Astro.params.album} />
+</SpaceLayout>

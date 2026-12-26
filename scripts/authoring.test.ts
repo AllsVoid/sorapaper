@@ -5,6 +5,7 @@ import { join } from "node:path";
 import test, { type TestContext } from "node:test";
 import { parseFrontmatter } from "@astrojs/markdown-remark";
 import config from "../sorapaper.ts";
+import { defaultThemeConfig } from "../src/config/theme.ts";
 import { blogSchema } from "../src/lib/content-schema.ts";
 import { createDraft } from "./new.ts";
 import { diagnose } from "./doctor.ts";
@@ -40,6 +41,36 @@ function post(root: string, filename: string, fields: string, body = "") {
   writeFileSync(join(root, "src/content/blog", filename),
     ["---", "title: Test", "description: Text", "pubDate: 2026-01-01", fields, "---", body].join("\n"));
 }
+
+test("doctor checks enabled space routes, album slugs, assets and published recommendations", async (t) => {
+  const root = fixture(t);
+  const space = { ...defaultThemeConfig.space, photos: true, moments: true, projects: true };
+  function item(folder: string, id: string, fields: string, body = "") {
+    const dir = join(root, "src/content", folder);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, id + ".md"), ["---", fields, "---", body].join("\n"));
+  }
+  const photo = "src: /missing.jpg\nlive: /missing.mov\nalt: Sky\ndate: 2026-01-01";
+  item("photos", "sky", photo + "\nalbum: sky");
+  item("photos", "private", photo + "\nalbum: private\ndraft: true");
+  item("projects", "app", "name: App\ndescription: Demo\nrelated: [draft]\ndemo: /photos/sky/");
+  item("moments", "day", "date: 2026-02-01", "[Valid](../projects/) [Missing](missing/) ![Image](/day.jpg)");
+  post(root, "draft.md", "draft: true");
+  post(root, "post.md", "", "[Sky](/photos/sky/) [Hidden](/photos/private/) [Stats](/stats/)");
+  const { errors, warnings } = await diagnose(root, space);
+  const report = errors.join("\n");
+  assert.match(report, /missing\.jpg/);
+  assert.match(report, /missing\.mov/);
+  assert.match(report, /day\.jpg/);
+  assert.match(report, /missing local link missing\//);
+  assert.match(report, /photos\/private\//);
+  assert.match(report, /missing local link \/stats\//);
+  assert.doesNotMatch(report, /photos\/sky\/|missing local link \.\.\/projects/);
+  assert.match(warnings.join("\n"), /app.md: missing published related post: draft/);
+  const disabled = await diagnose(root, defaultThemeConfig.space);
+  assert.match(disabled.errors.join("\n"), /missing local link \/photos\/sky\//);
+  assert.doesNotMatch(disabled.errors.join("\n"), /missing\.jpg|day\.jpg/);
+});
 
 test("doctor handles Markdown and MDX slug and translation conflicts", async (t) => {
   const root = fixture(t);

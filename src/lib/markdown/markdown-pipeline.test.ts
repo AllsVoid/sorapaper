@@ -12,11 +12,29 @@ import remarkMermaid from "./remark-mermaid.ts";
 import rehypeBasePaths from "./rehype-base-paths.ts";
 import rehypeEncrypted from "./rehype-encrypted.ts";
 import rehypePostLinks from "./rehype-post-links.ts";
+import rehypeWordCount from "./rehype-word-count.ts";
 
 const processor = await createMarkdownProcessor({
   syntaxHighlight: false,
   remarkPlugins: [remarkDirective, remarkEncrypted, remarkCallouts, remarkMediaEmbeds, remarkMermaid],
-  rehypePlugins: [[rehypeBasePaths, { base: "/blog" }], rehypeEncrypted]
+  rehypePlugins: [[rehypeBasePaths, { base: "/blog" }], rehypeEncrypted, rehypeWordCount]
+});
+
+test("stats count mixed public prose after encryption and exclude code and diagrams", async () => {
+  const { metadata } = await processor.render([
+    "你好Astro 7 **world**. `ignore inline code`", "",
+    "~~~ts", "const hidden = 1;", "~~~", "",
+    ":::mermaid", "graph TD", "  A --> B", ":::", "",
+    ':::encrypted{password="test-password"}', "A private paragraph", ":::"
+  ].join("\n"));
+  assert.equal(metadata.frontmatter.sorapaperWords, 5);
+});
+
+test("moment links keep their destinations without article backlink IDs", () => {
+  const link: Element = { type: "element", tagName: "a", properties: { href: "/posts/post/" }, children: [] };
+  const file = new VFile({ path: "/site/src/content/moments/day.md" });
+  rehypePostLinks({ linkPreview: true })({ type: "root", children: [link] }, file);
+  assert.deepEqual(link.properties, { href: "/posts/post/" });
 });
 
 test("encrypted headings, text and passwords stay out of HTML and Astro headings", async () => {

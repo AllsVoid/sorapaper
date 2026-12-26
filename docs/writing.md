@@ -35,7 +35,7 @@ draft: true
 ## 为读者安排阅读顺序
 
 - 每篇文章有一个 `category`，还可以有多个 `tags`。在 `/categories/` 按分类浏览，在 `/tags/` 查找具体主题。避免使用会产生同一路径的不同名字，例如 `C#` 和 `C++`。
-- 连载文章使用相同的 `series`，从 `seriesOrder: 1` 开始排序。仅需突出某篇文章时，使用 `pinned: true`。
+- 连载文章使用相同的 `series`，从 `seriesOrder: 1` 开始排序。若计划写四篇，可在一篇公开文章中填 `seriesTotal: 4`，写作统计就会显示已发布篇数和目标。每种语言分别设置，总数不能小于已发布篇数。仅需突出某篇文章时，使用 `pinned: true`。
 - 修改旧文后填写 `updatedDate`。更新日期晚于发布日期时，文章可以进入首页的最近更新列表。日期按 UTC 显示和归档。
 - 省略 `related` 时，主题按系列、共同标签与分类推荐同语言文章。若想自己挑选，可用 `related: ["notes/rain", "notes/night"]`。填写目标文章的 slug，省略 `/posts/` 前缀、末尾斜杠和文件扩展名。最多显示三篇，`related: []` 关闭推荐。
 

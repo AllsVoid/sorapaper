@@ -88,9 +88,11 @@ pnpm run preview
 - `src/config/theme.ts`：内部默认主题配置，会被 `sorapaper.ts` 强覆盖。
 - `src/i18n/ui.ts`：内部默认本地化界面文案，会被 `sorapaper.ts.ui` 强覆盖。
 - `src/styles/global.css`：全局样式和视觉 token，是视觉一致性的核心文件。
-- `src/content.config.ts`：注册文章和友链集合，校验规则与写作命令共享 `src/lib/content-schema.ts`。
+- `src/content.config.ts`：注册文章、友链和个人空间集合，校验规则与写作命令共享 `src/lib/content-schema.ts`。
 - `src/content/blog`：示例文章，支持 `.md` 和 `.mdx`。
 - `src/content/friends`：友链内容。
+- `src/content/{moments,photos,projects,collections}`：个人空间内容。开关关闭时注册空加载器，旧站无须创建目录。
+- `src/lib/space.ts`：启用页面、相册标题、文章译文匹配和写作统计。构建与自检共用页面和相册规则。
 - `src/lib/posts.ts`：文章查询、排序、slug、阅读时间、标签、归档、译文查找和相邻文章工具函数。
 - `src/lib/paths.ts`：统一处理 `site.base`、站内链接、public 资源路径和绝对 URL。
 - `src/i18n`：语言配置、路径工具和界面文案翻译表。
@@ -130,6 +132,7 @@ flowchart TD
 - `/series/` 兼容旧链接，跳转到归档的系列视图。站点地图排除此跳转页，保留归档页和系列详情。
 - `/series/[series]/`：按阅读顺序展示系列文章。
 - `/about/`：关于页。
+- `/moments/`、`/photos/`、`/photos/[album]/`、`/projects/`、`/collections/` 和 `/stats/`：可选个人空间页面，入口集中在关于页。
 - `/friends/`：友链页。
 - `/rss.xml`：RSS 输出。
 - Pagefind 在生产构建后生成 `/pagefind/` 静态搜索资产，客户端按当前语言过滤。
@@ -194,7 +197,7 @@ SEO 输出集中在 `src/layouts/BaseLayout.astro`：普通页面输出 canonica
 
 ## 6. 内容模型
 
-文章和友链通过 `src/content.config.ts` 注册。字段定义在 `src/lib/content-schema.ts`，创建命令复用 slug 约束，检查命令复用完整 schema。新增字段时同步更新示例、内容测试和消费组件。
+文章、友链和个人空间通过 `src/content.config.ts` 注册。字段定义在 `src/lib/content-schema.ts`，创建命令复用 slug 约束，检查命令复用完整 schema。新增字段时同步更新示例、内容测试和消费组件。
 
 推荐文章 frontmatter：
 
@@ -336,6 +339,14 @@ tags: ["Framework", "Frontend"]
 5. 检查导航、搜索、RSS、归档、标签页是否支持新语言显示和过滤。
 
 ## 8. 页面实现说明
+
+### 个人空间
+
+- `src/pages/[space].astro` 只为 `enabledPages(themeConfig.space)` 返回的名字生成静态页面。`src/pages/photos/[album].astro` 从公开照片中收集相册。导航和布局分别在 `src/components/space/SpaceNav.astro`、`src/layouts/SpaceLayout.astro`。关闭模块后，自检也不再加载对应目录或承认其路由。
+- 动态按 `date` 倒序展示，使用文章的 Markdown 管线和 `ArticleMedia.astro`。多条动态共享页面，不分配文章反向链接 ID。项目与书影音通过 `related` 查找公开文章及其同语言译文。个人空间条目不加入文章归档、RSS、引用索引或 Pagefind。
+- 照片和 Markdown 图片共用 `inspectLocalImage` 的路径检查和 512 KiB 文件头上限。仅 `exif: true` 的本地照片在构建时通过 `src/lib/photo-exif.ts` 调用 `exifr`，只发布相机型号、镜头和曝光参数。文件缺失、元数据不完整或远程图片均可使用手填值。不要把原始 EXIF 对象传给组件。
+- 开启统计时，`rehype-word-count.ts` 在加密之后统计公开文本，结果写入 `remarkPluginFrontmatter.sorapaperWords`。读取 Markdown 和 MDX 一律用 `render()`，缺值记零，不回退到源文件。发布月份用 UTC，译文覆盖率只计算存在另一语言公开译文的文章。同语言的 `seriesTotal` 必须一致且不小于已发布数量。
+- 修改 Markdown 插件后，可以用 `pnpm exec astro sync --force` 清除旧的内容缓存。验证无 `space` 的配置、部分启用、无公开条目、子目录部署和加密 MDX，检查构建结果中的文章链接、统计数值和媒体解锁。
 
 ### 首页
 
@@ -709,10 +720,6 @@ GitHub 从默认分支 `master` 读取 `.github/dependabot.yml`。修改配置�
 - 文档同步更新。
 
 ## 16. 后续路线建议
-
-短期：
-
-- 增加个人动态和项目展示页。
 
 中期：
 

@@ -1,0 +1,107 @@
+---
+import { render } from "astro:content";
+import { locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { getAllCategories } from "@/lib/categories";
+import { routePath } from "@/lib/paths";
+import { formatDate, getAllSeries, getAllTags, getPostHref, getPublishedPosts, getRecentUpdates } from "@/lib/posts";
+import { writingStats } from "@/lib/space";
+
+const published = await getPublishedPosts();
+const entries = await Promise.all(published.map(async (post) => {
+  const { remarkPluginFrontmatter } = await render(post);
+  return { post, words: remarkPluginFrontmatter.sorapaperWords ?? 0 };
+}));
+---
+{locales.map((locale) => {
+  const { space: t, nav, home } = getUi(locale);
+  const { posts, years, words, longest, coverage } = writingStats(entries, locale);
+  const updates = getRecentUpdates(posts);
+  const groups = [
+    { title: nav.categories, path: "/categories/", items: getAllCategories(posts).map(({ name, slug, posts }) => ({ name, slug, count: posts.length })) },
+    { title: nav.tags, path: "/tags/", items: getAllTags(posts) },
+    { title: nav.series, path: "/series/", items: getAllSeries(posts).map(({ name, slug, posts }) => {
+      const total = posts.find(({ data }) => data.seriesTotal)?.data.seriesTotal;
+      return { name, slug, count: total ? posts.length + " / " + total : posts.length };
+    }) }
+  ];
+  const max = Math.max(1, ...years.flatMap(({ months }) => months));
+  return (
+    <div data-lang={locale} class="stats">
+      <dl class="glass space-card">
+        {[[t.posts, posts.length], [t.words, words.toLocaleString(locale)], [t.translations, coverage + "%"]].map(([label, value]) => (
+          <div><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+      {!posts.length ? <p class="space-empty">{t.empty}</p> : (
+        <>
+          <section class="glass space-card">
+            <h2>{t.activity}</h2>
+            <p class="monthly" id={"monthly-" + locale}>{t.monthly}</p>
+            <div class="scroll" role="region" aria-label={t.activity} tabindex="0">
+              <table aria-describedby={"monthly-" + locale}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t.year}</th>
+                    {Array.from({ length: 12 }, (_, index) => <th scope="col">{index + 1}</th>)}
+                    <th scope="col">{t.total}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {years.map(({ year, months, count }) => (
+                    <tr>
+                      <th scope="row">{year}</th>
+                      {months.map((value) => <td style={{ "--level": Math.round(48 * value / max) + "%" }}>{value}</td>)}
+                      <td><strong>{count}</strong></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <div class="space-grid">
+            {groups.filter(({ items }) => items.length).map(({ title, path, items }) => (
+              <section class="glass space-card">
+                <h2>{title}</h2>
+                <div class="space-row">
+                  {items.map(({ name, slug, count }) => <a class="pill" href={routePath(path + slug + "/")}>{name} · {count}</a>)}
+                </div>
+              </section>
+            ))}
+            {longest && <section class="glass space-card">
+              <h2>{t.longest}</h2>
+              <a href={getPostHref(longest.post)}>{longest.post.data.title}</a>
+              <p class="muted">{t.words} · {longest.words.toLocaleString(locale)}</p>
+            </section>}
+            {updates.length > 0 && <section class="glass space-card">
+              <h2>{home.recentUpdates}</h2>
+              {updates.map(({ post, updatedDate }) => <p>
+                <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, locale)}</time>
+                <a href={getPostHref(post)}>{post.data.title}</a>
+              </p>)}
+            </section>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+})}
+
+<style>
+  .stats { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; gap: .8rem; text-align: center; }
+  dt, .monthly, time { color: var(--muted); font-size: .91rem; }
+  dd { margin: 0; font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 700; }
+  time { display: block; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; text-align: center; border-spacing: .32rem; font-variant-numeric: tabular-nums; }
+  th, td { min-width: 2.3rem; padding: .5rem; white-space: nowrap; }
+  td:not(:last-child) { background: color-mix(in srgb, var(--primary) var(--level), var(--tag)); border-radius: .6rem; }
+  @media (max-width: 820px) {
+    th:first-child { position: sticky; left: 0; background: var(--surface-strong); border-radius: .6rem; }
+  }
+  @media (max-width: 580px) {
+    dl { grid-template-columns: 1fr; }
+    dl div { display: flex; justify-content: space-between; align-items: center; text-align: start; gap: .6rem; }
+  }
+</style>

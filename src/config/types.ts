@@ -9,9 +9,34 @@ export type DeepPartial<T> = T extends Primitive
       };
 
 export type LocaleCode = "zh" | "en";
+export const spacePages = ["moments", "photos", "projects", "collections", "stats"] as const;
+export type SpacePage = typeof spacePages[number];
+export type SpaceCollection = Exclude<SpacePage, "stats">;
 export type ArticleLicense = "cc-by-4.0" | "cc-by-nc-4.0";
 
 export interface LocaleUiConfig {
+  space: {
+    title: string;
+    labels: Record<SpacePage, string>;
+    descriptions: Record<SpacePage, string>;
+    empty: string;
+    allPhotos: string;
+    download: string;
+    repository: string;
+    demo: string;
+    projectStatus: Record<"active" | "paused" | "archived", string>;
+    kind: Record<"book" | "movie" | "music", string>;
+    progress: Record<"planned" | "current" | "finished", string>;
+    rating: string;
+    posts: string;
+    words: string;
+    translations: string;
+    activity: string;
+    year: string;
+    total: string;
+    longest: string;
+    monthly: string;
+  };
   nav: Record<"home" | "archive" | "categories" | "tags" | "series" | "about" | "friends", string>;
   hero: {
     eyebrow: string;
@@ -160,6 +185,7 @@ export interface LocaleUiConfig {
 export type UiConfig = Record<LocaleCode, LocaleUiConfig>;
 
 export interface SoraPaperThemeConfig {
+  space: Record<SpacePage, boolean> & { photoDownloads: boolean };
   site: {
     name: string;
     description: string;

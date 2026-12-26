@@ -1,12 +1,13 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import SpaceNav from "@/components/space/SpaceNav.astro";
 import { themeConfig } from "@/config/theme";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
 import { withBase } from "@/lib/paths";
 ---
 
-<BaseLayout title="About" description={themeConfig.description}>
+<BaseLayout title={getUi(defaultLocale).nav.about} description={themeConfig.description}>
   <section class="container about">
     <div class="intro glass">
       <img src={withBase(themeConfig.author.avatar)} alt="" width="112" height="112" />
@@ -24,6 +25,7 @@ import { withBase } from "@/lib/paths";
       </div>
     </div>
 
+    <SpaceNav />
     {locales.map((locale) => (
       <div class="cards" data-lang={locale}>
         <section class="glass">

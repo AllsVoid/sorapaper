@@ -20,6 +20,16 @@ function post(id: string, data: Partial<BlogPost["data"]> = {}) {
   return testPost(id, { lang: "en", ...data });
 }
 
+test("series totals apply within one language and cannot contradict the published count", () => {
+  assert.throws(() => post("missing", { seriesTotal: 1 }), /series name/);
+  const first = post("one", { series: "Guide", seriesTotal: 1 });
+  const other = post("two", { series: "Guide", seriesTotal: 2 });
+  const zh = post("zh", { lang: "zh", series: "Guide", seriesTotal: 2 });
+  assert.doesNotThrow(() => assertUniquePostRoutes([first, zh]));
+  assert.throws(() => assertUniquePostRoutes([first, other]), /seriesTotal/);
+  assert.throws(() => assertUniquePostRoutes([post("start", { series: "Guide" }), first]), /seriesTotal/);
+});
+
 test("home lists pinned articles once, keeps date order within each group and limits the list to six", () => {
   const posts = Array.from({ length: 8 }, (_, i) => post(String(i), { pinned: i === 2 || i === 7 }));
   const items = getHomePostItems(posts);

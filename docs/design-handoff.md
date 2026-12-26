@@ -85,6 +85,9 @@ About and friends:
 
 - Use the same glass card language.
 - Avoid dense grids on mobile.
+- Keep personal sections under About. Only enabled sections have links. Wrap the section switcher on narrow screens and distinguish the current page with an outline and `aria-current`.
+- Keep moments on a readable single track. Let album photos retain their proportions and keep captions with each image. Ordinary photos use the article lightbox. Live Photos keep their fallback image when playback is unavailable.
+- Check cards with long names, missing covers and no related links. Show numeric monthly counts on the writing heatmap. Its description stays visible when only the table scrolls horizontally.
 
 ## Content Model
 

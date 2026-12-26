@@ -4,6 +4,11 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-26
+
+- Add optional moments, photo albums, projects, a book/film/music shelf and writing stats under About. The example site enables these sections. Existing sites can opt in individually in `sorapaper.ts`.
+- Support local photo metadata, optional EXIF display, Live Photos and an optional original file link. Files in `public/` remain public.
+- Add optional `seriesTotal` targets and per-language statistics based on published posts after encryption. Extend `pnpm run doctor` to check personal pages, album links and media.
 - Move the Astro configuration, Markdown plugins, shared helpers, author tools and tests to TypeScript. Keep the standalone npm initializer and package hooks in JavaScript. Merge custom Astro settings into `astro.config.ts` before removing the old configuration.
 
 ## 1.3.1 - 2026-12-21

@@ -1,12 +1,7 @@
 ---
 import ArticleHeader from "@/components/ArticleHeader.astro";
 import ArticleLicense from "@/components/ArticleLicense.astro";
-import EncryptedBlockLoader from "@/components/EncryptedBlockLoader.astro";
-import GalleryLoader from "@/components/GalleryLoader.astro";
-import ImageLightbox from "@/components/ImageLightbox.astro";
-import LivePhotoLoader from "@/components/LivePhotoLoader.astro";
-import MermaidLoader from "@/components/MermaidLoader.astro";
-import MusicPlayerLoader from "@/components/MusicPlayerLoader.astro";
+import ArticleMedia from "@/components/ArticleMedia.astro";
 import PostConnections from "@/components/PostConnections.astro";
 import PostLinkPreview from "@/components/PostLinkPreview.astro";
 import PostRevisions from "@/components/PostRevisions.astro";
@@ -39,10 +34,6 @@ interface Props {
 
 const { post, locale, alternatePath, alternates, previousPost, nextPost, seriesPosts = [], links, relatedPosts, headings, Content } = Astro.props;
 const t = getUi(locale);
-const hasMermaid = post.body?.includes(":::mermaid") ?? false;
-const hasGalleries = post.body?.includes(":::gallery") ?? false;
-const hasEncryptedBlocks = post.body?.includes(":::encrypted") ?? false;
-const hasMusicPlayers = /::+music(?:\{|\s)/.test(post.body ?? "");
 const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
 ---
 
@@ -123,12 +114,7 @@ const ogImage = post.data.ogImage ?? getPostOgImagePngHref(post);
     </footer>
   </article>
   {themeConfig.article.linkPreview && links.previews.size > 0 && <PostLinkPreview links={links} locale={locale} />}
-  {themeConfig.article.lightbox && <ImageLightbox locale={locale} />}
-  <LivePhotoLoader />
-  {hasGalleries && <GalleryLoader />}
-  {hasMermaid && <MermaidLoader />}
-  {hasMusicPlayers && <MusicPlayerLoader />}
-  {hasEncryptedBlocks && <EncryptedBlockLoader />}
+  <ArticleMedia locale={locale} body={post.body} />
 
   <script>
   const translationToast = document.querySelector("[data-translation-toast]");

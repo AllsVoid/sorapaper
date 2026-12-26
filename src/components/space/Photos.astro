@@ -1,0 +1,100 @@
+---
+import { getCollection } from "astro:content";
+import ImageLightbox from "@/components/ImageLightbox.astro";
+import LivePhotoLoader from "@/components/LivePhotoLoader.astro";
+import { themeConfig } from "@/config/theme";
+import { defaultLocale, locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { inspectLocalImage } from "@/lib/markdown/rehype-image-dimensions";
+import { routePath, withBase, withoutBase } from "@/lib/paths";
+import { formatDate } from "@/lib/posts";
+import { getAlbums, localText } from "@/lib/space";
+
+interface Props { album?: string }
+const { album } = Astro.props;
+const entries = (await getCollection("photos", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
+const albums = getAlbums(entries);
+// Read one header at a time so a large album cannot exhaust file handles.
+const photos = [];
+for (const { data } of entries) {
+  if (album && data.album !== album) continue;
+  const image = data.src.startsWith("/")
+    ? await inspectLocalImage("public", withoutBase(data.src).split(/[?#]/)[0], data.exif)
+    : undefined;
+  photos.push({
+    ...data, src: withBase(data.src), size: image?.size,
+    camera: data.camera ?? image?.details?.camera,
+    lens: data.lens ?? image?.details?.lens,
+    exposure: data.exposure ?? image?.details?.exposure
+  });
+}
+---
+{locales.map((locale) => (
+  <div data-lang={locale}>
+    {albums.size > 0 && (
+      <nav class="space-row" aria-label={getUi(locale).space.labels.photos}>
+        <a class="pill" href={routePath("/photos/")} aria-current={!album ? "page" : undefined}>{getUi(locale).space.allPhotos}</a>
+        {Array.from(albums, ([slug, title]) => (
+          <a class="pill" href={routePath("/photos/" + slug + "/")} aria-current={album === slug ? "page" : undefined}>
+            {localText(title, locale)}
+          </a>
+        ))}
+      </nav>
+    )}
+    {!photos.length && <p class="space-empty">{getUi(locale).space.empty}</p>}
+  </div>
+))}
+<div class="photos">
+  {photos.map(({ src, alt, live, date, camera, lens, exposure, size }) => (
+    <article class="glass photo">
+      <div class="article-content">
+        {live ? (
+          <div class="image-block-live">
+            <div class="live-photo-frame" data-live-photo-frame style={size && {"--image-ratio": size.width + " / " + size.height}}>
+              <div class="live-photo-player" data-live-photo data-live-photo-target data-photo-src={src} data-video-src={withBase(live)}></div>
+              <img class="image-block-media live-photo-fallback" src={src} alt={localText(alt, defaultLocale)} {...size} loading="lazy" decoding="async" />
+            </div>
+          </div>
+        ) : (
+          <img class="still" src={src} alt={localText(alt, defaultLocale)} {...size} loading="lazy" decoding="async" />
+        )}
+      </div>
+      {locales.map((locale) => (
+        <div data-lang={locale} class="caption">
+          <strong data-photo-caption={locale}>{localText(alt, locale)}</strong>
+          <div class="space-row muted">
+            <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
+            {themeConfig.space.photoDownloads && <a href={src} download>{getUi(locale).space.download} ↓</a>}
+          </div>
+        </div>
+      ))}
+      {(camera || lens || exposure) && <p>{[camera, lens, exposure].filter(Boolean).join(" · ")}</p>}
+    </article>
+  ))}
+</div>
+<script>
+  function syncPhotoLabels() {
+    const locale = document.documentElement.dataset.locale;
+    document.querySelectorAll<HTMLElement>(".photos .photo").forEach((photo) => {
+      const image = photo.querySelector<HTMLImageElement>("img.still, img.live-photo-fallback");
+      const label = photo.querySelector('[data-photo-caption="' + locale + '"]')?.textContent;
+      if (image && label) image.alt = label;
+    });
+  }
+  syncPhotoLabels();
+  document.addEventListener("sorapaper:locale-change", syncPhotoLabels, true);
+</script>
+{photos.length > 0 && themeConfig.article.lightbox && <ImageLightbox locale={defaultLocale} />}
+{photos.some((photo) => photo.live) && <LivePhotoLoader />}
+
+<style>
+  .photos { columns: 18rem 3; gap: 1.2rem; margin-top: 1.25rem; }
+  .photo { break-inside: avoid; border-radius: var(--radius-lg); margin: 0 0 1.2rem; padding: .55rem; }
+  .photo img, .photo .live-photo-frame { border-radius: var(--radius-md); width: 100%; }
+  .photo img.still { height: auto; margin: 0; }
+  .caption { padding: .85rem .6rem .5rem; line-height: 1.5; }
+  .caption .space-row { justify-content: space-between; margin-top: .4rem; font-size: .87rem; }
+  .caption a { color: var(--text); text-decoration: underline; }
+  p { margin: 0 .6rem .6rem; font-size: .9rem; }
+</style>

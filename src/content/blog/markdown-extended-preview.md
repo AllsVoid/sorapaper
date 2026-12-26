@@ -13,6 +13,7 @@ tags: ["Markdown", "预览"]
 category: "主题功能"
 series: "Markdown 扩展语法预览"
 seriesOrder: 1
+seriesTotal: 4
 draft: false
 pinned: false
 toc: true

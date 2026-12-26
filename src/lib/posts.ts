@@ -18,6 +18,7 @@ export {
   getSeriesSlug,
   getTagSlug,
   getTimelineMonthGroups,
+  getTranslatedPost,
   type BlogPost
 } from "./post-data";
 
@@ -61,12 +62,6 @@ export function getPostAlternates(post: BlogPost, posts: BlogPost[]) {
   }
 
   return Object.fromEntries(alternates) as Partial<Record<Locale, string>>;
-}
-
-export function getTranslatedPost(post: BlogPost, posts: BlogPost[], targetLocale: Locale) {
-  if (!post.data.translationKey) return undefined;
-
-  return posts.find((item) => item.data.lang === targetLocale && item.data.translationKey === post.data.translationKey);
 }
 
 export function getAdjacentPosts(posts: BlogPost[], currentPost: BlogPost) {

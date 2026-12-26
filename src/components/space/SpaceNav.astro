@@ -1,0 +1,59 @@
+---
+import { themeConfig } from "@/config/theme";
+import type { SpacePage } from "@/config/types";
+import { locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { routePath } from "@/lib/paths";
+import { enabledPages } from "@/lib/space";
+
+interface Props { current?: SpacePage }
+const { current } = Astro.props;
+const pages = enabledPages(themeConfig.space);
+const icons = {
+  moments: "M4 4h16v13H9l-5 4z M8 9h8m-8 4h5",
+  photos: "M3 5h18v14H3z M3 16l5-5 5 5 3-3 5 5 M16 9h.5",
+  projects: "M3 5h7l2 3h9v11H3z M8 13h8",
+  collections: "M4 4v16m4-16v16m4-16v16m4-15 4 14",
+  stats: "M4 20h16M6 15v-4m6 4V4m6 11V8"
+};
+---
+{pages.length > 0 && locales.map((locale) => {
+  const { space, nav } = getUi(locale);
+  return (
+    <nav class:list={["space-nav", { compact: current }]} data-lang={locale} aria-label={space.title}>
+      {current ? <a href={routePath("/about/")}>← {nav.about}</a> : <h2>{space.title}</h2>}
+      {pages.map((page) => (
+        <a class:list={{ glass: !current }} href={routePath("/" + page + "/")} aria-current={page === current ? "page" : undefined}>
+          {!current && <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d={icons[page]} /></svg>}
+          <strong>{space.labels[page]}</strong>
+          {!current && <span>{space.descriptions[page]}</span>}
+        </a>
+      ))}
+    </nav>
+  );
+})}
+
+<style>
+  .space-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+    overflow-wrap: anywhere;
+  }
+  h2 { grid-column: 1 / -1; margin: 0; font-size: 1.25rem; }
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: .6rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+  }
+  a:hover, a:focus-visible, a[aria-current] { background: var(--tag); }
+  svg { color: color-mix(in srgb, var(--primary) 60%, var(--text)); }
+  span { color: var(--muted); font-size: .92rem; line-height: 1.65; }
+  .compact { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; }
+  .compact a { padding: .6rem .9rem; font-size: .93rem; border-radius: 999px; }
+  a[aria-current] { box-shadow: inset 0 0 0 1px var(--primary); }
+</style>

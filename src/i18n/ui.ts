@@ -5,6 +5,34 @@ import type { UiConfig } from "@/config/types";
 
 export const defaultUi = {
   zh: {
+    space: {
+      title: "个人空间",
+      labels: { moments: "动态", photos: "相册", projects: "项目", collections: "书影音", stats: "写作统计" },
+      descriptions: {
+        moments: "三两句话，记下今天的小事。",
+        photos: "镜头和画笔留下的日常片段。",
+        projects: "正在做的事，还有已经交付的作品。",
+        collections: "读过的书、看过的电影和循环播放的音乐。",
+        stats: "按发布月份回看中文文章和译文的积累。"
+      },
+      empty: "这里还没有公开的内容。",
+      allPhotos: "全部照片",
+      download: "下载原图",
+      repository: "源代码",
+      demo: "查看演示",
+      projectStatus: { active: "进行中", paused: "暂停", archived: "已归档" },
+      kind: { book: "书籍", movie: "电影", music: "音乐" },
+      progress: { planned: "计划中", current: "进行中", finished: "已完成" },
+      rating: "评分",
+      posts: "已发布文章",
+      words: "公开正文字数",
+      translations: "有英文译文",
+      activity: "发布记录",
+      year: "年份",
+      total: "合计",
+      longest: "最长文章",
+      monthly: "每格显示该月发布的文章数，按 UTC 统计。"
+    },
     nav: {
       home: "首页",
       archive: "归档",
@@ -161,6 +189,34 @@ export const defaultUi = {
     readingTime: "{minutes} 分钟阅读"
   },
   en: {
+    space: {
+      title: "Personal space",
+      labels: { moments: "Moments", photos: "Photos", projects: "Projects", collections: "Shelf", stats: "Writing stats" },
+      descriptions: {
+        moments: "Small observations from the day.",
+        photos: "Everyday scenes in photographs and illustrations.",
+        projects: "Things I’m building and work I’ve shipped.",
+        collections: "Books, films and music I keep coming back to.",
+        stats: "A look at my English posts and translations over time."
+      },
+      empty: "Nothing published here yet.",
+      allPhotos: "All photos",
+      download: "Download original",
+      repository: "Source",
+      demo: "View demo",
+      projectStatus: { active: "Active", paused: "Paused", archived: "Archived" },
+      kind: { book: "Books", movie: "Films", music: "Music" },
+      progress: { planned: "Planned", current: "In progress", finished: "Finished" },
+      rating: "Rating",
+      posts: "Published posts",
+      words: "Public words",
+      translations: "Also in Chinese",
+      activity: "Publishing history",
+      year: "Year",
+      total: "Total",
+      longest: "Longest post",
+      monthly: "Each cell shows the number of posts published that month in UTC."
+    },
     nav: {
       home: "Home",
       archive: "Archive",

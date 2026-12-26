@@ -1,0 +1,41 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SpaceNav from "@/components/space/SpaceNav.astro";
+import type { SpacePage } from "@/config/types";
+import { defaultLocale, locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { localText, type Localized } from "@/lib/space";
+import "@/styles/space.css";
+
+interface Props {
+  page: SpacePage;
+  albumTitle?: Localized;
+}
+const { page, albumTitle } = Astro.props;
+const copy = getUi(defaultLocale).space;
+---
+<BaseLayout title={albumTitle ? localText(albumTitle, defaultLocale) + " · " + copy.labels[page] : copy.labels[page]}
+  description={copy.descriptions[page]}>
+  <div class="container space">
+    <header class="glass">
+      <SpaceNav current={page} />
+      {locales.map((locale) => (
+        <div data-lang={locale}>
+          <h1>{albumTitle ? localText(albumTitle, locale) : getUi(locale).space.labels[page]}</h1>
+          <p class="muted">{getUi(locale).space.descriptions[page]}</p>
+        </div>
+      ))}
+    </header>
+    <slot />
+  </div>
+</BaseLayout>
+
+<style>
+  header {
+    border-radius: var(--radius-xl);
+    padding: clamp(1rem, 3vw, 2rem);
+    margin-bottom: 1.5rem;
+  }
+  h1 { font: bold clamp(2rem, 5vw, 3.6rem)/1.15 var(--font-serif); margin: 1.2rem 0 .6rem; }
+  p { margin: 0; line-height: 1.7; }
+</style>

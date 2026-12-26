@@ -76,6 +76,8 @@ Read only the files relevant to the current task, but inspect existing implement
 | Built-in localized copy | `src/i18n/ui.ts` |
 | Locale helpers | `src/i18n/config.ts` |
 | Collection registration and shared schemas | `src/content.config.ts`, `src/lib/content-schema.ts` |
+| Personal space routes, navigation and entries | `src/pages/[space].astro`, `src/pages/photos/[album].astro`, `src/layouts/SpaceLayout.astro`, `src/components/space/`, `src/lib/space.ts` |
+| Public word counts and local photo metadata | `src/lib/markdown/rehype-word-count.ts`, `src/lib/photo-exif.ts` |
 | Post queries and pure data helpers | `src/lib/posts.ts`, `src/lib/post-data.ts`, `src/lib/categories.ts`, `src/lib/related.ts` |
 | Wiki links, references, backlinks and previews | `src/lib/markdown/remark-wiki-links.ts`, `src/lib/markdown/remark-citations.ts`, `src/lib/markdown/rehype-post-links.ts`, `src/lib/post-links.ts`, `src/components/PostConnections.astro`, `src/components/PostLinkPreview.astro` |
 | Revision history | `src/lib/content-schema.ts`, `src/components/PostRevisions.astro` |
@@ -158,6 +160,7 @@ Current routes include:
 - `/series/[series]/`
 - `/posts/[...slug]/`
 - `/about/`
+- Optional personal pages at `/moments/`, `/photos/`, `/photos/[album]/`, `/projects/`, `/collections/` and `/stats/`
 - `/friends/`
 - `/rss.xml`
 - `/pagefind/`
@@ -515,6 +518,8 @@ Do not:
 7. Run validation.
 
 Keep local link checks in `scripts/doctor.ts` aligned with new static routes.
+
+Use `enabledPages` and `getAlbums` for the About navigation, personal routes and doctor. Keep disabled collections optional. Derive writing stats from published posts after encryption and test both Markdown and MDX. Only expose the allowed photo metadata when a local photo opts in.
 
 For article enhancements, check a post without headings and one with content added after unlock. Reuse `onArticleMedia` for media initialization. Keep auxiliary controls out of the Pagefind index and verify reading and search still work with storage blocked.
 

@@ -13,6 +13,7 @@ tags: ["Markdown", "Preview"]
 category: "Theme Features"
 series: "Markdown Extensions Preview"
 seriesOrder: 1
+seriesTotal: 4
 draft: false
 pinned: false
 toc: true

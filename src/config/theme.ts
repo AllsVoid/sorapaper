@@ -3,6 +3,14 @@ import { mergeConfig } from "./merge.ts";
 import type { SoraPaperThemeConfig } from "@/config/types";
 
 export const defaultThemeConfig = {
+  space: {
+    moments: false,
+    photos: false,
+    projects: false,
+    collections: false,
+    stats: false,
+    photoDownloads: false
+  },
   site: {
     name: "SoraPaper",
     description: "A soft, readable Astro theme for long-form writing.",

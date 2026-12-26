@@ -8,7 +8,10 @@ import { slug } from "github-slugger";
 import remarkMdx from "remark-mdx";
 import astro, { markdownOptions } from "../astro.config.ts";
 import config from "../sorapaper.ts";
-import { blogSchema, friendsSchema } from "../src/lib/content-schema.ts";
+import { themeConfig } from "../src/config/theme.ts";
+import type { SpaceCollection } from "../src/config/types.ts";
+import { blogSchema, collectionsSchema, friendsSchema, momentsSchema, photosSchema, projectsSchema } from "../src/lib/content-schema.ts";
+import { enabledPages, getAlbums } from "../src/lib/space.ts";
 import { getAllCategories } from "../src/lib/categories.ts";
 import { indexPostLinks } from "../src/lib/post-links.ts";
 import { assertUniquePostRoutes, getHomePageCount, getPostSlug, getSeriesSlug, getTagSlug, type BlogPost } from "../src/lib/post-data.ts";
@@ -17,7 +20,7 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-function readCollection<Name extends "blog" | "friends", Data>(
+function readCollection<Name extends "blog" | "friends" | SpaceCollection, Data>(
   root: string, name: Name, schema: { parse(value: unknown): Data }, errors: string[]
 ) {
   const directory = join(root, "src/content", name);
@@ -63,7 +66,7 @@ function isFile(path: string) {
   return statSync(path, { throwIfNoEntry: false })?.isFile();
 }
 
-export async function diagnose(root = process.cwd()) {
+export async function diagnose(root = process.cwd(), space = themeConfig.space) {
   const errors: string[] = [];
   const warnings: string[] = [];
   const entries = readCollection(root, "blog", blogSchema, errors);
@@ -84,11 +87,24 @@ export async function diagnose(root = process.cwd()) {
     warnings.push("sorapaper.ts: replace the example.com site.url before publishing.");
   }
   const routes = getRoutes(published, errors);
+  for (const page of enabledPages(space)) routes.add("/" + page);
+  const photos = space.photos ? readCollection(root, "photos", photosSchema, errors) : [];
+  const projects = space.projects ? readCollection(root, "projects", projectsSchema, errors) : [];
+  const shelf = space.collections ? readCollection(root, "collections", collectionsSchema, errors) : [];
+  const moments = space.moments ? readCollection(root, "moments", momentsSchema, errors) : [];
+  if (space.photos) {
+    try {
+      for (const slug of getAlbums(photos).keys()) routes.add("/photos/" + slug);
+    } catch (error) {
+      errors.push(errorMessage(error));
+    }
+  }
   const base = astro.base === "/" ? "" : astro.base;
-  function checkUrl(value: unknown, source: string, post?: BlogPost, image = false) {
+  type Source = BlogPost | typeof moments[number];
+  function checkUrl(value: unknown, source: string, post?: Source, image = false) {
     if (typeof value !== "string" || !value || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value)) return;
     const origin = "https://sorapaper.local";
-    const page = post ? "/posts/" + getPostSlug(post) + "/" : "/";
+    const page = !post ? "/" : post.collection === "moments" ? "/moments/" : "/posts/" + getPostSlug(post) + "/";
     try {
       let path = decodeURIComponent(new URL(value, origin + page).pathname);
       if (!image && routes.has(path.replace(/\/$/, "") || "/")) return;
@@ -97,7 +113,7 @@ export async function diagnose(root = process.cwd()) {
       if (!image && routes.has(path.replace(/\/$/, "") || "/")) return;
       if (isFile(join(root, "public", path))) return;
       if (image && post && !value.startsWith("/") &&
-          isFile(join(root, "src/content/blog", dirname(post.id), decodeURIComponent(value.split(/[?#]/)[0])))) return;
+          isFile(join(root, "src/content", post.collection, dirname(post.id), decodeURIComponent(value.split(/[?#]/)[0])))) return;
     } catch {
       // Bad URI escapes and inaccessible files are reported with their source below.
     }
@@ -112,7 +128,24 @@ export async function diagnose(root = process.cwd()) {
     checkUrl(friend.data.avatar, "friends/" + friend.id, undefined, true);
   }
 
-  function inspect(node: Nodes, post: BlogPost) {
+  for (const { id, data } of photos) {
+    if (data.draft) continue;
+    checkUrl(data.src, "photos/" + id, undefined, true);
+    checkUrl(data.live, "photos/" + id, undefined, true);
+  }
+  for (const item of [...projects, ...shelf]) {
+    if (item.data.draft) continue;
+    const source = item.collection + "/" + item.id;
+    checkUrl(item.data.cover, source, undefined, true);
+    if (item.collection === "projects") checkUrl(item.data.demo, source);
+    for (const related of item.data.related) {
+      if (!published.some((post) => getPostSlug(post) === related)) {
+        warnings.push(source + ": missing published related post: " + related);
+      }
+    }
+  }
+
+  function inspect(node: Nodes, post: Source) {
     if (!("children" in node)) return;
     if (node.type === "element") {
       const props = node.properties;
@@ -120,7 +153,7 @@ export async function diagnose(root = process.cwd()) {
         if (props["data-encrypted-passphrase"]) warnings.push(post.id + ": inline encryption password in source.");
         return;
       }
-      if (node.tagName === "a" && !props["data-wiki-link"]) checkUrl(props.href, post.id, post);
+      if (node.tagName === "a" && (post.collection === "moments" || !props["data-wiki-link"])) checkUrl(props.href, post.id, post);
       if (node.tagName === "img") checkUrl(props.src, post.id, post, true);
       if (props["data-video-src"]) checkUrl(props["data-video-src"], post.id, post, true);
       if (node.tagName === "meting-js") checkUrl(props.cover, post.id, post, true);
@@ -144,22 +177,26 @@ export async function diagnose(root = process.cwd()) {
     remarkPlugins: [remarkMdx, ...markdownOptions.remarkPlugins]
   });
   const documents = [];
-  for (const post of entries) {
+  for (const post of [...entries, ...moments]) {
     const { data, id } = post;
-    checkUrl(data.cover?.src, id, post, true);
-    checkUrl(data.ogImage, id, post, true);
-    for (const related of data.related ?? []) {
-      if (!published.some((other) => other !== post && other.data.lang === data.lang && getPostSlug(other) === related)) {
-        warnings.push(id + ": missing published related post in " + data.lang + ": " + related);
+    if (post.collection === "blog") {
+      checkUrl(post.data.cover?.src, id, post, true);
+      checkUrl(post.data.ogImage, id, post, true);
+      for (const related of post.data.related ?? []) {
+        if (!published.some((other) => other !== post && other.data.lang === data.lang && getPostSlug(other) === related)) {
+          warnings.push(id + ": missing published related post in " + data.lang + ": " + related);
+        }
       }
     }
     try {
       const processor = id.endsWith(".mdx") ? mdx : markdown;
       const { code, metadata } = await processor.render(post.content, {
-        fileURL: pathToFileURL(join(root, "src/content/blog", id)),
+        fileURL: pathToFileURL(join(root, "src/content", post.collection, id)),
         frontmatter: { ...data, sourcePost: post }
       });
-      documents.push({ post, headings: metadata.headings, remarkPluginFrontmatter: metadata.frontmatter });
+      if (post.collection === "blog") {
+        documents.push({ post, headings: metadata.headings, remarkPluginFrontmatter: metadata.frontmatter });
+      }
       if (code.includes('class="encrypted-block is-unconfigured"')) {
         errors.push(id + ": missing passphrase for :::encrypted.");
       }

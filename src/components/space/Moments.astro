@@ -1,0 +1,39 @@
+---
+import { getCollection, render } from "astro:content";
+import ArticleMedia from "@/components/ArticleMedia.astro";
+import { defaultLocale, locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { formatDate } from "@/lib/posts";
+
+const entries = (await getCollection("moments", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
+const moments = await Promise.all(entries.map(async (entry) => ({
+  ...entry, Content: (await render(entry)).Content
+})));
+---
+{locales.map((locale) => {
+  const items = moments.filter(({ data }) => (data.lang ?? defaultLocale) === locale);
+  return (
+    <div data-lang={locale} class="moments">
+      {!items.length && <p class="space-empty">{getUi(locale).space.empty}</p>}
+      {items.map(({ data, Content }) => (
+        <article class="space-card glass">
+          <header class="space-row">
+            <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
+            {data.mood && <span class="pill">{data.mood}</span>}
+          </header>
+          <div class="article-content"><Content /></div>
+          {data.tags.length > 0 && <footer class="space-row muted">{data.tags.map((tag) => <span>#{tag}</span>)}</footer>}
+        </article>
+      ))}
+    </div>
+  );
+})}
+{moments.length > 0 && <ArticleMedia locale={defaultLocale} body={entries.map((entry) => entry.body).join("\n")} />}
+
+<style>
+  .moments { display: grid; gap: 1.25rem; max-width: 48rem; margin-inline: auto; }
+  article { border-inline-start: .25rem solid var(--primary); }
+  time { font-weight: 650; }
+  footer { font-size: .9rem; }
+</style>
