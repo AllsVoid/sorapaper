@@ -25,7 +25,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run doctor
       - run: pnpm run test
-      - run: node --experimental-strip-types --test tests/content-build.ts
+      - run: node --experimental-strip-types --test tests/content-build.ts tests/initializer.ts
       - name: Check types, build and index the site
         run: pnpm run build
       - run: pnpm --dir tests/visual install --frozen-lockfile

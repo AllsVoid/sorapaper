@@ -24,7 +24,8 @@
     "create-sorapaper-astro-theme": "./bin/create.mjs"
   },
   "files": [
-    "bin/"
+    "bin/",
+    "gitignore"
   ],
   "engines": {
     "node": ">=22.12.0"

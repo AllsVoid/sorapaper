@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.sorapaper-package/
+*.log
+.env
+.env.*
+!.env.example

@@ -147,37 +147,6 @@ const comments = resolveComments(themeConfig.comments, post.data.comments);
     syncTranslationToast(locale);
   });
 
-  function enhanceCodeCopy(root = document) {
-    root.querySelectorAll("[data-code-copy]").forEach((button) => {
-      if (!(button instanceof HTMLButtonElement) || button.dataset.codeCopyBound === "true") return;
-      button.dataset.codeCopyBound = "true";
-
-      button.addEventListener("click", async () => {
-        const code = button.getAttribute("data-code") ?? "";
-
-        try {
-          await navigator.clipboard.writeText(code);
-          button.setAttribute("data-copied", "true");
-          window.setTimeout(() => button.removeAttribute("data-copied"), 1600);
-        } catch {
-          button.removeAttribute("data-copied");
-        }
-      });
-    });
-  }
-
-  function enhanceCodeExpand(root = document) {
-    root.querySelectorAll("[data-code-expand]").forEach((button) => {
-      if (!(button instanceof HTMLButtonElement) || button.dataset.codeExpandBound === "true") return;
-      button.dataset.codeExpandBound = "true";
-
-      button.addEventListener("click", () => {
-        const codeBlock = button.closest("[data-code-block]");
-        codeBlock?.classList.toggle("is-expanded");
-      });
-    });
-  }
-
   function enhanceHeadingAnchors(root = document) {
     root.querySelectorAll(".article-content h2[id], .article-content h3[id], .article-content h4[id], h2[id], h3[id], h4[id]").forEach((heading) => {
       if (!(heading instanceof HTMLHeadingElement) || heading.id === "footnote-label") return;
@@ -214,13 +183,7 @@ const comments = resolveComments(themeConfig.comments, post.data.comments);
     });
   }
 
-  function enhanceArticleContent(root = document) {
-    enhanceCodeCopy(root);
-    enhanceCodeExpand(root);
-    enhanceHeadingAnchors(root);
-  }
-
-  enhanceArticleContent();
+  enhanceHeadingAnchors();
   // A backlink or citation can point into a tab that wasn't initially selected.
   function revealLinkedTab() {
     if (!location.hash) return;
@@ -250,9 +213,9 @@ const comments = resolveComments(themeConfig.comments, post.data.comments);
   document.addEventListener("sorapaper:content-unlocked", (event) => {
     const root = event instanceof CustomEvent ? event.detail?.root : undefined;
     if (root && typeof root.querySelectorAll === "function") {
-      enhanceArticleContent(root);
+      enhanceHeadingAnchors(root);
     } else {
-      enhanceArticleContent();
+      enhanceHeadingAnchors();
     }
   });
   </script>

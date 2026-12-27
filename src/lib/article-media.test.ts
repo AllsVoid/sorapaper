@@ -47,6 +47,43 @@ function image(alt: string, gallery: { querySelectorAll(): Element[] } | null = 
   });
 }
 
+test("article and moment code controls bind once before and after an unlock", async () => {
+  function block(code: string) {
+    const copy = new Element();
+    copy.setAttribute("data-code", code);
+    const toggles: string[] = [];
+    const expand = Object.assign(new Element(), {
+      closest: (selector: string) => selector === "[data-code-block]"
+        ? { classList: { toggle: (name: string) => toggles.push(name) } } : null
+    });
+    return { copy, expand, toggles };
+  }
+  const blocks = [block("initial")];
+  const document = Object.assign(new Element(), {
+    querySelector: (selector: string) => selector === "[data-encrypted-block]" ? {} : null,
+    querySelectorAll: (selector: string) => blocks.map(({ copy, expand }) =>
+      selector === "button[data-code-copy]" ? copy : expand)
+  });
+  const copied: string[] = [];
+  runComponent("ArticleMedia", document, {
+    navigator: { clipboard: { writeText: (code: string) => copied.push(code) } },
+    window: { setTimeout() {} }
+  });
+  blocks[0].expand.fire("click");
+  assert.deepEqual(blocks[0].toggles, ["is-expanded"]);
+  blocks.push(block("unlocked"));
+  for (let i = 0; i < 2; i++) document.dispatchEvent(new CustomEvent("sorapaper:content-unlocked", { detail: { root: document } }));
+  for (const { copy, expand } of blocks) {
+    copy.fire("click");
+    expand.fire("click");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(copy.getAttribute("data-copied"), "true");
+  }
+  assert.deepEqual(copied, ["initial", "unlocked"]);
+  assert.deepEqual(blocks[0].toggles, ["is-expanded", "is-expanded"]);
+  assert.deepEqual(blocks[1].toggles, ["is-expanded"]);
+});
+
 test("lightbox stays inactive without the dialog", () => {
   runComponent("ImageLightbox", { querySelector: () => null });
 });

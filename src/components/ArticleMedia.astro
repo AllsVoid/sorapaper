@@ -17,3 +17,25 @@ const { locale, body = "" } = Astro.props;
 {body.includes(":::mermaid") && <MermaidLoader />}
 {/::+music(?:\{|\s)/.test(body) && <MusicPlayerLoader />}
 {body.includes(":::encrypted") && <EncryptedBlockLoader />}
+
+<script>
+  import { onArticleMedia } from "@/lib/article-media";
+
+  onArticleMedia<HTMLButtonElement>("button[data-code-copy]", (button) => {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.getAttribute("data-code") ?? "");
+        button.setAttribute("data-copied", "true");
+        window.setTimeout(() => button.removeAttribute("data-copied"), 1600);
+      } catch {
+        button.removeAttribute("data-copied");
+      }
+    });
+  });
+
+  onArticleMedia<HTMLButtonElement>("button[data-code-expand]", (button) => {
+    button.addEventListener("click", () => {
+      button.closest("[data-code-block]")?.classList.toggle("is-expanded");
+    });
+  });
+</script>

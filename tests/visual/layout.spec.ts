@@ -138,6 +138,14 @@ for (const layout of layouts) {
           await expect(page.locator(".toc")).toHaveCount(0);
           await column(page, ".article-content", layout.article);
           await expect(page.locator(".article-content > p").first()).toBeVisible();
+
+          const other = locale === "zh" ? "en" : "zh";
+          await page.goto(other === "en" ? "/posts/soft-ui/" : "/posts/zh-soft-ui/");
+          await expect(page.locator("html")).toHaveAttribute("lang", other);
+          await page.locator(".article-header .tags").getByRole("link", { name: other === "en" ? "Design" : "设计" }).click();
+          await expect(page.locator("html")).toHaveAttribute("lang", locale);
+          await expect(page.locator("main .post-card:visible")).toHaveCount(2);
+          expect(await page.evaluate(() => localStorage.getItem("locale"))).toBe(locale);
         });
       }
     });

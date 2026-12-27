@@ -99,3 +99,19 @@ test("prefixes site routes once when the deployment base overlaps a post path", 
     assert.ok(code.includes(`src="${base}/photo.png"`));
   }
 });
+
+test("disambiguates site routes and public files sharing the deployment prefix", async () => {
+  for (const [base, path] of [
+    ["/tags", "/tags/design/?view=all#top"], ["/archive", "/archive/#series"],
+    ["/categories", "/categories/notes/"], ["/photos", "/photos/motion/"]
+  ]) {
+    const nested = await createProcessor(base);
+    const { code } = await nested.render(`[plain](${path}) [prefixed](${base}${path}) [other](${base}/about/)`);
+    assert.equal(code.split(`href="${base}${path}"`).length - 1, 2, code);
+    assert.ok(code.includes(`href="${base}/about/"`));
+  }
+  const nested = await createProcessor("/photos");
+  const { code } = await nested.render("![live](/photos/livephoto-test.jpg?v=1) ![sky](/photos/covers/sky.svg)");
+  assert.match(code, /src="\/photos\/photos\/livephoto-test.jpg\?v=1"/);
+  assert.match(code, /src="\/photos\/covers\/sky.svg"/);
+});

@@ -46,6 +46,7 @@ async function copyTemplate(templateDirectory, destination) {
   );
 
   await copyFile(lockfile, resolve(destination, "pnpm-lock.yaml"));
+  await copyFile(new URL("../gitignore", import.meta.url), resolve(destination, ".gitignore"));
 }
 
 const [major, minor, patch] = process.versions.node.split(".").map(Number);

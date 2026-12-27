@@ -1,5 +1,6 @@
-import type { Nodes, Properties } from "hast";
-import { normalizeBase, withBasePath } from "../base-path.ts";
+import type { Nodes } from "hast";
+import type { MdxJsxTextElement } from "mdast-util-mdx-jsx";
+import { authoredPath, normalizeBase } from "../base-path.ts";
 
 const pathAttributes = new Map([
   ["a", ["href"]],
@@ -9,14 +10,11 @@ const pathAttributes = new Map([
   ["meting-js", ["url", "cover"]]
 ]);
 
-function isPostRoute(href: string, prefix: string, properties: Properties) {
-  if (!href.startsWith("/posts/")) return false;
-  if ((properties["data-wiki-link"] ?? properties.dataWikiLink) === "true") return true;
-  if (prefix !== "/posts" || href.startsWith("/posts/posts/")) return false;
-
-  // With base=/posts, keep the prefixed homepage and file downloads intact.
-  const path = href.slice("/posts/".length).split(/[?#]/, 1)[0];
-  return path.length > 0 && !path.includes(".");
+export function staticMdxPath(node: Pick<MdxJsxTextElement, "name" | "attributes">) {
+  const name = node.name === "a" ? "href" : node.name === "img" ? "src" : undefined;
+  if (!name || !node.attributes.every(attr => attr.type === "mdxJsxAttribute")) return;
+  const attribute = node.attributes.find(attr => attr.name === name);
+  if (typeof attribute?.value === "string") return attribute;
 }
 
 export default function rehypeBasePaths({ base = "/" } = {}) {
@@ -24,16 +22,16 @@ export default function rehypeBasePaths({ base = "/" } = {}) {
   if (prefix === "/") return;
 
   function visit(node: Nodes) {
-    if ("attributes" in node && node.name === "img" && node.attributes.every((attr) => attr.type === "mdxJsxAttribute")) {
-      const src = node.attributes.find((attr) => attr.name === "src");
-      if (typeof src?.value === "string") src.value = withBasePath(src.value, prefix);
+    if ("attributes" in node) {
+      const attr = staticMdxPath(node);
+      if (typeof attr?.value === "string") attr.value = authoredPath(attr.value, prefix);
     }
     if (node.type === "element") {
       for (const name of pathAttributes.get(node.tagName) ?? []) {
         const value = node.properties[name];
         if (typeof value !== "string") continue;
-        const postRoute = name === "href" && isPostRoute(value, prefix, node.properties);
-        node.properties[name] = postRoute ? prefix + value : withBasePath(value, prefix);
+        const wiki = name === "href" && (node.properties["data-wiki-link"] ?? node.properties.dataWikiLink) === "true";
+        node.properties[name] = wiki && value.startsWith("/posts/") ? prefix + value : authoredPath(value, prefix);
       }
     }
     if ("children" in node) node.children.forEach(visit);

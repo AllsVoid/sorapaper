@@ -19,11 +19,12 @@ const albums = getAlbums(entries);
 const photos = [];
 for (const { data } of entries) {
   if (album && data.album !== album) continue;
-  const image = data.src.startsWith("/")
-    ? await inspectLocalImage("public", withoutBase(data.src).split(/[?#]/)[0], data.exif)
+  const src = withBase(data.src);
+  const image = src.startsWith("/")
+    ? await inspectLocalImage("public", withoutBase(src).split(/[?#]/)[0], data.exif)
     : undefined;
   photos.push({
-    ...data, src: withBase(data.src), size: image?.size,
+    ...data, src, size: image?.size,
     camera: data.camera ?? image?.details?.camera,
     lens: data.lens ?? image?.details?.lens,
     exposure: data.exposure ?? image?.details?.exposure

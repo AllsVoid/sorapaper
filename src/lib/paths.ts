@@ -1,5 +1,5 @@
 import { themeConfig } from "@/config/theme";
-import { normalizeBase, withBasePath } from "./base-path.ts";
+import { authoredPath, normalizeBase, withBasePath } from "./base-path.ts";
 
 export function getBasePath() {
   const base = normalizeBase(themeConfig.site.base);
@@ -12,7 +12,7 @@ export function routePath(path: string) {
 }
 
 export function withBase(path = "/") {
-  return withBasePath(path, themeConfig.site.base);
+  return authoredPath(path, themeConfig.site.base);
 }
 
 export function withoutBase(path = "/") {
@@ -24,5 +24,5 @@ export function withoutBase(path = "/") {
 }
 
 export function absoluteUrl(path = "/") {
-  return new URL(withBase(path), themeConfig.site.url).toString();
+  return new URL(withBasePath(path, themeConfig.site.base), themeConfig.site.url).toString();
 }

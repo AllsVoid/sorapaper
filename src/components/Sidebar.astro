@@ -74,7 +74,7 @@ function getSocialIcon(link: { label: string; icon?: string }) {
           {themeConfig.author.links.map((link) => {
             const icon = getSocialIcon(link);
             return (
-              <a href={link.href} aria-label={link.label} title={link.label}>
+              <a href={withBase(link.href)} aria-label={link.label} title={link.label}>
                 <span class="social-icon" style={`--icon-url: url("${withBase(`/assets/social/${icon}.svg`)}")`}></span>
               </a>
             );

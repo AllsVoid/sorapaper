@@ -3,6 +3,7 @@ import { dirname, join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createMarkdownProcessor, parseFrontmatter, type AstroMarkdownOptions } from "@astrojs/markdown-remark";
 import type { Nodes, Root } from "hast";
+import type { Nodes as MarkdownNode } from "mdast";
 import type { VFile } from "vfile";
 import remarkMdx from "remark-mdx";
 import astro, { markdownOptions } from "../astro.config.ts";
@@ -14,6 +15,8 @@ import { enabledPages, getAlbums } from "../src/lib/space.ts";
 import { renderSidebarCard } from "../src/lib/sidebar-card.ts";
 import { getAllCategories } from "../src/lib/categories.ts";
 import { indexPostLinks } from "../src/lib/post-links.ts";
+import { authoredPath } from "../src/lib/base-path.ts";
+import { staticMdxPath } from "../src/lib/markdown/rehype-base-paths.ts";
 import { resolvePostSlug } from "../src/lib/post-slug.ts";
 import { assertUniquePostRoutes, getHomePageCount, getPostSlug, getSeriesSlug, getTagSlug, type BlogPost } from "../src/lib/post-data.ts";
 
@@ -108,9 +111,10 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
     const origin = "https://sorapaper.local";
     const page = !post ? "/" : post.collection === "moments" ? "/moments/" : "/posts/" + getPostSlug(post) + "/";
     try {
-      let path = decodeURIComponent(new URL(value, origin + page).pathname);
-      if (!image && routes.has(path.replace(/\/$/, "") || "/")) return;
-      if (base && value.startsWith("/") && (path === base || path.startsWith(base + "/"))) path = path.slice(base.length) || "/";
+      const url = authoredPath(value, base, join(root, "public"));
+      let path = new URL(url, origin + base + page).pathname;
+      if (base && path !== base && !path.startsWith(base + "/")) throw new Error("Outside deployment base");
+      path = decodeURIComponent(path.slice(base.length)) || "/";
       if (path.split(/[\\/]/).includes("..")) throw new Error("Invalid path");
       if (!image && routes.has(path.replace(/\/$/, "") || "/")) return;
       if (isFile(join(root, "public", path))) return;
@@ -188,9 +192,19 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
   };
   const markdown = await createMarkdownProcessor(processorOptions);
   // Parse MDX syntax without evaluating author code or interpreting expression strings as links.
+  // The Markdown processor flattens JSX to divs, so inspect literals before conversion to HAST.
+  function inspectMdx(node: MarkdownNode, post: Source) {
+    if (node.type === "containerDirective" && node.name === "encrypted") return;
+    if (node.type === "mdxJsxTextElement" || node.type === "mdxJsxFlowElement") {
+      const attr = staticMdxPath(node);
+      if (attr) checkUrl(attr.value, post.id, post, attr.name === "src");
+    }
+    if ("children" in node) node.children.forEach(child => inspectMdx(child, post));
+  }
   const mdx = await createMarkdownProcessor({
     ...processorOptions,
-    remarkPlugins: [remarkMdx, ...markdownOptions.remarkPlugins]
+    remarkPlugins: [remarkMdx, ...markdownOptions.remarkPlugins,
+      () => (tree: MarkdownNode, file: VFile) => inspectMdx(tree, file.data.astro?.frontmatter?.sourcePost)]
   });
   const documents = [];
   for (const post of [...entries, ...moments]) {

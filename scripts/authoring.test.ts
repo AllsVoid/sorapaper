@@ -136,6 +136,21 @@ test("doctor reports missing encryption keys without flagging examples", async (
   assert.match(errors.join("\n"), /locked.md: missing passphrase/);
 });
 
+test("doctor checks literal native MDX URLs without evaluating expressions or exposing private links", async (t) => {
+  const root = fixture(t);
+  post(root, "links.mdx", "", [
+    '<img src="/missing-mdx.jpg" alt="Demo" />', "",
+    'Read <a href="/missing-page/">missing</a> or <a href="/archive/">archive</a>.', "",
+    '<Photo src="/component.jpg" />', "", '<img src={getSource()} />', "",
+    '<a {...props} href="/overridden/">link</a>', "",
+    ':::encrypted{password="private"}', '<img src="/private.jpg" />', ':::'
+  ].join("\n"));
+  const { errors } = await diagnose(root);
+  assert.deepEqual(errors.filter(error => error.startsWith("links.mdx:")), [
+    "links.mdx: missing local asset /missing-mdx.jpg", "links.mdx: missing local link /missing-page/"
+  ]);
+});
+
 test("doctor validates Markdown and MDX mentions and citations without running expressions", async (t) => {
   const root = fixture(t);
   post(root, "target.md", "slug: notes/topic", "## A section");

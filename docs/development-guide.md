@@ -147,6 +147,8 @@ flowchart TD
 
 路由本身保持无可见语言前缀。部署到子目录时，通过 `sorapaper.ts` 的 `site.base` 和 Astro `base` 输出到类似 `/repo-name/` 的路径。新增内部路由用 `routePath()` 或 `localizePath()`，输入不带部署前缀的站内路径。即使部署目录与路由同名也要保留两段。用户填写的资源和已带前缀的路径用 `withBase()`，生成绝对地址用 `absoluteUrl()`。Markdown 中的站内资源由 `rehype-base-paths.ts` 在加密前处理。
 
+正文链接、侧栏作者链接和资源路径由 `authoredPath()` 区分路由与部署前缀。例如部署在 `/tags` 时，正文的 `/tags/design/` 会指向 `/tags/tags/design/`。若去掉前缀后仍符合站内路由格式，优先保留已带前缀的地址。资源与部署目录同名时先检查完整路径在 `public/` 下是否有对应文件。MDX 的原生 `a` 和 `img` 只处理静态字符串属性，自检不会执行表达式。
+
 SEO 输出集中在 `src/layouts/BaseLayout.astro`：普通页面输出 canonical、Open Graph、Twitter Card 和默认分享图；文章页通过 `PostLayout.astro` 传入 article metadata，输出 `og:type=article`、发布时间、更新时间、标签和基于 `translationKey` 的 `hreflang` alternate links。RSS、Pagefind 搜索资产和 sitemap 使用 clean routes，并通过路径工具补齐 base path。
 
 组件分层：
@@ -689,6 +691,8 @@ LLM 推荐排查顺序：
 ### CI 与视觉回归
 
 运行 `node --experimental-strip-types --test tests/content-build.ts` 可复现 CI 的连续构建检查。测试在临时站点保留缓存，验证更换或移除口令、草稿占用同一 slug、渲染失败和清空集合后的发布结果。集合加载时清理旧记录，文章与动态延迟到当前构建渲染，确保使用本次环境变量并向构建进程传递错误。
+
+运行 `node --experimental-strip-types --test tests/initializer.ts` 可离线打包主题与创建器，在临时目录建站并检查模板、锁文件和 Git 忽略规则。创建器发布包内的 `gitignore` 在建站时复制为 `.gitignore`。
 
 `.github/workflows/ci.yml` 使用只读权限，检查 PR 和推送到 `master`、`dev` 的提交。构建后用独立的 `tests/visual` 工作区运行 Chrome 布局和交互基准。测试使用示例站点，覆盖手机、桌面、中英文和两种明暗模式，比较列位置、宽度、配色和关键交互。截图保存在本地供复核，避免把操作系统字体差异计为失败。运行方法和基准更新步骤见[视觉回归说明](../tests/visual/README.md)。
 

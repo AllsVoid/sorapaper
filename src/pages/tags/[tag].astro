@@ -17,30 +17,31 @@ export async function getStaticPaths() {
 }
 
 const { tag } = Astro.props;
-const localeData = await Promise.all(
-  locales.map(async (locale) => {
-    const posts = (await getPublishedPosts(locale)).filter((post) =>
-      post.data.tags.some((item) => getTagSlug(item) === Astro.params.tag)
-    );
-    return { locale, t: getUi(locale), posts };
-  })
+const taggedPosts = (await getPublishedPosts()).filter((post) =>
+  post.data.tags.some((item) => getTagSlug(item) === Astro.params.tag)
 );
+const localeData = locales.map((locale) => ({
+  locale, t: getUi(locale), posts: taggedPosts.filter((post) => post.data.lang === locale)
+}));
+const lists = localeData.filter(({ posts }) => posts.length > 0);
 ---
 
 <BaseLayout title={`#${tag}`} description={`Posts tagged ${tag}.`}>
-  {localeData.map(({ locale, t, posts }) => (
-    <section class="container page" data-lang={locale}>
-      <header>
+  <section class="container page">
+    {localeData.map(({ locale, t, posts }) => (
+      <header data-lang={locale}>
         <a class="pill" href={localizePath(locale, "/tags/")}>← {t.nav.tags}</a>
         <h1>#{tag}</h1>
-        <p class="muted">{posts.length} {t.pages.taggedDescription}</p>
+        <p class="muted">{posts.length || taggedPosts.length} {t.pages.taggedDescription}</p>
       </header>
+    ))}
 
-      <div class="posts">
+    {lists.map(({ locale, posts }) => (
+      <div class="posts" lang={locale} data-lang={lists.length === 1 ? undefined : locale}>
         {posts.map((post) => <PostCard post={post} locale={locale} />)}
       </div>
-    </section>
-  ))}
+    ))}
+  </section>
 </BaseLayout>
 
 <style>
