@@ -6,11 +6,14 @@ export function textContent(node: Nodes): string {
   return node.children.map(textContent).join("").trim();
 }
 
-// Markdown represents inline HTML tags as siblings of the content they surround.
-export function protectedTagAfter(value: string, protectedTag?: string) {
-  const tag = /^<(\/?)(a|code|kbd|pre|script|style|textarea)(?=[\s>])/i.exec(value);
+const literalTags = ["a", "code", "kbd", "pre", "script", "style", "textarea"];
+
+// Inline tags surround siblings. A complete HTML block in one node must not hide later siblings.
+export function protectedTagAfter(value: string, protectedTag?: string, tags = literalTags) {
+  const tag = /^<(\/?)([a-z]+)(?:\s(?:[^"'<>]|"[^"]*"|'[^']*')*)?>$/i.exec(value);
   if (!tag) return protectedTag;
   const name = tag[2].toLowerCase();
+  if (!tags.includes(name)) return protectedTag;
   if (tag[1]) return protectedTag === name ? undefined : protectedTag;
   return protectedTag ?? name;
 }

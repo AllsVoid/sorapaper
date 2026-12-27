@@ -1,3 +1,4 @@
+import type { CollectionEntry } from "astro:content";
 import { normalizeBase } from "./base-path.ts";
 import { getPostSlug, type BlogPost } from "./post-data.ts";
 
@@ -9,7 +10,7 @@ export interface PostLinkRecord {
 }
 
 interface LinkDocument {
-  post: BlogPost;
+  post: BlogPost | CollectionEntry<"moments">;
   headings: { slug: string }[];
   remarkPluginFrontmatter: {
     sorapaperPostLinks?: PostLinkRecord[];
@@ -47,20 +48,22 @@ function resolveTarget(href: string, source: string, directory: string) {
 export function indexPostLinks(documents: LinkDocument[], base = "/") {
   const directory = normalizeBase(base).replace(/\/$/, "") + "/posts/";
   const links = new Map<string, PostLinks>();
-  const published = new Map<string, LinkDocument>();
+  const published = new Map<string, { post: BlogPost; headings: LinkDocument["headings"] }>();
   const errors: string[] = [];
   const warnings: string[] = [];
-  for (const doc of documents) {
-    if (doc.post.data.draft) continue;
-    const slug = getPostSlug(doc.post);
-    published.set(slug, doc);
+  for (const { post, headings } of documents) {
+    if (post.collection !== "blog" || post.data.draft) continue;
+    const slug = getPostSlug(post);
+    published.set(slug, { post, headings });
     links.set(slug, { outgoing: [], incoming: [], previews: new Map() });
   }
 
   for (const { post, remarkPluginFrontmatter: metadata } of documents) {
-    const source = getPostSlug(post);
+    const moment = post.collection === "moments";
+    const source = moment ? "" : getPostSlug(post);
     const problems = post.data.draft ? warnings : errors;
-    const report = (message: string) => problems.push(`${post.id}: ${message}`);
+    const location = moment ? "moments/" + post.id : post.id;
+    const report = (message: string) => problems.push(`${location}: ${message}`);
     metadata.sorapaperCitationErrors?.forEach(report);
     const seen = new Set<string>();
     for (const link of metadata.sorapaperPostLinks ?? []) {
@@ -73,7 +76,7 @@ export function indexPostLinks(documents: LinkDocument[], base = "/") {
       if (link.wiki && target.heading && !match.headings.some(({ slug }) => slug === target.heading)) {
         report(`missing Wiki heading: ${target.slug}#${target.heading}`);
       }
-      if (post.data.draft || source === target.slug) continue;
+      if (moment || post.data.draft || source === target.slug) continue;
       const sourceLinks = links.get(source)!;
       if (link.preview) {
         const mentions = sourceLinks.previews.get(match.post) ?? [];

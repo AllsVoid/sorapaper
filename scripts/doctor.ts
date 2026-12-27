@@ -173,7 +173,7 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
         if (props["data-encrypted-passphrase"]) warnings.push(post.id + ": inline encryption password in source.");
         return;
       }
-      if (node.tagName === "a" && (post.collection === "moments" || !props["data-wiki-link"])) checkUrl(props.href, post.id, post);
+      if (node.tagName === "a" && !props["data-wiki-link"] && !props.dataWikiLink) checkUrl(props.href, post.id, post);
       if (node.tagName === "img") checkUrl(props.src, post.id, post, true);
       if (props["data-video-src"]) checkUrl(props["data-video-src"], post.id, post, true);
       if (node.tagName === "meting-js") checkUrl(props.cover, post.id, post, true);
@@ -224,9 +224,7 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
         fileURL: pathToFileURL(join(root, "src/content", post.collection, id)),
         frontmatter: { ...data, sourcePost: post }
       });
-      if (post.collection === "blog") {
-        documents.push({ post, headings: metadata.headings, remarkPluginFrontmatter: metadata.frontmatter });
-      }
+      documents.push({ post, headings: metadata.headings, remarkPluginFrontmatter: metadata.frontmatter });
       if (code.includes('class="encrypted-block is-unconfigured"')) {
         errors.push(id + ": missing passphrase for :::encrypted.");
       }

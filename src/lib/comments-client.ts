@@ -3,6 +3,7 @@ import type { CommentService } from "./comments.ts";
 const twikoo = "https://cdn.jsdelivr.net/npm/twikoo@2.0.22/dist/";
 const waline = "https://cdn.jsdelivr.net/npm/@waline/client@3.18.0/dist/";
 const giscus = "https://giscus.app";
+const timeoutMs = 15000;
 
 function loadAsset(asset: HTMLScriptElement | HTMLLinkElement) {
   return new Promise<void>((resolve, reject) => {
@@ -11,7 +12,7 @@ function loadAsset(asset: HTMLScriptElement | HTMLLinkElement) {
       asset.remove();
       reject(new Error("Comment resource unavailable"));
     }
-    const timeout = setTimeout(fail, 15000);
+    const timeout = setTimeout(fail, timeoutMs);
     asset.crossOrigin = "anonymous";
     asset.referrerPolicy = "no-referrer";
     asset.onerror = fail;
@@ -23,6 +24,37 @@ function loadAsset(asset: HTMLScriptElement | HTMLLinkElement) {
   });
 }
 
+function theme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+async function connectGiscus(frame: HTMLIFrameElement) {
+  await new Promise<void>((resolve, reject) => {
+    function finish(ready: boolean) {
+      clearTimeout(timeout);
+      window.removeEventListener("message", onMessage);
+      if (ready) resolve();
+      else reject(new Error("Giscus unavailable"));
+    }
+    function onMessage(event: MessageEvent) {
+      if (event.origin !== giscus || !event.source || event.source !== frame.contentWindow) return;
+      const message = event.data?.giscus;
+      // Giscus only emits metadata for existing discussions. A first comment creates a missing one.
+      if (typeof message?.error === "string") finish(message.error.includes("Discussion not found"));
+      else if (typeof message?.discussion?.id === "string" && message.discussion.id) finish(true);
+    }
+    const timeout = setTimeout(() => finish(false), timeoutMs);
+    window.addEventListener("message", onMessage);
+  });
+
+  const syncTheme = () => frame.contentWindow?.postMessage({
+    giscus: { setConfig: { theme: theme(), emitMetadata: false } }
+  }, giscus);
+  syncTheme();
+  frame.addEventListener("load", syncTheme);
+  new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+}
+
 async function mount(service: CommentService, container: HTMLElement, path: string, locale: string) {
   const script = document.createElement("script");
   const options = { el: "#" + container.id, path, lang: locale === "zh" ? "zh-CN" : "en" };
@@ -32,20 +64,17 @@ async function mount(service: CommentService, container: HTMLElement, path: stri
   };
 
   if (service.provider === "giscus") {
-    const root = document.documentElement;
-    const theme = () => root.dataset.theme === "dark" ? "dark" : "light";
     const { repo, repoId, category, categoryId } = service;
     script.src = giscus + "/client.js";
     Object.assign(script.dataset, {
       repo, repoId, category, categoryId, mapping: "specific", term: path, strict: "1",
-      lang: options.lang, theme: theme()
+      lang: options.lang, theme: theme(), emitMetadata: "1"
     });
     await loadAsset(script);
+    script.remove();
     const frame = container.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
     if (!frame) throw new Error("Giscus did not initialize");
-    const syncTheme = () => frame.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, giscus);
-    frame.addEventListener("load", syncTheme);
-    new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return frame;
   } else if (service.provider === "twikoo") {
     const cloud = !service.envId.startsWith("https://");
     script.src = twikoo + (cloud ? "twikoo.all.min.js" : "twikoo.min.js");
@@ -73,13 +102,17 @@ export function setupComments(section: HTMLElement) {
   const button = section.querySelector("button")!;
   const status = section.querySelector<HTMLElement>('[role="status"]')!;
   const container = section.querySelector<HTMLElement>("#sorapaper-comments")!;
+  let frame: HTMLIFrameElement | undefined;
   section.hidden = false;
   button.addEventListener("click", async () => {
     if (button.disabled) return;
     button.disabled = true;
     status.textContent = status.dataset.loading!;
     try {
-      await mount(JSON.parse(section.dataset.comments!), container, section.dataset.path!, section.lang);
+      // Reattaching reloads the widget without registering another client.js message listener.
+      if (frame) container.append(frame);
+      else frame = await mount(JSON.parse(section.dataset.comments!), container, section.dataset.path!, section.lang);
+      if (frame) await connectGiscus(frame);
       status.textContent = "";
       button.hidden = true;
     } catch {

@@ -354,8 +354,9 @@ tags: ["Framework", "Frontend"]
 
 - `src/pages/[space].astro` 只为 `enabledPages(themeConfig.space)` 返回的名字生成静态页面。`src/pages/photos/[album].astro` 从公开照片中收集相册。导航和布局分别在 `src/components/space/SpaceNav.astro`、`src/layouts/SpaceLayout.astro`。关闭模块后，自检也不再加载对应目录或承认其路由。
 - 动态按 `date` 倒序展示，使用文章的 Markdown 管线和 `ArticleMedia.astro`。多条动态共享页面，不分配文章反向链接 ID。项目与书影音通过 `related` 查找公开文章及其同语言译文。个人空间条目不加入文章归档、RSS、引用索引或 Pagefind。
+- 动态可以使用文章的 `references` 格式。构建与自检通过 `indexPostLinks` 单向校验动态的 Wiki 目标、章节和资料引用，草稿问题在自检时给出警告。脚注与资料引用的 ID、回链和无障碍标签使用动态文件的相对路径生成独立前缀，避免不同语言和不同条目之间跳错位置。
 - 照片和 Markdown 图片共用 `inspectLocalImage` 的路径检查和 512 KiB 文件头上限。仅 `exif: true` 的本地照片在构建时通过 `src/lib/photo-exif.ts` 调用 `exifr`，只发布相机型号、镜头和曝光参数。文件缺失、元数据不完整或远程图片均可使用手填值。不要把原始 EXIF 对象传给组件。
-- 开启统计时，`rehype-word-count.ts` 在加密之后统计公开文本，结果写入 `remarkPluginFrontmatter.sorapaperWords`。读取 Markdown 和 MDX 一律用 `render()`，缺值记零，不回退到源文件。发布月份用 UTC，译文覆盖率只计算存在另一语言公开译文的文章。同语言的 `seriesTotal` 必须一致且不小于已发布数量。
+- 开启统计时，`rehype-word-count.ts` 在加密之后统计公开文本，结果写入 `remarkPluginFrontmatter.sorapaperWords`。普通链接文字计入正文，Markdown、原生 HTML 和 MDX 的行内代码与代码块均排除。读取 Markdown 和 MDX 一律用 `render()`，缺值记零，不回退到源文件。发布月份用 UTC，译文覆盖率只计算存在另一语言公开译文的文章。同语言的 `seriesTotal` 必须一致且不小于已发布数量。
 - 修改 Markdown 插件后，可以用 `pnpm exec astro sync --force` 清除旧的内容缓存。验证无 `space` 的配置、部分启用、无公开条目、子目录部署和加密 MDX，检查构建结果中的文章链接、统计数值和媒体解锁。
 
 ### 首页
@@ -588,6 +589,8 @@ links: [
 `comments.provider` 默认 `none`。文章的 `comments: false` 可单独关闭。`PostLayout.astro` 调用 `src/lib/comments.ts` 筛选当前服务的公开参数。无效配置会产生构建警告并隐藏评论区。`Comments.astro` 位于文末，排除在 Pagefind 索引外。讨论标识用 `getPostHref(post)`，包含部署前缀和末尾斜杠，译文使用独立标识。
 
 `src/lib/comments-client.ts` 只在点击后加载服务。Giscus 通过 iframe 消息同步主题，Twikoo 支持 HTTPS 和云环境 ID，Waline 使用站点暗色选择器。调整 Twikoo 或 Waline 客户端版本时更新对应资源的完整性哈希，再验证加载、失败重试和窄屏显示。第三方脚本可访问当前页面，避免在敏感文章上启用。新增服务时同步类型、默认值、示例、双语文案和测试。
+
+Giscus 脚本加载后还要等待当前 iframe 返回讨论元数据或尚未创建讨论的消息。仅接受来自 `https://giscus.app` 且来源窗口匹配的消息。等待超过 15 秒会清理当前视图，读者可点击重试。
 
 ### 新增 Open Graph 图片
 

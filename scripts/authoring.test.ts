@@ -72,6 +72,28 @@ test("doctor checks enabled space routes, album slugs, assets and published reco
   assert.doesNotMatch(disabled.errors.join("\n"), /missing\.jpg|day\.jpg/);
 });
 
+test("doctor validates public moment references once and warns for drafts", async (t) => {
+  const root = fixture(t);
+  post(root, "target.md", "", "## Heading");
+  const dir = join(root, "src/content/moments");
+  mkdirSync(dir, { recursive: true });
+  const fields = "---\ndate: 2026-01-01\n";
+  writeFileSync(join(dir, "public.md"), fields + [
+    "references: [{ id: ok, title: Example, url: 'https://example.org' }]", "---",
+    "[[target#heading]] [[target#missing]] [[absent]] :cite[ok] :cite[bad]", "",
+    ':::encrypted{password="example"}', "[[private]]", ":::"
+  ].join("\n"));
+  writeFileSync(join(dir, "draft.md"), fields + "draft: true\n---\n[[pending]]");
+  const { errors, warnings } = await diagnose(root, { ...defaultThemeConfig.space, moments: true });
+  const report = errors.filter(error => error.includes("public.md"));
+  assert.equal(report.length, 3, report.join("\n"));
+  assert.match(report.join("\n"), /moments\/public.md: missing Wiki heading: target#missing/);
+  assert.match(report.join("\n"), /missing published Wiki target: absent/);
+  assert.match(report.join("\n"), /Unknown reference ID "bad"/);
+  assert.match(warnings.join("\n"), /moments\/draft.md: missing published Wiki target: pending/);
+  assert.doesNotMatch(errors.join("\n"), /pending|private/);
+});
+
 test("doctor handles Markdown and MDX slug and translation conflicts", async (t) => {
   const root = fixture(t);
   post(root, "Hello World.md", "translationKey: hello");

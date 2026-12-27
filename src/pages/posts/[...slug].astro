@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
 import { themeConfig } from "@/config/theme";
 import { indexPostLinks } from "@/lib/post-links";
+import { getPublishedMoments } from "@/lib/moments";
 import { getRelatedPosts } from "@/lib/related";
 import {
   getAdjacentPosts,
@@ -18,7 +19,9 @@ export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   // Both Markdown and MDX expose plugin metadata when rendered for this build.
   const documents = await Promise.all(posts.map(async (post) => ({ post, ...await render(post) })));
-  const { links, errors } = indexPostLinks(documents, themeConfig.site.base);
+  const moments = themeConfig.space.moments ? await getPublishedMoments() : [];
+  const sources = await Promise.all(moments.map(async (post) => ({ post, ...await render(post) })));
+  const { links, errors } = indexPostLinks([...documents, ...sources], themeConfig.site.base);
   if (errors.length) throw new Error(errors.join("\n"));
 
   return documents.map(({ post, headings, Content }) => {

@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import remarkMdx from "remark-mdx";
 import { markdownOptions as options } from "../../astro.config.ts";
 import { indexPostLinks } from "./post-links.ts";
+import { momentsSchema } from "./content-schema.ts";
 import type { BlogPost } from "./post-data.ts";
 import { testPost } from "./test-post.ts";
 import rehypeBasePaths from "./markdown/rehype-base-paths.ts";
@@ -52,6 +54,22 @@ test("link index keeps the first mention per post, preserves anchors and separat
     assert.deepEqual(source.incoming.map(item => item.post.id), ["other"]);
     assert.ok(!links.has("draft"));
   }
+});
+
+test("moments validate Wiki headings without sharing article IDs, backlinks or previews", async () => {
+  const processor = await createMarkdownProcessor({ ...options, syntaxHighlight: false });
+  const { code, metadata } = await processor.render("[[target#ok]] [[target#missing]] [plain](/posts/target/)", {
+    fileURL: pathToFileURL("src/content/moments/target.md"), frontmatter: {}
+  });
+  assert.doesNotMatch(code, /sp:mention|data-post-link/);
+  const post = { collection: "moments" as const, id: "target", data: momentsSchema.parse({ date: "2026-01-01" }) };
+  const { errors, links } = indexPostLinks([
+    { post: testPost("target"), headings: [{ slug: "ok" }], remarkPluginFrontmatter: {} },
+    { post, headings: metadata.headings, remarkPluginFrontmatter: metadata.frontmatter }
+  ]);
+  assert.deepEqual(errors, ["moments/target: missing Wiki heading: target#missing"]);
+  assert.equal(links.size, 1);
+  assert.deepEqual(links.get("target"), { incoming: [], outgoing: [], previews: new Map() });
 });
 
 test("previews group repeated Markdown and Wiki links independently of backlinks", async () => {

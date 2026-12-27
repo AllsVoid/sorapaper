@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { getEventListeners } from "node:events";
 import test, { type TestContext } from "node:test";
 import { defaultThemeConfig } from "../config/theme.ts";
 import { blogSchema } from "./content-schema.ts";
@@ -10,6 +11,7 @@ const giscus = { repo: "owner/blog", repoId: "r", category: "Blog", categoryId: 
 const twikoo = { envId: "https://comments.example.org" };
 const waline = { serverURL: "https://example.org/comments/" };
 const path = "/docs/posts/notes/day-one/";
+const tick = () => new Promise(resolve => setImmediate(resolve));
 
 test("post comments can opt out but cannot enable a disabled service", () => {
   const post = { title: "One", pubDate: "2026-01-01", description: "" };
@@ -38,19 +40,23 @@ function browser(t: TestContext, service: CommentService, lang = "en") {
   const button = Object.assign(new EventTarget(), { dataset: { retry: "Retry" }, disabled: false, hidden: false, textContent: "Load" });
   const status = { dataset: { loading: "Loading", error: "Failed" }, textContent: "" };
   const frame = Object.assign(new EventTarget(), { contentWindow: { postMessage: t.mock.fn() } });
-  const container = { id: "sorapaper-comments", replaceChildren() {}, querySelector: () => frame };
+  const replaceChildren = t.mock.fn(() => { frame.contentWindow = { postMessage: t.mock.fn() }; });
+  const append = t.mock.fn();
+  const container = { id: "sorapaper-comments", append, replaceChildren, querySelector: () => frame };
   const controls = { button, '[role="status"]': status, "#sorapaper-comments": container };
   const assets: (HTMLScriptElement & HTMLLinkElement)[] = [];
   const root = { dataset: { theme: "dark" } };
   const init = t.mock.fn();
+  const channel = new EventTarget();
+  const remove = t.mock.fn();
   let changeTheme: () => void;
   Object.assign(globalThis, {
     document: {
       documentElement: root,
-      createElement: () => ({ dataset: {}, remove() {} }),
+      createElement: () => ({ dataset: {}, remove }),
       head: { append: (asset: HTMLScriptElement & HTMLLinkElement) => assets.push(asset) }
     },
-    window: { twikoo: { init }, Waline: { init } },
+    window: Object.assign(channel, { twikoo: { init }, Waline: { init } }),
     MutationObserver: class {
       constructor(callback: () => void) { changeTheme = callback; }
       observe() {}
@@ -68,9 +74,15 @@ function browser(t: TestContext, service: CommentService, lang = "en") {
     const asset = assets.at(-1)!;
     if (fail) asset.onerror!(new Event("error"));
     else asset.onload!(new Event("load"));
-    await new Promise(resolve => setImmediate(resolve));
+    await tick();
   };
-  return { assets, click, settle, init, button, status, frame, root, changeTheme: () => changeTheme() };
+  const message = (giscus: unknown, origin = "https://giscus.app", source: object = frame.contentWindow) => {
+    channel.dispatchEvent(Object.assign(new Event("message"), { origin, source, data: { giscus } }));
+  };
+  return {
+    assets, click, settle, init, button, status, frame, root, changeTheme: () => changeTheme(),
+    message, listeners: () => getEventListeners(channel, "message").length, remove, replaceChildren, append
+  };
 }
 
 test("Giscus waits for a click, retries once requested and updates its theme without remounting", async (t) => {
@@ -85,14 +97,71 @@ test("Giscus waits for a click, retries once requested and updates its theme wit
   assert.equal(page.button.textContent, "Retry");
   page.click();
   await page.settle();
+  assert.deepEqual(page.assets[1].dataset, {
+    ...giscus, lang: "zh-CN", theme: "dark", mapping: "specific", term: path, strict: "1", emitMetadata: "1"
+  });
+  const metadata = { discussion: { id: "D_test", totalCommentCount: 0 } };
+  page.frame.dispatchEvent(new Event("load"));
+  page.message(metadata, "https://example.org");
+  page.message(metadata, "https://giscus.app", {});
+  page.message({ resizeHeight: 120 });
+  page.message({ discussion: {} });
+  await tick();
+  assert.equal(page.status.textContent, "Loading");
+  assert.equal(page.button.hidden, false);
+  assert.equal(page.button.disabled, true);
+  page.message(metadata);
+  await tick();
+  assert.equal(page.listeners(), 0);
   assert.equal(page.button.hidden, true);
   assert.equal(page.status.textContent, "");
-  assert.deepEqual(page.assets[1].dataset, { ...giscus, lang: "zh-CN", theme: "dark", mapping: "specific", term: path, strict: "1" });
   page.root.dataset.theme = "";
   page.changeTheme();
-  assert.deepEqual(page.frame.contentWindow.postMessage.mock.calls[0].arguments, [
-    { giscus: { setConfig: { theme: "light" } } }, "https://giscus.app"
+  assert.deepEqual(page.frame.contentWindow.postMessage.mock.calls.at(-1)!.arguments, [
+    { giscus: { setConfig: { theme: "light", emitMetadata: false } } }, "https://giscus.app"
   ]);
+});
+
+test("Giscus times out a silent frame and accepts a new discussion on retry", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const page = browser(t, { provider: "giscus", ...giscus });
+  page.click();
+  await page.settle();
+  const stale = page.frame.contentWindow;
+  assert.equal(page.listeners(), 1);
+  t.mock.timers.tick(15000);
+  await tick();
+  assert.equal(page.listeners(), 0);
+  assert.equal(page.remove.mock.callCount(), 1);
+  assert.equal(page.replaceChildren.mock.callCount(), 1);
+  assert.equal(page.status.textContent, "Failed");
+  assert.equal(page.button.textContent, "Retry");
+  assert.equal(page.button.disabled, false);
+  page.click();
+  assert.equal(page.assets.length, 1);
+  assert.equal(page.append.mock.calls[0].arguments[0], page.frame);
+  page.message({ error: "Service unavailable" }, "https://giscus.app", stale);
+  page.root.dataset.theme = "light";
+  page.message({ error: "Discussion not found" });
+  await tick();
+  assert.equal(page.button.hidden, true);
+  assert.equal(page.status.textContent, "");
+  assert.equal(page.listeners(), 0);
+  assert.deepEqual(page.frame.contentWindow.postMessage.mock.calls[0].arguments, [
+    { giscus: { setConfig: { theme: "light", emitMetadata: false } } }, "https://giscus.app"
+  ]);
+});
+
+test("Giscus reports a service error immediately and allows retry", async (t) => {
+  const page = browser(t, { provider: "giscus", ...giscus });
+  page.click();
+  await page.settle();
+  page.message({ error: "API rate limit exceeded" });
+  await tick();
+  assert.equal(page.listeners(), 0);
+  assert.equal(page.status.textContent, "Failed");
+  assert.equal(page.button.disabled, false);
+  assert.equal(page.button.hidden, false);
 });
 
 for (const envId of [twikoo.envId, "example-123"]) {

@@ -33,7 +33,7 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   }
   function configure(base: string) {
     writeFileSync(join(site, "sorapaper.ts"), `export default {
-      site: { base: "${base}" }, space: { projects: true, stats: true, photos: true },
+      site: { base: "${base}" }, space: { projects: true, stats: true, photos: true, moments: true },
       footer: { icp: {}, publicSecurity: { number: "IncompleteRecord" } },
       author: { links: [{ label: "Feed", href: "/rss.xml" }, { label: "Mail", href: "mailto:test@example.org" }] }
     };`);
@@ -41,7 +41,7 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   configure("/tags");
   const blog = join(site, "src/content/blog");
   const project = join(site, "src/content/projects/demo.md");
-  for (const folder of ["blog", "projects", "friends", "photos"]) mkdirSync(join(site, "src/content", folder), { recursive: true });
+  for (const folder of ["blog", "projects", "friends", "photos", "moments"]) mkdirSync(join(site, "src/content", folder), { recursive: true });
   cpSync(join(root, "scripts/doctor.ts"), join(site, "scripts/doctor.ts"));
   cpSync(join(root, "public/covers/sky.svg"), join(site, "public/photos/sky.svg"));
   writeFileSync(join(site, "src/content/photos/sky.md"), "---\ndate: 2026-01-01\nsrc: /photos/sky.svg\nalt: Sky\n---");
@@ -65,7 +65,15 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   }
 
   writeFileSync(project, "---\nname: RemovedProject\ndescription: Test\n---\n");
-  post("earlier.md", "slug: rain\ntags: [Design]", '[Design](/tags/design/)\n\n:::encrypted{key="rotation"}\nPrivateMarkdown\n:::');
+  post("earlier.md", "slug: rain\ntags: [Design]", '## Start\n\n[Design](/tags/design/)\n\n:::encrypted{key="rotation"}\nPrivateMarkdown\n:::');
+  const moment = (lang: string) => join(site, "src/content/moments", lang + ".md");
+  for (const lang of ["zh", "en"]) {
+    writeFileSync(moment(lang), [
+      "---", "date: 2026-01-01", "lang: " + lang,
+      "references: [{ id: ok, title: Example, url: 'https://example.org' }]", "---",
+      "[[rain#start]] Note[^1] again[^1] :cite[ok].", "", "[^1]: Test"
+    ].join("\n"));
+  }
   post("empty.md", "");
   post("sample.mdx", "", [
     "[[rain]]", "", '<a href="/tags/design/">Read</a>', "", '<img src="/photos/sky.svg" alt="Demo" />', "",
@@ -86,6 +94,21 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.match(mdx, /href="\/tags\/posts\/rain\/"/);
   assert.match(mdx, /href="\/tags\/tags\/design\/">Read<\/a>/);
   assert.match(mdx, /src="\/tags\/photos\/sky.svg"/);
+  const moments = output("moments/index.html").match(/<article\b[^>]*id="moment-[^"]+"[^>]*>[\s\S]*?<\/article>/g);
+  assert.equal(moments?.length, 2);
+  const seen = new Set<string>();
+  for (const html of moments!) {
+    assert.match(html, /href="\/tags\/posts\/rain\/#start"/);
+    assert.doesNotMatch(html, /sp:mention:|data-post-link/);
+    const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), ([, id]) => id);
+    for (const id of ids) {
+      assert.ok(!seen.has(id), "Duplicate moment ID " + id);
+      seen.add(id);
+    }
+    const targets = Array.from(html.matchAll(/(?:href="#|aria-(?:describedby|labelledby)=")([^"]+)"/g), ([, id]) => id);
+    assert.equal(targets.length, 9);
+    for (const id of targets) assert.ok(ids.includes(id), "Missing local target " + id);
+  }
   assert.match(unlock(mdx, "InlineFixtureKey"), /PrivateMdx.*\/tags\/posts\/private-target\//);
   for (const path of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
     if (/\.(html|xml|js)$/.test(path)) {
@@ -103,6 +126,11 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   unlinkSync(join(blog, "rain.md"));
   post("bad.md", "", ':::encrypted{password="test"}\nText[^1]\n\n[^1]: Note\n:::');
   astro("build", "rotation-B", /footnote and link definitions/i);
+  unlinkSync(join(blog, "bad.md"));
+  writeFileSync(moment("zh"), "---\ndate: 2026-01-01\n---\n[[rain#absent]] :cite[unknown]");
+  astro("build", "rotation-B", /Unknown reference ID[\s\S]*missing Wiki heading: rain#absent/i);
+  unlinkSync(moment("zh"));
+  unlinkSync(moment("en"));
 
   for (const file of readdirSync(blog)) unlinkSync(join(blog, file));
   unlinkSync(project);

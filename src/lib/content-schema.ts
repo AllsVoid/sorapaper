@@ -89,6 +89,7 @@ const dated = z.union([z.date(), z.iso.date(), z.iso.datetime({ offset: true })]
 export const momentsSchema = z.object({
   ...published,
   date: dated,
+  references: referencesSchema.optional(),
   summary: referenceText.optional(),
   lang: z.enum(["zh", "en"]).optional(),
   mood: referenceText.optional(),

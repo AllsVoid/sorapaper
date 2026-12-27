@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import { createMarkdownProcessor, unified } from "@astrojs/markdown-remark";
 import type { Element, Root } from "hast";
 import type { Root as MarkdownRoot } from "mdast";
 import remarkDirective from "remark-directive";
@@ -28,6 +28,27 @@ test("stats count mixed public prose after encryption and exclude code and diagr
     ':::encrypted{password="test-password"}', "A private paragraph", ":::"
   ].join("\n"));
   assert.equal(metadata.frontmatter.sorapaperWords, 5);
+});
+
+test("Markdown and MDX stats skip inline and nested code but count link text and following prose", async () => {
+  const mdx = await unified({
+    remarkPlugins: [remarkDirective, remarkEncrypted],
+    rehypePlugins: [rehypeEncrypted, rehypeWordCount]
+  }).createMdxRenderer!({ syntaxHighlight: false }, { optimize: false });
+  for (const [source, expected] of [
+    ["Intro `ignore this code`.", 1],
+    ["Intro <code>ignore this code</code>.", 1],
+    ['Intro <code class="ts">ignore **this** code</code> after.', 2],
+    ['[Read this](/posts/) <a href="/">link <code>skip</code> label</a>.', 4],
+    ["Intro\n\n<pre>\n  <code>ignore this code</code>\n  also ignored\n</pre>\n\nAfter", 2],
+    ['Public\n\n:::encrypted{password="test-password"}\nPrivate words\n:::', 1]
+  ] as const) {
+    const { metadata } = await processor.render(source);
+    assert.equal(metadata.frontmatter.sorapaperWords, expected, "Markdown: " + source);
+    const frontmatter: Record<string, unknown> = {};
+    await mdx.process(source, "post.mdx", frontmatter);
+    assert.equal(frontmatter.sorapaperWords, expected, "MDX: " + source);
+  }
 });
 
 test("moment links keep their destinations without article backlink IDs", () => {
