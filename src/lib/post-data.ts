@@ -74,11 +74,14 @@ export function assertUniquePostRoutes(posts: BlogPost[]) {
     const slug = getPostSlug(post);
     const existingPost = postBySlug.get(slug);
     if (existingPost) {
+      const kind = existingPost.data.draft || post.data.draft ? "post" : "published post";
       throw new Error(
-        `Duplicate published post slug "${slug}" in "${existingPost.id}" and "${post.id}".`
+        `Duplicate ${kind} slug "${slug}" in "${existingPost.id}" and "${post.id}".`
       );
     }
     postBySlug.set(slug, post);
+    // Drafts share collection IDs with published posts but have no public routes.
+    if (post.data.draft) continue;
 
     const { lang, translationKey } = post.data;
     if (translationKey) {

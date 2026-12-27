@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { type TestContext } from "node:test";
@@ -79,6 +79,33 @@ test("doctor handles Markdown and MDX slug and translation conflicts", async (t)
   assert.match((await diagnose(root)).errors.join("\n"), /Duplicate published post slug/);
   post(root, "other.mdx", "translationKey: hello");
   assert.match((await diagnose(root)).errors.join("\n"), /Duplicate published translationKey/);
+});
+
+test("new and doctor reject a draft that would hide a published custom slug", async (t) => {
+  const root = fixture(t);
+  post(root, "earlier.md", 'slug: " rain "');
+  assert.throws(() => createDraft(["post", "Rain"], root), /Duplicate post slug "rain".*earlier\.md.*rain\.md/);
+  assert.equal(existsSync(join(root, "src/content/blog/rain.md")), false);
+  post(root, "rain.md", "draft: true");
+  const { errors } = await diagnose(root);
+  const conflict = errors.find(message => message.includes('Duplicate post slug "rain"'));
+  assert.ok(conflict?.includes("earlier.md") && conflict.includes("rain.md"));
+});
+
+test("drafts reserve inferred nested index slugs without occupying public series or translations", async (t) => {
+  const root = fixture(t);
+  mkdirSync(join(root, "src/content/blog/Notes/First Day"), { recursive: true });
+  const fields = "translationKey: intro\nseries: Guide\nseriesTotal: 1";
+  post(root, "intro.md", fields);
+  post(root, ".ignored.md", "slug: intro");
+  post(root, "Notes/First Day/index.mdx", fields + "\ndraft: true");
+  assert.throws(() => createDraft(["post", "Note", "--slug", "notes/first-day"], root),
+    /Duplicate post slug "notes\/first-day".*First Day\/index\.mdx.*notes\/first-day\.md/);
+  post(root, "custom.md", "slug: notes/first-day/index");
+  const { errors } = await diagnose(root);
+  assert.doesNotMatch(errors.join("\n"), /Duplicate|seriesTotal/);
+  post(root, "other.md", "slug: notes/first-day\ndraft: true");
+  assert.match((await diagnose(root)).errors.join("\n"), /Duplicate post slug "notes\/first-day"/);
 });
 
 test("doctor checks local content, recommendation language and encryption, skipping code examples", async (t) => {

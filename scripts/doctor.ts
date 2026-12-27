@@ -4,7 +4,6 @@ import { pathToFileURL } from "node:url";
 import { createMarkdownProcessor, parseFrontmatter, type AstroMarkdownOptions } from "@astrojs/markdown-remark";
 import type { Nodes, Root } from "hast";
 import type { VFile } from "vfile";
-import { slug } from "github-slugger";
 import remarkMdx from "remark-mdx";
 import astro, { markdownOptions } from "../astro.config.ts";
 import config from "../sorapaper.ts";
@@ -15,6 +14,7 @@ import { enabledPages, getAlbums } from "../src/lib/space.ts";
 import { renderSidebarCard } from "../src/lib/sidebar-card.ts";
 import { getAllCategories } from "../src/lib/categories.ts";
 import { indexPostLinks } from "../src/lib/post-links.ts";
+import { resolvePostSlug } from "../src/lib/post-slug.ts";
 import { assertUniquePostRoutes, getHomePageCount, getPostSlug, getSeriesSlug, getTagSlug, type BlogPost } from "../src/lib/post-data.ts";
 
 function errorMessage(error: unknown) {
@@ -30,6 +30,7 @@ function readCollection<Name extends "blog" | "friends" | SpaceCollection, Data>
   for (const file of readdirSync(directory, { recursive: true, encoding: "utf8" })) {
     if (!(name === "blog" ? /\.mdx?$/ : /\.md$/).test(file)) continue;
     const id = file.split(sep).join("/");
+    if (id.split("/").some(part => part.startsWith("."))) continue;
     try {
       const { frontmatter, content } = parseFrontmatter(readFileSync(join(directory, file), "utf8"));
       const data = schema.parse(frontmatter);
@@ -73,11 +74,11 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
   const entries = readCollection(root, "blog", blogSchema, errors);
   // Match Astro glob IDs while retaining the source filename for diagnostics.
   for (const { id, data } of entries) {
-    data.slug ??= id.replace(/\.mdx?$/, "").split("/").map((part) => slug(part)).join("/").replace(/\/index$/, "");
+    data.slug ??= resolvePostSlug(id);
   }
   const published = entries.filter(({ data }) => !data.draft);
   try {
-    assertUniquePostRoutes(published);
+    assertUniquePostRoutes(entries);
   } catch (error) {
     errors.push(errorMessage(error));
   }

@@ -16,7 +16,7 @@ import {
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  // MDX exposes plugin metadata only through render(), not the collection's cached HTML.
+  // Both Markdown and MDX expose plugin metadata when rendered for this build.
   const documents = await Promise.all(posts.map(async (post) => ({ post, ...await render(post) })));
   const { links, errors } = indexPostLinks(documents, themeConfig.site.base);
   if (errors.length) throw new Error(errors.join("\n"));

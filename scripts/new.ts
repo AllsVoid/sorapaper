@@ -1,10 +1,12 @@
-import { existsSync, lstatSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, globSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { parseFrontmatter } from "@astrojs/markdown-remark";
 import config from "../sorapaper.ts";
 import { postSlug } from "../src/lib/content-schema.ts";
 import { getTagSlug } from "../src/lib/post-data.ts";
+import { registerPostSlug } from "../src/lib/post-slug.ts";
 
 const usage = 'Usage: pnpm new post "Title" [--lang zh|en] [--slug my-post]';
 
@@ -25,8 +27,18 @@ export function createDraft(args: string[], root = process.cwd()) {
   const slug = parsed.data;
   const segments = slug.split("/");
   const filename = segments.pop();
-  let directory = join(root, "src/content/blog");
-  mkdirSync(directory, { recursive: true });
+  const blog = join(root, "src/content/blog");
+  mkdirSync(blog, { recursive: true });
+  const owners = new Map<string, string>();
+  for (const file of globSync("**/*.{md,mdx}", { cwd: blog })) {
+    const path = join(blog, file);
+    if (!lstatSync(path).isFile()) continue;
+    const { frontmatter } = parseFrontmatter(readFileSync(path, "utf8"));
+    registerPostSlug(owners, file.split(sep).join("/"), frontmatter.slug);
+  }
+  registerPostSlug(owners, slug + ".md", slug);
+
+  let directory = blog;
   for (const segment of segments) {
     directory = join(directory, segment);
     if (!existsSync(directory)) mkdirSync(directory);

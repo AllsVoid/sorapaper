@@ -688,6 +688,8 @@ LLM 推荐排查顺序：
 
 ### CI 与视觉回归
 
+运行 `node --experimental-strip-types --test tests/content-build.ts` 可复现 CI 的连续构建检查。测试在临时站点保留缓存，验证更换或移除口令、草稿占用同一 slug、渲染失败和清空集合后的发布结果。集合加载时清理旧记录，文章与动态延迟到当前构建渲染，确保使用本次环境变量并向构建进程传递错误。
+
 `.github/workflows/ci.yml` 使用只读权限，检查 PR 和推送到 `master`、`dev` 的提交。构建后用独立的 `tests/visual` 工作区运行 Chrome 布局和交互基准。测试使用示例站点，覆盖手机、桌面、中英文和两种明暗模式，比较列位置、宽度、配色和关键交互。截图保存在本地供复核，避免把操作系统字体差异计为失败。运行方法和基准更新步骤见[视觉回归说明](../tests/visual/README.md)。
 
 ### Dependabot 依赖更新
