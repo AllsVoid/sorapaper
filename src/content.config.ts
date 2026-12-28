@@ -3,7 +3,7 @@ import { glob, type Loader } from "astro/loaders";
 import { themeConfig } from "./config/theme";
 import type { SpaceCollection } from "./config/types";
 import { blogSchema, collectionsSchema, friendsSchema, momentsSchema, photosSchema, projectsSchema } from "./lib/content-schema";
-import { registerPostSlug } from "./lib/post-slug";
+import { assertPostSlugAvailable, resolvePostSlug } from "./lib/post-slug";
 
 function contentLoader(name: "blog" | "friends" | SpaceCollection): Loader {
   return {
@@ -13,23 +13,31 @@ function contentLoader(name: "blog" | "friends" | SpaceCollection): Loader {
       context.store.clear();
       if (name !== "blog" && name !== "friends" && !themeConfig.space[name]) return;
 
-      const owners = new Map<string, string>();
+      const { store } = context;
+      const base = "src/content/" + name;
       const loader = glob({
-        base: "./src/content/" + name,
+        base: "./" + base,
         pattern: name === "blog" ? "**/*.{md,mdx}" : "**/*.md",
         // Render with the current build's keys and propagate Markdown errors through Vite.
         deferRender: name === "blog" || name === "moments",
-        generateId: name === "blog" ? ({ entry, data }) => registerPostSlug(owners, entry, data.slug) : undefined
+        generateId: name === "blog" ? ({ entry, data }) => {
+          const id = resolvePostSlug(entry, data.slug);
+          // Check before Astro's digest shortcut. Only stored entries own a slug.
+          assertPostSlugAvailable(id, base + "/" + entry, store.get(id)?.filePath);
+          return id;
+        } : undefined
       });
-      // Release the old slug when the dev server observes a rename or deletion.
-      const { store } = context;
       await loader.load({
         ...context,
         store: {
           ...store,
-          delete(id) {
-            owners.delete(id);
-            return store.delete(id);
+          set(entry) {
+            // Another file can finish validation while this one is being parsed.
+            if (name === "blog" && entry.filePath) {
+              assertPostSlugAvailable(entry.id, entry.filePath, store.get(entry.id)?.filePath);
+            }
+            // Keep draft metadata and IDs, but omit the body module from Vite's build.
+            return store.set(entry.data.draft === true ? { ...entry, deferredRender: false } : entry);
           }
         }
       });

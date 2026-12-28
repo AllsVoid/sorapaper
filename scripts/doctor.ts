@@ -17,7 +17,7 @@ import { getAllCategories } from "../src/lib/categories.ts";
 import { indexPostLinks } from "../src/lib/post-links.ts";
 import { authoredPath } from "../src/lib/base-path.ts";
 import { staticMdxPath } from "../src/lib/markdown/rehype-base-paths.ts";
-import { resolvePostSlug } from "../src/lib/post-slug.ts";
+import { isContentFile, resolvePostSlug } from "../src/lib/post-slug.ts";
 import { assertUniquePostRoutes, getHomePageCount, getPostSlug, getSeriesSlug, getTagSlug, type BlogPost } from "../src/lib/post-data.ts";
 
 function errorMessage(error: unknown) {
@@ -31,9 +31,8 @@ function readCollection<Name extends "blog" | "friends" | SpaceCollection, Data>
   const entries: { collection: Name; id: string; data: Data; content: string }[] = [];
   if (!statSync(directory, { throwIfNoEntry: false })) return entries;
   for (const file of readdirSync(directory, { recursive: true, encoding: "utf8" })) {
-    if (!(name === "blog" ? /\.mdx?$/ : /\.md$/).test(file)) continue;
     const id = file.split(sep).join("/");
-    if (id.split("/").some(part => part.startsWith("."))) continue;
+    if (!isContentFile(id, name === "blog")) continue;
     try {
       const { frontmatter, content } = parseFrontmatter(readFileSync(join(directory, file), "utf8"));
       const data = schema.parse(frontmatter);
@@ -218,6 +217,7 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
         }
       }
     }
+    const problems = data.draft ? warnings : errors;
     try {
       const processor = id.endsWith(".mdx") ? mdx : markdown;
       const { code, metadata } = await processor.render(post.content, {
@@ -226,10 +226,10 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
       });
       documents.push({ post, headings: metadata.headings, remarkPluginFrontmatter: metadata.frontmatter });
       if (code.includes('class="encrypted-block is-unconfigured"')) {
-        errors.push(id + ": missing passphrase for :::encrypted.");
+        problems.push(id + ": missing passphrase for :::encrypted.");
       }
     } catch (error) {
-      errors.push(id + ": " + errorMessage(error));
+      problems.push(id + ": " + errorMessage(error));
     }
   }
   const diagnostics = indexPostLinks(documents, astro.base);

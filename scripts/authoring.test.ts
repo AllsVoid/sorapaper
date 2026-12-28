@@ -103,6 +103,15 @@ test("doctor handles Markdown and MDX slug and translation conflicts", async (t)
   assert.match((await diagnose(root)).errors.join("\n"), /Duplicate published translationKey/);
 });
 
+test("new and doctor ignore hidden files and uppercase extensions like the collection loader", async (t) => {
+  const root = fixture(t);
+  for (const file of ["notes.MD", "page.MDX", ".hidden.md"]) post(root, file, "slug: rain");
+  assert.ok(existsSync(createDraft(["post", "Rain"], root)));
+  const { count, errors } = await diagnose(root);
+  assert.equal(count, 1);
+  assert.doesNotMatch(errors.join("\n"), /Duplicate post slug/);
+});
+
 test("new and doctor reject a draft that would hide a published custom slug", async (t) => {
   const root = fixture(t);
   post(root, "earlier.md", 'slug: " rain "');
@@ -156,6 +165,24 @@ test("doctor reports missing encryption keys without flagging examples", async (
   post(root, "locked.md", "lang: en", ':::encrypted{key="doctor-test-missing"}\nSecret\n:::');
   const { errors } = await diagnose(root);
   assert.match(errors.join("\n"), /locked.md: missing passphrase/);
+});
+
+test("doctor warns on unfinished draft bodies but still rejects invalid frontmatter", async (t) => {
+  const root = fixture(t);
+  const missing = ':::encrypted{key="doctor-draft-missing"}\nUnpublished\n:::';
+  post(root, "pending.mdx", "draft: true", missing);
+  post(root, "broken.md", "draft: true", ':::encrypted\nText[^1]\n\n[^1]: Note\n:::');
+  post(root, "invalid.md", "draft: true\nslug: ../bad");
+  const moments = join(root, "src/content/moments");
+  mkdirSync(moments);
+  writeFileSync(join(moments, "moment.md"), "---\ndraft: true\ndate: 2026-01-01\n---\n" + missing);
+  t.mock.method(console, "error", () => {});
+  const { errors, warnings } = await diagnose(root, { ...defaultThemeConfig.space, moments: true });
+  assert.match(errors.join("\n"), /invalid.md/);
+  assert.doesNotMatch(errors.join("\n"), /pending.mdx|moment.md|broken.md/);
+  assert.match(warnings.join("\n"), /pending.mdx: missing passphrase/);
+  assert.match(warnings.join("\n"), /moment.md: missing passphrase/);
+  assert.ok(warnings.some(message => /broken\.md:.*footnote and link definitions/is.test(message)));
 });
 
 test("doctor checks literal native MDX URLs without evaluating expressions or exposing private links", async (t) => {

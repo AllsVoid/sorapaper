@@ -693,6 +693,10 @@ LLM 推荐排查顺序：
 
 ### CI 与视觉回归
 
+文章和动态的草稿参与元数据校验。文章的 slug 在集合写入成功后生效，草稿与公开文章重名会阻止构建。创建命令、自检和加载器仅识别小写 `.md` 和 `.mdx` 文章。草稿正文不参与生产渲染，缺少口令或正文解析失败由自检警告。公开后，同样的问题会阻止构建。
+
+运行 `node --experimental-strip-types --test tests/content-dev.ts` 可在独立开发服务器上检查校验失败、删除和重新使用同一 slug 的完整过程。
+
 运行 `node --experimental-strip-types --test tests/content-build.ts` 可复现 CI 的连续构建检查。测试在临时站点保留缓存，验证更换或移除口令、草稿占用同一 slug、渲染失败和清空集合后的发布结果。集合加载时清理旧记录，文章与动态延迟到当前构建渲染，确保使用本次环境变量并向构建进程传递错误。
 
 运行 `node --experimental-strip-types --test tests/initializer.ts` 可离线打包主题与创建器，在临时目录建站并检查模板、锁文件和 Git 忽略规则。创建器发布包内的 `gitignore` 在建站时复制为 `.gitignore`。

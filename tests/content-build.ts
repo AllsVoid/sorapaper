@@ -67,6 +67,11 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   writeFileSync(project, "---\nname: RemovedProject\ndescription: Test\n---\n");
   post("earlier.md", "slug: rain\ntags: [Design]", '## Start\n\n[Design](/tags/design/)\n\n:::encrypted{key="rotation"}\nPrivateMarkdown\n:::');
   const moment = (lang: string) => join(site, "src/content/moments", lang + ".md");
+  const unfinished = ':::encrypted{key="draft-unavailable"}\nDraftContentOnly\n:::';
+  post("pending.md", "draft: true", unfinished);
+  post("pending-mdx.mdx", "draft: true", unfinished);
+  post("invalid-body.md", "draft: true", ':::encrypted\nText[^1]\n\n[^1]: Note\n:::');
+  writeFileSync(moment("pending"), "---\ndate: 2026-01-01\ndraft: true\n---\n" + unfinished);
   for (const lang of ["zh", "en"]) {
     writeFileSync(moment(lang), [
       "---", "date: 2026-01-01", "lang: " + lang,
@@ -81,6 +86,8 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   ].join("\n"));
   astro("sync");
   astro("build", "rotation-A");
+  assert.ok(!existsSync(join(dist, "posts/pending/index.html")));
+  assert.ok(!existsSync(join(dist, "posts/pending-mdx/index.html")));
   assert.match(unlock(output("posts/rain/index.html"), "rotation-A"), /PrivateMarkdown/);
   assert.match(output("projects/index.html"), /RemovedProject/);
   assert.match(output("posts/empty/index.html"), /BuildFixture/);
@@ -112,7 +119,7 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.match(unlock(mdx, "InlineFixtureKey"), /PrivateMdx.*\/tags\/posts\/private-target\//);
   for (const path of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
     if (/\.(html|xml|js)$/.test(path)) {
-      assert.doesNotMatch(output(path), /PrivateMarkdown|PrivateMdx|private-target|InlineFixtureKey|rotation-A/, path);
+      assert.doesNotMatch(output(path), /PrivateMarkdown|PrivateMdx|private-target|InlineFixtureKey|rotation-A|DraftContentOnly|draft-unavailable/, path);
     }
   }
 
@@ -121,6 +128,10 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.match(unlock(rotated, "rotation-B"), /PrivateMarkdown/);
   assert.throws(() => unlock(rotated, "rotation-A"));
   astro("build", undefined, /missing passphrase/i);
+  post("pending.md", "draft: false", unfinished);
+  astro("build", "rotation-B", /missing passphrase.*draft-unavailable/i);
+  unlinkSync(join(blog, "pending.md"));
+  unlinkSync(moment("pending"));
   post("rain.md", "draft: true");
   astro("build", "rotation-B", /duplicate.*rain|same slug.*rain/i);
   unlinkSync(join(blog, "rain.md"));
