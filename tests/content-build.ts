@@ -81,7 +81,9 @@ test("successive Astro builds publish only the current, valid content", (t) => {
     writeFileSync(moment(lang), [
       "---", "date: 2026-01-01", "lang: " + lang,
       "references: [{ id: ok, title: Example, url: 'https://example.org' }]", "---",
-      "[[rain#start]] Note[^1] again[^1] :cite[ok].", "", "[^1]: Test"
+      "[[rain#start]] Note[^1] again[^1] :cite[ok].", "",
+      ':::encrypted{password="MomentKey"}', "HiddenNote[^2]", ":::", "",
+      "[^1]: Test", "", "[^2]: Public definition"
     ].join("\n"));
   }
   post("empty.md", "");
@@ -119,19 +121,22 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   for (const html of moments!) {
     assert.match(html, /href="\/tags\/posts\/rain\/#start"/);
     assert.doesNotMatch(html, /sp:mention:|data-post-link/);
-    const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), ([, id]) => id);
+    const privatePart = unlock(html, "MomentKey");
+    assert.match(privatePart, /HiddenNote[\s\S]*href="#sp:moment:/);
+    const unlocked = html + privatePart;
+    const ids = Array.from(unlocked.matchAll(/\bid="([^"]+)"/g), ([, id]) => id);
     for (const id of ids) {
       assert.ok(!seen.has(id), "Duplicate moment ID " + id);
       seen.add(id);
     }
-    const targets = Array.from(html.matchAll(/(?:href="#|aria-(?:describedby|labelledby)=")([^"]+)"/g), ([, id]) => id);
-    assert.equal(targets.length, 9);
+    const targets = Array.from(unlocked.matchAll(/(?:href="#|aria-(?:describedby|labelledby)=")([^"]+)"/g), ([, id]) => id);
+    assert.equal(targets.length, 12);
     for (const id of targets) assert.ok(ids.includes(id), "Missing local target " + id);
   }
   assert.match(unlock(mdx, "InlineFixtureKey"), /PrivateMdx.*\/tags\/posts\/private-target\//);
   for (const path of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
     if (/\.(html|xml|js)$/.test(path)) {
-      assert.doesNotMatch(output(path), /PrivateMarkdown|PrivateMdx|private-target|InlineFixtureKey|rotation-A|DraftContentOnly|draft-unavailable/, path);
+      assert.doesNotMatch(output(path), /PrivateMarkdown|PrivateMdx|private-target|InlineFixtureKey|rotation-A|DraftContentOnly|draft-unavailable|HiddenNote|MomentKey/, path);
     }
   }
 

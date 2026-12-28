@@ -39,9 +39,14 @@ async function connectGiscus(frame: HTMLIFrameElement) {
     function onMessage(event: MessageEvent) {
       if (event.origin !== giscus || !event.source || event.source !== frame.contentWindow) return;
       const message = event.data?.giscus;
-      // Giscus only emits metadata for existing discussions. A first comment creates a missing one.
-      if (typeof message?.error === "string") finish(message.error.includes("Discussion not found"));
-      else if (typeof message?.discussion?.id === "string" && message.discussion.id) finish(true);
+      const error = message?.error;
+      if (typeof error === "string") {
+        // client.js can clear a stale session and reload this frame within the original timeout.
+        if (/Bad credentials|Invalid state value|State has expired/.test(error)) return;
+        // Missing discussions and anonymous rate limits still offer a comment or sign-in form.
+        const canSignIn = error.includes("API rate limit exceeded") && error.includes("Sign in to increase the rate limit");
+        finish(error.includes("Discussion not found") || canSignIn);
+      } else if (typeof message?.discussion?.id === "string" && message.discussion.id) finish(true);
     }
     const timeout = setTimeout(() => finish(false), timeoutMs);
     window.addEventListener("message", onMessage);

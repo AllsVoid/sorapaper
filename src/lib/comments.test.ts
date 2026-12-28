@@ -152,17 +152,82 @@ test("Giscus times out a silent frame and accepts a new discussion on retry", as
   ]);
 });
 
-test("Giscus reports a service error immediately and allows retry", async (t) => {
+for (const error of ["Bad credentials", "Invalid state value", "State has expired"]) {
+  test("Giscus lets the same frame recover from " + error, async (t) => {
+    const page = browser(t, { provider: "giscus", ...giscus });
+    page.click();
+    await page.settle();
+    const source = page.frame.contentWindow;
+    page.message({ error });
+    page.frame.dispatchEvent(new Event("load"));
+    page.message({ resizeHeight: 120 });
+    await tick();
+    assert.equal(page.status.textContent, "Loading");
+    assert.equal(page.listeners(), 1);
+    assert.equal(page.replaceChildren.mock.callCount(), 0);
+    assert.equal(source.postMessage.mock.callCount(), 0);
+    page.message({ discussion: { id: "D_test" } }, "https://giscus.app", source);
+    await tick();
+    assert.equal(page.button.hidden, true);
+    assert.equal(page.listeners(), 0);
+    assert.equal(source.postMessage.mock.callCount(), 1);
+    assert.equal(page.assets.length, 1);
+  });
+}
+
+test("Giscus session recovery keeps the original timeout and permits manual retry", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const page = browser(t, { provider: "giscus", ...giscus });
   page.click();
   await page.settle();
-  page.message({ error: "API rate limit exceeded" });
+  t.mock.timers.tick(14999);
+  page.message({ error: "State has expired (user signed out)." });
   await tick();
-  assert.equal(page.listeners(), 0);
+  assert.equal(page.status.textContent, "Loading");
+  t.mock.timers.tick(1);
+  await tick();
   assert.equal(page.status.textContent, "Failed");
+  assert.equal(page.listeners(), 0);
   assert.equal(page.button.disabled, false);
-  assert.equal(page.button.hidden, false);
+  page.click();
+  assert.equal(page.assets.length, 1);
+  assert.equal(page.append.mock.calls[0].arguments[0], page.frame);
+  page.message({ error: "Discussion not found" });
+  await tick();
+  assert.equal(page.button.hidden, true);
 });
+
+test("Giscus keeps the sign-in form for anonymous 429 responses from the current frame", async (t) => {
+  const page = browser(t, { provider: "giscus", ...giscus });
+  page.click();
+  await page.settle();
+  const limited = { error: "API rate limit exceeded for owner/blog. Sign in to increase the rate limit" };
+  page.message(limited, "https://example.org");
+  page.message(limited, "https://giscus.app", {});
+  await tick();
+  assert.equal(page.status.textContent, "Loading");
+  page.message(limited);
+  await tick();
+  assert.equal(page.replaceChildren.mock.callCount(), 0);
+  assert.equal(page.button.hidden, true);
+  assert.equal(page.status.textContent, "");
+  assert.equal(page.listeners(), 0);
+});
+
+for (const error of ["API rate limit exceeded for owner/blog", "Service unavailable"]) {
+  test("Giscus immediately offers retry on " + error, async (t) => {
+    const page = browser(t, { provider: "giscus", ...giscus });
+    page.click();
+    await page.settle();
+    page.message({ error });
+    await tick();
+    assert.equal(page.listeners(), 0);
+    assert.equal(page.status.textContent, "Failed");
+    assert.equal(page.button.disabled, false);
+    assert.equal(page.button.hidden, false);
+    assert.equal(page.button.textContent, "Retry");
+  });
+}
 
 for (const envId of [twikoo.envId, "example-123"]) {
   test("Twikoo selects the matching client for " + envId, async (t) => {

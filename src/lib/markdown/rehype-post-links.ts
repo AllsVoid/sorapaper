@@ -1,21 +1,8 @@
-import type { Nodes, Properties, Root } from "hast";
+import type { Nodes, Root } from "hast";
 import type { VFile } from "vfile";
 import { normalizeBase } from "../base-path.ts";
 import type { PostLinkRecord } from "../post-links.ts";
-
-// Footnote and citation counters restart in every Markdown file on the moments page.
-function scopeReferences(props: Properties, prefix: string) {
-  function scoped(id: string) {
-    return /^(?:user-content-fn(?:ref)?-|footnote-label$|cite:|ref:|references:title$)/.test(id) ? prefix + id : id;
-  }
-  if (typeof props.id === "string") props.id = scoped(props.id);
-  if (typeof props.href === "string" && props.href.startsWith("#")) props.href = "#" + scoped(props.href.slice(1));
-  for (const key of ["ariaDescribedBy", "aria-describedby", "ariaLabelledBy", "aria-labelledby"]) {
-    const ids = props[key];
-    if (Array.isArray(ids)) props[key] = ids.map(id => scoped(String(id)));
-    if (typeof ids === "string") props[key] = ids.split(/\s+/).map(scoped).join(" ");
-  }
-}
+import { momentPath } from "./rehype-moment-references.ts";
 
 // Run after URL rewriting and encryption, so private links never enter the public index.
 export default function rehypePostLinks({ base = "/", backlinks = true, linkPreview = false } = {}) {
@@ -23,8 +10,7 @@ export default function rehypePostLinks({ base = "/", backlinks = true, linkPrev
   const postsPath = prefix === "/" ? "/posts/" : prefix + "/posts/";
 
   return (tree: Root, file: VFile) => {
-    const moment = file.path?.replaceAll("\\", "/").match(/(?:^|\/)src\/content\/moments\/(.+)$/)?.[1];
-    const scope = moment ? "sp:moment:" + Buffer.from(moment).toString("base64url") + ":" : "";
+    const moment = momentPath(file);
     const links: PostLinkRecord[] = [];
     function visit(node: Nodes) {
       if (!("children" in node)) return;
@@ -33,7 +19,6 @@ export default function rehypePostLinks({ base = "/", backlinks = true, linkPrev
       if (props["data-encrypted-block"] || props["data-mermaid-block"] || props.dataMermaidBlock ||
           node.tagName === "code" || node.tagName === "pre") return;
 
-      if (scope) scopeReferences(props, scope);
       if (node.tagName === "a" && typeof props.href === "string") {
         const href = props.href;
         const wiki = (props["data-wiki-link"] ?? props.dataWikiLink) === "true";

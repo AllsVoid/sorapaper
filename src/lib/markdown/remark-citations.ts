@@ -4,6 +4,7 @@ import type { TextDirective } from "mdast-util-directive";
 import type { VFile } from "vfile";
 import type { LocaleCode, LocaleUiConfig } from "../../config/types.ts";
 import { referencesSchema } from "../content-schema.ts";
+import { momentPath } from "./rehype-moment-references.ts";
 import { protectedTagAfter } from "./remark-inline-text.ts";
 
 type Labels = LocaleUiConfig["citations"];
@@ -70,7 +71,10 @@ function bibliography(citations: Map<string, Citation>, labels: Labels): Bibliog
 
 const literalContexts = new Set(["heading", "footnoteDefinition", "link", "linkReference", "image", "imageReference"]);
 
-export default function remarkCitations({ labels }: { labels: Record<LocaleCode, Labels> }) {
+export default function remarkCitations({ labels, momentLocale = "en" }: {
+  labels: Record<LocaleCode, Labels>;
+  momentLocale?: LocaleCode;
+}) {
   return (tree: Root, file: VFile) => {
     const frontmatter = file.data.astro?.frontmatter;
     if (!frontmatter) file.fail("Expected Astro frontmatter for citations.");
@@ -85,7 +89,8 @@ export default function remarkCitations({ labels }: { labels: Record<LocaleCode,
     const references = new Map(parsed.data.map((reference) => [reference.id, reference]));
     const citations = new Map<string, Citation>();
     const errors: string[] = [];
-    const copy = labels[frontmatter.lang === "zh" ? "zh" : "en"];
+    const locale = frontmatter.lang ?? (momentPath(file) ? momentLocale : "en");
+    const copy = labels[locale === "zh" ? "zh" : "en"];
 
     function cite(node: TextDirective, encrypted: boolean, literal: boolean): Text | TextDirective {
       const line = node.position?.start.line;

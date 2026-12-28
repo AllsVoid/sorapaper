@@ -8,12 +8,18 @@ export function textContent(node: Nodes): string {
 
 const literalTags = ["a", "code", "kbd", "pre", "script", "style", "textarea"];
 
+export function* htmlTags(value: string) {
+  // Skip comments, CDATA and quoted attributes that contain tag-like text.
+  const pattern = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<(\/?)([a-z][\w:-]*)(?:\s(?:[^"'<>]|"[^"]*"|'[^']*')*)?\/?>/gi;
+  for (const [raw, closing, name] of value.matchAll(pattern)) {
+    if (name && !raw.endsWith("/>")) yield { raw, name: name.toLowerCase(), closing: Boolean(closing) };
+  }
+}
+
 // Inline tags surround siblings. A complete HTML block in one node must not hide later siblings.
 export function protectedTagAfter(value: string, protectedTag?: string, tags = literalTags) {
-  const tag = /^<(\/?)([a-z]+)(?:\s(?:[^"'<>]|"[^"]*"|'[^']*')*)?>$/i.exec(value);
-  if (!tag) return protectedTag;
-  const name = tag[2].toLowerCase();
-  if (!tags.includes(name)) return protectedTag;
-  if (tag[1]) return protectedTag === name ? undefined : protectedTag;
-  return protectedTag ?? name;
+  const tag = htmlTags(value).next().value;
+  if (!tag || tag.raw !== value || !tags.includes(tag.name)) return protectedTag;
+  if (tag.closing) return protectedTag === tag.name ? undefined : protectedTag;
+  return protectedTag ?? tag.name;
 }

@@ -1,12 +1,30 @@
 import type { Nodes, Root } from "hast";
 import type { VFile } from "vfile";
-import { protectedTagAfter } from "./remark-inline-text.ts";
+import { htmlTags } from "./remark-inline-text.ts";
 
 const excludedTags = ["pre", "code", "script", "style", "button", "svg", "math"];
 
 // Count visible prose after encryption. Never fall back to a post's raw Markdown.
 export function publicWordCount(node: Nodes): number {
+  return countWords(node, []);
+}
+
+function countWords(node: Nodes, excluded: string[]): number {
+  // Raw tags can span several nodes, including paragraphs nested between them.
+  if (node.type === "raw") {
+    for (const { name, closing } of htmlTags(node.value)) {
+      if (!excludedTags.includes(name)) continue;
+      const parent = excluded.at(-1);
+      if (closing) {
+        if (parent === name) excluded.pop();
+      } else if (parent !== "script" && parent !== "style") {
+        excluded.push(name);
+      }
+    }
+    return 0;
+  }
   if (node.type === "text") {
+    if (excluded.length) return 0;
     return node.value.replace(/\p{Script=Han}/gu, " $& ").match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
   }
   if (!("children" in node)) return 0;
@@ -20,11 +38,7 @@ export function publicWordCount(node: Nodes): number {
       || (Array.isArray(props.className) && (props.className.includes("katex") || props.className.includes("code-window")))) return 0;
   }
   let words = 0;
-  let protectedTag: string | undefined;
-  for (const child of node.children) {
-    if (child.type === "raw") protectedTag = protectedTagAfter(child.value, protectedTag, excludedTags);
-    else if (!protectedTag) words += publicWordCount(child);
-  }
+  for (const child of node.children) words += countWords(child, excluded);
   return words;
 }
 

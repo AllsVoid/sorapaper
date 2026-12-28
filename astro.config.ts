@@ -18,6 +18,7 @@ import rehypeImageDimensions from "./src/lib/markdown/rehype-image-dimensions.ts
 import rehypeEncrypted from "./src/lib/markdown/rehype-encrypted.ts";
 import remarkWikiLinks from "./src/lib/markdown/remark-wiki-links.ts";
 import remarkCitations from "./src/lib/markdown/remark-citations.ts";
+import rehypeMomentReferences from "./src/lib/markdown/rehype-moment-references.ts";
 import rehypePostLinks from "./src/lib/markdown/rehype-post-links.ts";
 import rehypeWordCount from "./src/lib/markdown/rehype-word-count.ts";
 import { themeConfig } from "./src/config/theme.ts";
@@ -33,12 +34,12 @@ const processor = unified({
   remarkPlugins: [
     remarkMath, remarkGfm, remarkDirective, remarkEncrypted, remarkCallouts, remarkMediaEmbeds, remarkMermaid,
     ...(article.wikiLinks ? [remarkWikiLinks] : []),
-    [remarkCitations, { labels }]
+    [remarkCitations, { labels, momentLocale: site.defaultLocale }]
   ],
   rehypePlugins: [
     rehypeKatex, [rehypeCodeBlockFrames, codeBlocks], [rehypeBasePaths, { base, publicDir }],
     [rehypeImageDimensions, { base, publicDir }],
-    rehypeEncrypted,
+    rehypeMomentReferences, rehypeEncrypted,
     ...(themeConfig.space.stats ? [rehypeWordCount] : []),
     [rehypePostLinks, { base, backlinks: article.backlinks, linkPreview: article.linkPreview }]
   ]

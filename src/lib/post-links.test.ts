@@ -56,6 +56,21 @@ test("link index keeps the first mention per post, preserves anchors and separat
   }
 });
 
+test("moment references leave ordinary heading anchors intact and use the default locale", async () => {
+  const processor = await createMarkdownProcessor({ ...options, syntaxHighlight: false });
+  const { code } = await processor.render([
+    "[Jump](#footnote-label) [More](#user-content-fn-example)", "",
+    "## Footnote Label", "", "## User Content Fn Example", "", ":cite[example]"
+  ].join("\n"), {
+    fileURL: pathToFileURL("src/content/moments/anchors.md"),
+    frontmatter: { references: [{ id: "example", title: "Test", url: "https://example.org" }] }
+  });
+  for (const id of ["footnote-label", "user-content-fn-example"]) {
+    assert.ok(code.includes(`href="#${id}"`) && code.includes(`id="${id}"`), code);
+  }
+  assert.match(code, /id="sp:moment:[^"]+:references:title"[^>]*>参考资料</);
+});
+
 test("moments validate Wiki headings without sharing article IDs, backlinks or previews", async () => {
   const processor = await createMarkdownProcessor({ ...options, syntaxHighlight: false });
   const { code, metadata } = await processor.render("[[target#ok]] [[target#missing]] [plain](/posts/target/)", {

@@ -30,7 +30,7 @@ test("stats count mixed public prose after encryption and exclude code and diagr
   assert.equal(metadata.frontmatter.sorapaperWords, 5);
 });
 
-test("Markdown and MDX stats skip inline and nested code but count link text and following prose", async () => {
+test("Markdown and MDX stats skip code and graphics but count link text and following prose", async () => {
   const mdx = await unified({
     remarkPlugins: [remarkDirective, remarkEncrypted],
     rehypePlugins: [rehypeEncrypted, rehypeWordCount]
@@ -39,8 +39,13 @@ test("Markdown and MDX stats skip inline and nested code but count link text and
     ["Intro `ignore this code`.", 1],
     ["Intro <code>ignore this code</code>.", 1],
     ['Intro <code class="ts">ignore **this** code</code> after.', 2],
+    ["Intro <code>ignore <code>more</code> still hidden</code> after", 2],
     ['[Read this](/posts/) <a href="/">link <code>skip</code> label</a>.', 4],
     ["Intro\n\n<pre>\n  <code>ignore this code</code>\n  also ignored\n</pre>\n\nAfter", 2],
+    ["Intro\n\n<svg />\n\nafter\n\nmore and more", 5],
+    ['Intro <svg aria-label="a > b" /> [Read this](/posts/) after.', 4],
+    ["Intro\n\n<svg>\n\n<g>\n<svg />\n</g>\n</svg>\n\nafter", 2],
+    ["Intro\n\n<svg>\n\n<text>hidden</text>\n</svg>\n\n[Read this](/posts/) after", 4],
     ['Public\n\n:::encrypted{password="test-password"}\nPrivate words\n:::', 1]
   ] as const) {
     const { metadata } = await processor.render(source);
@@ -49,6 +54,14 @@ test("Markdown and MDX stats skip inline and nested code but count link text and
     await mdx.process(source, "post.mdx", frontmatter);
     assert.equal(frontmatter.sorapaperWords, expected, "MDX: " + source);
   }
+});
+
+test("tag-like text in raw HTML does not hide subsequent Markdown", async () => {
+  const { metadata } = await processor.render([
+    "Intro", "<!-- <svg> -->", '<script>const example = "<code>";</script>',
+    '<div title="<pre>"></div>', "[Read this](/posts/) after"
+  ].join("\n\n"));
+  assert.equal(metadata.frontmatter.sorapaperWords, 4);
 });
 
 test("moment links keep their destinations without article backlink IDs", () => {

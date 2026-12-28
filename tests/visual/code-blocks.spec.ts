@@ -21,7 +21,9 @@ test.beforeAll(async () => {
   mkdirSync(join(site, "src/content/moments"), { recursive: true });
   writeFileSync(join(site, "src/content/moments/code.md"), [
     "---", "date: 2026-01-01", "---", "~~~ts", "const visible = 1;", "~~~", "",
-    ':::encrypted{password="demo"}', "~~~ts", "const hidden = 2;", "~~~", ":::"
+    "[Jump](#footnote-label)", "", "## Footnote Label", "",
+    ':::encrypted{password="demo"}', "~~~ts", "const hidden = 2;", "~~~", "",
+    "Private note[^1]", ":::", "", "[^1]: Public definition"
   ].join("\n"));
   await build({ root: site, logLevel: "error" });
   server = await preview({ root: site, server: { host: "127.0.0.1", port: 0 } });
@@ -30,6 +32,19 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await server?.stop();
   if (site) rmSync(site, { recursive: true, force: true, maxRetries: 3 });
+});
+
+test("moment heading and footnote links reach their own targets after unlock", async ({ page }) => {
+  await page.goto(`http://127.0.0.1:${server.port}/moments/`);
+  await page.getByRole("link", { name: "Jump" }).click();
+  await expect(page.locator(":target")).toHaveText("Footnote Label");
+  await expect(page.locator("[data-footnote-ref]")).toHaveCount(0);
+  await page.locator("[data-encrypted-password]").fill("demo");
+  await page.locator("[data-encrypted-form] button").click();
+  await page.locator("[data-footnote-ref]").click();
+  await expect(page.locator(":target")).toContainText("Public definition");
+  await page.locator("[data-footnote-backref]").click();
+  await expect(page.locator("[data-footnote-ref]:target")).toHaveCount(1);
 });
 
 async function checkControls(block: Locator) {
