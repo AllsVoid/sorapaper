@@ -37,7 +37,9 @@ pnpm run build
 pnpm run preview
 ```
 
-依赖使用固定版本，提交 `pnpm-lock.yaml`。日常写作见[写作指南](writing.md)。项目自检要用 `pnpm run doctor`，避免与 pnpm 自带的诊断命令混淆。
+依赖使用固定版本，提交 `pnpm-lock.yaml`。项目自检要用 `pnpm run doctor`，避免与 pnpm 自带的诊断命令混淆。
+
+中英文 README 介绍主题和上手流程。用户操作详见[主题配置](configuration.md)、[写作指南](writing.md)和[部署与升级](deployment.md)。修改指南时同步更新对应的 `.en.md` 文件。
 
 ### TypeScript 与 JavaScript
 
@@ -66,7 +68,11 @@ pnpm run preview
 ├─ sorapaper.ts
 ├─ tsconfig.json
 ├─ README.md
+├─ README.zh-CN.md
 ├─ docs/
+│  ├─ configuration.md / configuration.en.md
+│  ├─ writing.md / writing.en.md
+│  ├─ deployment.md / deployment.en.md
 │  ├─ design-handoff.md
 │  └─ development-guide.md
 ├─ scripts/  # new.ts、doctor.ts 和 npm-package-lock.mjs

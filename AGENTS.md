@@ -94,7 +94,8 @@ Read only the files relevant to the current task, but inspect existing implement
 | Reusable components | `src/components/` |
 | Global tokens and Markdown styles | `src/styles/global.css`, `src/styles/citations.css` |
 | Social SVG icons | `public/assets/social/` |
-| User documentation | `README.md` |
+| Product overview and quick start | `README.md`, `README.zh-CN.md` |
+| Configuration, writing, deployment and upgrades | `docs/configuration.md`, `docs/writing.md`, `docs/deployment.md` and their `.en.md` counterparts |
 | Architecture and contributor guidance | `docs/development-guide.md` |
 | Visual acceptance rules | `docs/design-handoff.md` |
 
@@ -368,7 +369,7 @@ Do not manually edit generated files such as:
 
 ## 11. Documentation Rules
 
-Update `README.md` when users need to know about:
+Keep both READMEs focused on the product overview and quick start. Update the relevant Chinese and English guides in `docs/` alongside the README links when users need to know about the following topics.
 
 - setup;
 - commands;

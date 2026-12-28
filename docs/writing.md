@@ -1,12 +1,16 @@
 # SoraPaper 写作指南
 
+[SoraPaper](../README.zh-CN.md) · [English](writing.en.md)
+
+[草稿](#从草稿开始) · [系列](#为读者安排阅读顺序) · [链接与引用](#链接文章与引用资料) · [教程排版](#步骤与文件树) · [扩展示例](#markdown-扩展示例)
+
 ## 从草稿开始
 
 ```bash
 pnpm run new post "雨天的街道" --lang zh --slug notes/rain
 ```
 
-这个命令创建 `src/content/blog/notes/rain.md`。省略语言时使用站点默认语言，省略 slug 时根据标题生成文件名。命令会保留现有文件。手写文章也可以用 `.mdx`。
+这个命令创建 `src/content/blog/notes/rain.md`。省略语言时使用站点默认语言，省略 slug 时根据标题生成文件名。命令会保留现有文件。手写文章也可以用 `.mdx`。建议显式填写 `lang`，旧文章省略时按英文处理。
 
 在文件开头补全文章信息。以下示例中，正文和图片路径可直接替换。
 
@@ -34,9 +38,10 @@ draft: true
 
 ## 为读者安排阅读顺序
 
-- 每篇文章有一个 `category`，还可以有多个 `tags`。在 `/categories/` 按分类浏览，在 `/tags/` 查找具体主题。避免使用会产生同一路径的不同名字，例如 `C#` 和 `C++`。
+- 每篇文章有一个 `category`，还可以有多个 `tags`。省略 `category` 时归入 `Notes`，填空字符串可取消分类。在 `/categories/` 按分类浏览，在 `/tags/` 查找具体主题。避免使用会产生同一路径的不同名字，例如 `C#` 和 `C++`。
 - 连载文章使用相同的 `series`，从 `seriesOrder: 1` 开始排序。若计划写四篇，可在一篇公开文章中填 `seriesTotal: 4`，写作统计就会显示已发布篇数和目标。每种语言分别设置，总数不能小于已发布篇数。仅需突出某篇文章时，使用 `pinned: true`。
-- 修改旧文后填写 `updatedDate`。更新日期晚于发布日期时，文章可以进入首页的最近更新列表。日期按 UTC 显示和归档。
+- 首页默认每页 6 篇，第二页从 `/page/2/` 开始。归档默认展示时间线，`/archive/#series` 可直接打开系列视图，旧链接 `/series/` 仍可用。视图名称由 `ui.<locale>.pages.timeline` 和 `ui.<locale>.nav.series` 控制。
+- 修改旧文后填写 `updatedDate`。更新日期晚于发布日期时，文章可以进入首页的最近更新列表（最多 3 篇）。日期按 UTC 显示和归档。
 - 省略 `related` 时，主题按系列、共同标签与分类推荐同语言文章。若想自己挑选，可用 `related: ["notes/rain", "notes/night"]`。填写目标文章的 slug，省略 `/posts/` 前缀、末尾斜杠和文件扩展名。最多显示三篇，`related: []` 关闭推荐。
 
 译文使用相同的 `translationKey` 和不同的 slug。比如英文版可用 `lang: en`、`translationKey: rain` 和 `slug: notes/rain-en`。每个翻译键在同一种语言里只能发布一次。
@@ -53,7 +58,7 @@ revisions:
     summary: 更正镜头型号。
 ```
 
-记录默认折叠在文末，最新的排在最前面，同日记录保留书写顺序。最新修订晚于发布日期时，会自动更新文章日期。如另有更晚的 `updatedDate`，以它为准。没有记录的旧文章仍然只使用 `updatedDate`。
+记录默认折叠在文末，最新的排在最前面，同日记录保留书写顺序。最新修订晚于发布日期时，会自动更新文章日期。如另有更晚的 `updatedDate`，以它为准。没有记录的旧文章仍然只使用 `updatedDate`。首页最近更新和 Open Graph 使用更新日期，RSS 保留发布日期。
 
 ## 步骤与文件树
 
@@ -97,6 +102,17 @@ references:
 
 每条资料需要独立的 `id`、`title` 和 HTTP(S) 格式的 `url`，还可以填写 `author` 和 `year`。正文按首次引用顺序编号，多次引用同一资料使用同一编号。文末的参考资料附有返回正文引用位置的链接。请在加密块中使用普通文字或行内链接。
 
+## 图表
+
+Mermaid 只在包含图表的文章中加载，图表接近视口时才渲染。渲染失败时保留源码，宽图可横向滚动或放大查看。
+
+```md
+:::mermaid[发布流程]
+flowchart LR
+  草稿 --> 构建 --> 发布
+:::
+```
+
 ## Markdown 扩展示例
 
 > [!TIP]
@@ -105,11 +121,13 @@ references:
 | 需要的内容 | 示例文件 |
 |---|---|
 | 引语、提示、折叠、标签页、局部加密、Wiki 链接、参考资料 | [内容块](../src/content/blog/markdown-extended-preview.md) |
-| 代码高亮、公式、Mermaid | [代码和公式](../src/content/blog/markdown-extended-code.md) |
-| 画廊和实况照片 | [图片](../src/content/blog/markdown-extended-images.md) |
+| Shiki 代码窗口、公式、脚注、Mermaid | [代码和公式](../src/content/blog/markdown-extended-code.md) |
+| 响应式图片、题注、来源、画廊和实况照片 | [图片](../src/content/blog/markdown-extended-images.md) |
 | 音乐和视频嵌入 | [媒体](../src/content/blog/markdown-extended-media.md) |
 
-私密内容不要把口令写在文章里。构建环境可为下例设置 `SORAPAPER_ENCRYPTION_KEY_DIARY`，公开标题和提示保持简短。源文件仍包含原文，请留意仓库访问权限。
+## 加密内容
+
+旧版 MDX 用户请先阅读[升级提醒](deployment.md#安全更新)。私密内容不要把口令写在文章里。构建环境可为下例设置 `SORAPAPER_ENCRYPTION_KEY_DIARY`，公开标题和提示保持简短。源文件仍包含原文，请留意仓库访问权限。
 
 ```markdown
 :::encrypted[私人笔记]{key="diary"}
@@ -127,6 +145,6 @@ pnpm run build
 pnpm run preview
 ```
 
-`pnpm run doctor` 会检查文章字段、重复网址、译文关系、站内链接、公开资源和加密配置。错误会让命令以非零状态退出。警告可逐项核对，例如模板中的示例域名与演示口令。自检不联网验证外部链接，不运行 MDX 组件，也不检查加密正文内部的链接。
+请保留 `pnpm run doctor` 中的 `run`，以免调用 pnpm 自带的环境诊断。该命令会检查文章字段、重复网址、译文关系、站内链接、公开资源和加密配置。错误会让命令以非零状态退出。警告可逐项核对，例如模板中的示例域名与演示口令。自检不联网验证外部链接，不运行 MDX 组件，也不检查加密正文内部的链接。
 
-打开预览页，检查两种语言的列表、译文跳转、封面和搜索结果。Pagefind 使用生产构建生成的索引。确认无误后部署 `dist/`。
+打开预览页，检查两种语言的列表、译文跳转、封面和搜索结果。Pagefind 使用生产构建生成的索引。分享面板支持复制链接、系统分享、下载 SVG 和 PNG 格式的 Open Graph 卡片，以及微信二维码。确认无误后[部署 `dist/`](deployment.md#部署)。
