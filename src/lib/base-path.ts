@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { navRoutes, spacePages } from "../config/types.ts";
+import { getRouteData } from "./site-routes.ts";
 
 export function normalizeBase(base = "/") {
   return "/" + base.trim().replace(/^\/+|\/+$/g, "");
@@ -10,7 +11,11 @@ export function normalizeBase(base = "/") {
 export function withBasePath(path: string, base: string) {
   if (!path.startsWith("/") || path.startsWith("//")) return path;
   const prefix = normalizeBase(base);
-  if (prefix === "/" || (path.startsWith(prefix) && /^[/?#]|^$/.test(path.slice(prefix.length)))) return path;
+  if (prefix === "/") return path;
+  const encoded = new URL(prefix, "https://sorapaper.local").pathname;
+  for (const candidate of [prefix, encoded]) {
+    if (path.startsWith(candidate) && /^[/?#]|^$/.test(path.slice(candidate.length))) return path;
+  }
   return prefix + path;
 }
 
@@ -24,15 +29,33 @@ function isRoute(path: string) {
     /^\/(?:posts\/[^.]+|(?:tags|categories|series|photos)\/[^/.]+|page\/\d+)\/?$/.test(path);
 }
 
-// An authored /tags/design/ may be a site route even when hosted at /tags.
-// Keep already prefixed routes and downloads unless the original names a local file.
-export function authoredPath(value: string, base: string, publicDir = "public") {
+// Resolve ambiguous links lazily, sharing a route snapshot only within a production build.
+export function createPathResolver(base: string, publicDir = "public", routes?: ReadonlySet<string>) {
+  function published() {
+    if (routes) return routes;
+    const current = getRouteData(resolve(publicDir, "..")).routes;
+    if (process.env.NODE_ENV === "production") routes = current;
+    return current;
+  }
+  return (value = "/") => authoredPath(value, base, publicDir, published);
+}
+
+// An authored /tags/about/ may be a real tag or the already prefixed About page.
+export function authoredPath(value: string, base: string, publicDir = "public", published?: () => ReadonlySet<string>) {
   const prefix = normalizeBase(base);
   const url = withBasePath(value, prefix);
   if (prefix === "/" || url !== value || !value.startsWith(prefix + "/")) return url;
   const path = value.split(/[?#]/, 1)[0];
   const stripped = path.slice(prefix.length);
-  if (isRoute(path) && (stripped === "/" || !isRoute(stripped))) return prefix + value;
+  if (isRoute(path)) {
+    if (stripped === "/" || !isRoute(stripped)) return prefix + value;
+    if (prefix === "/posts") {
+      if (!stripped.startsWith("/posts/")) return prefix + value;
+    } else {
+      const available = published?.() ?? getRouteData(resolve(publicDir, "..")).routes;
+      if (available.has(path.replace(/\/$/, "")) || !available.has(stripped.replace(/\/$/, ""))) return prefix + value;
+    }
+  }
   try {
     const file = decodeURIComponent(path);
     if (!/[:\\\0]/.test(file) && !file.split("/").includes("..") &&

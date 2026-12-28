@@ -1,6 +1,6 @@
 import type { Nodes } from "hast";
 import type { MdxJsxTextElement } from "mdast-util-mdx-jsx";
-import { authoredPath, normalizeBase } from "../base-path.ts";
+import { createPathResolver, normalizeBase } from "../base-path.ts";
 
 const pathAttributes = new Map([
   ["a", ["href"]],
@@ -17,21 +17,22 @@ export function staticMdxPath(node: Pick<MdxJsxTextElement, "name" | "attributes
   if (typeof attribute?.value === "string") return attribute;
 }
 
-export default function rehypeBasePaths({ base = "/" } = {}) {
+export default function rehypeBasePaths({ base = "/", publicDir = "public" } = {}) {
   const prefix = normalizeBase(base);
   if (prefix === "/") return;
+  const resolvePath = createPathResolver(prefix, publicDir);
 
   function visit(node: Nodes) {
     if ("attributes" in node) {
       const attr = staticMdxPath(node);
-      if (typeof attr?.value === "string") attr.value = authoredPath(attr.value, prefix);
+      if (typeof attr?.value === "string") attr.value = resolvePath(attr.value);
     }
     if (node.type === "element") {
       for (const name of pathAttributes.get(node.tagName) ?? []) {
         const value = node.properties[name];
         if (typeof value !== "string") continue;
         const wiki = name === "href" && (node.properties["data-wiki-link"] ?? node.properties.dataWikiLink) === "true";
-        node.properties[name] = wiki && value.startsWith("/posts/") ? prefix + value : authoredPath(value, prefix);
+        node.properties[name] = wiki && value.startsWith("/posts/") ? prefix + value : resolvePath(value);
       }
     }
     if ("children" in node) node.children.forEach(visit);

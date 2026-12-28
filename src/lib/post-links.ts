@@ -33,10 +33,9 @@ function resolveTarget(href: string, source: string, directory: string) {
   const origin = "https://sorapaper.local";
   try {
     const url = new URL(href, origin + directory + source + "/");
-    const path = decodeURIComponent(url.pathname);
-    if (url.origin !== origin || !path.startsWith(directory)) return;
+    if (url.origin !== origin || !url.pathname.startsWith(directory)) return;
     return {
-      slug: path.slice(directory.length).replace(/\/$/, ""),
+      slug: decodeURIComponent(url.pathname.slice(directory.length)).replace(/\/$/, ""),
       hash: url.hash,
       heading: decodeURIComponent(url.hash.slice(1))
     };
@@ -46,7 +45,7 @@ function resolveTarget(href: string, source: string, directory: string) {
 }
 
 export function indexPostLinks(documents: LinkDocument[], base = "/") {
-  const directory = normalizeBase(base).replace(/\/$/, "") + "/posts/";
+  const directory = new URL(normalizeBase(base).replace(/\/$/, "") + "/posts/", "https://sorapaper.local").pathname;
   const links = new Map<string, PostLinks>();
   const published = new Map<string, { post: BlogPost; headings: LinkDocument["headings"] }>();
   const errors: string[] = [];

@@ -33,9 +33,11 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   }
   function configure(base: string) {
     writeFileSync(join(site, "sorapaper.ts"), `export default {
-      site: { base: "${base}" }, space: { projects: true, stats: true, photos: true, moments: true },
+      site: { base: "${base}" }, space: { projects: true, stats: true, photos: ${base !== "/tags"}, moments: true },
       footer: { icp: {}, publicSecurity: { number: "IncompleteRecord" } },
-      author: { links: [{ label: "Feed", href: "/rss.xml" }, { label: "Mail", href: "mailto:test@example.org" }] }
+      author: { links: [{ label: "Feed", href: "/rss.xml" }, { label: "Mail", href: "mailto:test@example.org" },
+        ${base === "/tags" ? '{ label: "Photos", href: "/tags/photos/" }, { label: "About", href: "/tags/about/" }' : ""}
+      ] }
     };`);
   }
   configure("/tags");
@@ -65,7 +67,10 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   }
 
   writeFileSync(project, "---\nname: RemovedProject\ndescription: Test\n---\n");
-  post("earlier.md", "slug: rain\ntags: [Design]", '## Start\n\n[Design](/tags/design/)\n\n:::encrypted{key="rotation"}\nPrivateMarkdown\n:::');
+  post("earlier.md", "slug: rain\ntags: [Design, About, Photos]", [
+    "## Start", "", "[Design](/tags/design/) [About](/tags/about/) [Photos](/tags/photos/)", "",
+    ':::encrypted{key="rotation"}', "PrivateMarkdown", ":::"
+  ].join("\n"));
   const moment = (lang: string) => join(site, "src/content/moments", lang + ".md");
   const unfinished = ':::encrypted{key="draft-unavailable"}\nDraftContentOnly\n:::';
   post("pending.md", "draft: true", unfinished);
@@ -84,6 +89,7 @@ test("successive Astro builds publish only the current, valid content", (t) => {
     "[[rain]]", "", '<a href="/tags/design/">Read</a>', "", '<img src="/photos/sky.svg" alt="Demo" />', "",
     ':::encrypted{password="InlineFixtureKey"}', "PrivateMdx [link](/posts/private-target/)", ":::"
   ].join("\n"));
+  doctor();
   astro("sync");
   astro("build", "rotation-A");
   assert.ok(!existsSync(join(dist, "posts/pending/index.html")));
@@ -97,6 +103,12 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.match(output("index.html"), /href="mailto:test@example.org"/);
   assert.match(output("posts/rain/index.html"), /href="\/tags\/tags\/design\/">Design<\/a>/);
   assert.ok(existsSync(join(dist, "tags/design/index.html")));
+  for (const tag of ["About", "Photos"]) {
+    const path = "tags/" + tag.toLowerCase() + "/";
+    assert.ok(output("index.html").includes(`href="/tags/${path}" aria-label="${tag}"`));
+    assert.ok(output("posts/rain/index.html").includes(`href="/tags/${path}">${tag}</a>`));
+    assert.match(output(path + "index.html"), /\/tags\/posts\/rain\//);
+  }
   const mdx = output("posts/sample/index.html");
   assert.match(mdx, /href="\/tags\/posts\/rain\/"/);
   assert.match(mdx, /href="\/tags\/tags\/design\/">Read<\/a>/);
@@ -151,9 +163,40 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.doesNotMatch(output("index.html") + output("rss.xml"), /BuildFixture/);
   assert.doesNotMatch(output("projects/index.html"), /RemovedProject/);
 
+  function doctor() {
+    const result = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/doctor.ts"], {
+      cwd: site, encoding: "utf8", env: { ...process.env, SORAPAPER_ENCRYPTION_KEY_ROTATION: "rotation-A" }
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  }
   configure("/photos");
-  const doctor = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/doctor.ts"], { cwd: site, encoding: "utf8" });
-  assert.equal(doctor.status, 0, doctor.stdout + doctor.stderr);
+  doctor();
   astro("build");
   assert.match(output("photos/index.html"), /src="\/photos\/photos\/sky.svg"[^>]*width="640" height="360"/);
+
+  cpSync(join(root, "public/covers/sky.svg"), join(site, "public/posts/sky.svg"));
+  post("about.md", "tags: [Design]", "AboutPostTarget");
+  post("nested.md", "slug: tags/design", "NestedPostTarget");
+  post("source.md", "cover: { src: /posts/sky.svg, alt: Sky }\nogImage: /posts/sky.svg",
+    "[AboutPost](/posts/about/) [Nested](/posts/tags/design/) [[about]] ![Sky](/posts/sky.svg)");
+  configure("/posts");
+  doctor();
+  astro("build");
+  const source = output("posts/source/index.html");
+  assert.match(source, /href="\/posts\/posts\/about\/"[^>]*data-post-link="1"[^>]*>AboutPost<\/a>/);
+  assert.match(source, /href="\/posts\/posts\/tags\/design\/"[^>]*data-post-link="2"[^>]*>Nested<\/a>/);
+  assert.match(source, /data-post-preview="1 3"/);
+  assert.match(output("posts/about/index.html"), /AboutPostTarget[\s\S]*href="\/posts\/posts\/source\/#sp%3Amention%3A1"/);
+  assert.match(output("posts/tags/design/index.html"), /NestedPostTarget[\s\S]*href="\/posts\/posts\/source\/#sp%3Amention%3A2"/);
+  const image = "https://example.com/posts/posts/sky.svg";
+  assert.ok(source.includes(`property="og:image" content="${image}"`));
+  assert.ok(source.includes("pic=" + encodeURIComponent(image)));
+  assert.ok(output("og/posts/source.svg").includes(`<image href="${image}"`));
+
+  for (const base of ["/博客", "/with space", "/with%20space"]) {
+    configure(base);
+    post("local.md", "cover: { src: /posts/sky.svg, alt: Sky }",
+      `[About](/about/) [Design](/tags/design/) ![Sky](/posts/sky.svg) [Prefixed](${encodeURI(decodeURI(base))}/about/)`);
+    doctor();
+  }
 });

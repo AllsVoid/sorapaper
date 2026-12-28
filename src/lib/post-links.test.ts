@@ -32,7 +32,7 @@ async function scenario({ base = "/", backlinks = true, linkPreview = false, mdx
 }
 
 test("link index keeps the first mention per post, preserves anchors and separates explicit translations", async () => {
-  for (const base of ["/", "/garden", "/posts"]) {
+  for (const base of ["/", "/garden", "/posts", "/博客", "/site name", "/site%20name"]) {
     const { add, index } = await scenario({ base });
     const code = await add("source", "[[目录/目标#小节|标题]] [again](/posts/目录/目标/) [[source]] [other](../other/)");
     await add("target", "## 小节", { slug: "目录/目标", translationKey: "pair" });

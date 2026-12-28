@@ -4,7 +4,7 @@ import { getUi } from "@/i18n/ui";
 import type { Locale } from "@/i18n/config";
 import type { BlogPost } from "@/lib/posts";
 import { getPostHref, getPostOgImageHref, getPostOgImagePngHref, getPostSummary, getPostSlug } from "@/lib/posts";
-import { absoluteUrl } from "@/lib/paths";
+import { absoluteUrl, withBase } from "@/lib/paths";
 
 interface Props {
   post: BlogPost;
@@ -16,7 +16,7 @@ const t = getUi(locale).article;
 const svgPath = getPostOgImageHref(post);
 const pngPath = getPostOgImagePngHref(post);
 const postUrl = absoluteUrl(getPostHref(post));
-const shareImageUrl = absoluteUrl(post.data.ogImage ?? pngPath);
+const shareImageUrl = absoluteUrl(post.data.ogImage ? withBase(post.data.ogImage) : pngPath);
 const shareText = `${post.data.title} · ${themeConfig.name}`;
 const shareSummary = getPostSummary(post);
 const fileName = `sorapaper-${getPostSlug(post)}`;

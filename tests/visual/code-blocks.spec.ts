@@ -1,0 +1,75 @@
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { expect, test, type Locator } from "@playwright/test";
+import { build, preview } from "astro";
+
+let site: string;
+let server: Awaited<ReturnType<typeof preview>>;
+
+// The demo moments have no code. Build a real encrypted moment without changing the demo.
+test.beforeAll(async () => {
+  const root = resolve(import.meta.dirname, "../..");
+  mkdirSync(join(root, "tmp"), { recursive: true });
+  site = mkdtempSync(join(root, "tmp/visual-code-"));
+  for (const path of ["astro.config.ts", "package.json", "tsconfig.json", "src"]) {
+    cpSync(join(root, path), join(site, path), {
+      recursive: true,
+      filter: file => file !== join(root, "src/content") && !file.endsWith(".test.ts")
+    });
+  }
+  writeFileSync(join(site, "sorapaper.ts"), "export default { space: { moments: true } };");
+  mkdirSync(join(site, "src/content/moments"), { recursive: true });
+  writeFileSync(join(site, "src/content/moments/code.md"), [
+    "---", "date: 2026-01-01", "---", "~~~ts", "const visible = 1;", "~~~", "",
+    ':::encrypted{password="demo"}', "~~~ts", "const hidden = 2;", "~~~", ":::"
+  ].join("\n"));
+  await build({ root: site, logLevel: "error" });
+  server = await preview({ root: site, server: { host: "127.0.0.1", port: 0 } });
+});
+
+test.afterAll(async () => {
+  await server?.stop();
+  if (site) rmSync(site, { recursive: true, force: true, maxRetries: 3 });
+});
+
+async function checkControls(block: Locator) {
+  const width = () => block.evaluate(node => node.getBoundingClientRect().width);
+  const original = await width();
+  const toggle = block.locator("[data-code-expand]");
+  await toggle.click();
+  await expect.poll(width).toBeGreaterThan(original);
+  const copy = block.locator("[data-code-copy]");
+  await copy.click();
+  await expect(block.page().locator("body")).toHaveAttribute("data-clipboard", (await copy.getAttribute("data-code"))!);
+  expect(await block.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    const card = node.closest(".space-card, .article-content.glass")!.getBoundingClientRect();
+    return box.left >= card.left && box.right <= card.right;
+  })).toBe(true);
+  await toggle.click();
+  await expect.poll(width).toBe(original);
+}
+
+for (const width of [375, 1440, 1920, 2560]) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`${width} ${colorScheme} article and moment code controls`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme });
+      await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
+        value: { writeText(text: string) { document.body.dataset.clipboard = text; } }
+      }));
+      await page.goto("/posts/markdown-extended-code/");
+      const blocks = page.locator("[data-code-block]");
+      await checkControls(blocks.first());
+
+      await page.goto(`http://127.0.0.1:${server.port}/moments/`);
+      await expect(blocks).toHaveCount(1);
+      await checkControls(blocks.first());
+      await page.locator("[data-encrypted-password]").fill("demo");
+      await page.locator("[data-encrypted-form] button").click();
+      await expect(blocks).toHaveCount(2);
+      await checkControls(blocks.last());
+      expect(await page.pageErrors()).toEqual([]);
+    });
+  }
+}

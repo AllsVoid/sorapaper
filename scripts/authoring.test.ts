@@ -187,7 +187,12 @@ test("doctor warns on unfinished draft bodies but still rejects invalid frontmat
 
 test("doctor checks literal native MDX URLs without evaluating expressions or exposing private links", async (t) => {
   const root = fixture(t);
+  writeFileSync(join(root, "src/content/blog/relative.svg"), "<svg/>");
+  mkdirSync(join(root, "public/posts/links"), { recursive: true });
+  writeFileSync(join(root, "public/posts/links/public.svg"), "<svg/>");
   post(root, "links.mdx", "", [
+    '![Bundled](./relative.svg)', "", '<img src="./relative.svg" alt="Missing" />', "",
+    '<img src="./public.svg" alt="Published" />', "",
     '<img src="/missing-mdx.jpg" alt="Demo" />', "",
     'Read <a href="/missing-page/">missing</a> or <a href="/archive/">archive</a>.', "",
     '<Photo src="/component.jpg" />', "", '<img src={getSource()} />', "",
@@ -196,6 +201,7 @@ test("doctor checks literal native MDX URLs without evaluating expressions or ex
   ].join("\n"));
   const { errors } = await diagnose(root);
   assert.deepEqual(errors.filter(error => error.startsWith("links.mdx:")), [
+    "links.mdx: missing local asset ./relative.svg",
     "links.mdx: missing local asset /missing-mdx.jpg", "links.mdx: missing local link /missing-page/"
   ]);
 });

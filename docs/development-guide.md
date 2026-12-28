@@ -147,7 +147,9 @@ flowchart TD
 
 路由本身保持无可见语言前缀。部署到子目录时，通过 `sorapaper.ts` 的 `site.base` 和 Astro `base` 输出到类似 `/repo-name/` 的路径。新增内部路由用 `routePath()` 或 `localizePath()`，输入不带部署前缀的站内路径。即使部署目录与路由同名也要保留两段。用户填写的资源和已带前缀的路径用 `withBase()`，生成绝对地址用 `absoluteUrl()`。Markdown 中的站内资源由 `rehype-base-paths.ts` 在加密前处理。
 
-正文链接、侧栏作者链接和资源路径由 `authoredPath()` 区分路由与部署前缀。例如部署在 `/tags` 时，正文的 `/tags/design/` 会指向 `/tags/tags/design/`。若去掉前缀后仍符合站内路由格式，优先保留已带前缀的地址。资源与部署目录同名时先检查完整路径在 `public/` 下是否有对应文件。MDX 的原生 `a` 和 `img` 只处理静态字符串属性，自检不会执行表达式。
+正文和侧栏作者链接由 `authoredPath()` 处理。部署在 `/posts` 时，`/posts/about/` 优先指向文章，输出 `/posts/posts/about/`。其他同名路径有歧义时，构建和自检共用 `src/lib/site-routes.ts` 的公开路由表。例如部署在 `/tags` 时，若有 About 标签，`/tags/about/` 会指向该标签，否则保留为已带前缀的关于页地址。资源与部署目录同名时先检查完整路径在 `public/` 下是否有对应文件，分享图和封面使用相同规则。
+
+自检在 URL 序列化后按路径段匹配部署目录，再解码目录内的路径。MDX 的原生 `a` 和 `img` 只处理静态字符串属性，自检不会执行表达式。原生 `img` 的相对地址按发布后的页面位置检查，只有 Markdown 图片允许回查内容目录。
 
 SEO 输出集中在 `src/layouts/BaseLayout.astro`：普通页面输出 canonical、Open Graph、Twitter Card 和默认分享图；文章页通过 `PostLayout.astro` 传入 article metadata，输出 `og:type=article`、发布时间、更新时间、标签和基于 `translationKey` 的 `hreflang` alternate links。RSS、Pagefind 搜索资产和 sitemap 使用 clean routes，并通过路径工具补齐 base path。
 

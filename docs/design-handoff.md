@@ -118,6 +118,7 @@ Localized UI lives on clean routes without `/zh` or `/en` prefixes. The language
 - The homepage should visually match the generated preview: airy spacing, soft gradient background, glass cards and content-first hierarchy.
 - Lighthouse performance should target 90+ after installing dependencies and building.
 - No horizontal scrolling at 375px viewport width.
+- Expanded code blocks should grow within the article or moment card. Keep copy and collapse controls visible after unlocking content and on wide screens.
 - Light and dark modes must both pass practical readability checks.
 - Search, RSS, archive, tag pages and post rendering should work without backend services.
 - Search and RSS should remain available without backend services; Pagefind search assets are generated at `/pagefind/` and results are filtered by the current locale.

@@ -25,6 +25,7 @@ import { ui } from "./src/i18n/ui.ts";
 
 const { codeBlocks, article, site } = themeConfig;
 const base = normalizeBase(site.base);
+const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
 const legacySeriesIndex = `${base === "/" ? "" : base}/series/`;
 const labels = { zh: ui.zh.citations, en: ui.en.citations };
 
@@ -35,8 +36,8 @@ const processor = unified({
     [remarkCitations, { labels }]
   ],
   rehypePlugins: [
-    rehypeKatex, [rehypeCodeBlockFrames, codeBlocks], [rehypeBasePaths, { base }],
-    [rehypeImageDimensions, { base, publicDir: fileURLToPath(new URL("./public/", import.meta.url)) }],
+    rehypeKatex, [rehypeCodeBlockFrames, codeBlocks], [rehypeBasePaths, { base, publicDir }],
+    [rehypeImageDimensions, { base, publicDir }],
     rehypeEncrypted,
     ...(themeConfig.space.stats ? [rehypeWordCount] : []),
     [rehypePostLinks, { base, backlinks: article.backlinks, linkPreview: article.linkPreview }]

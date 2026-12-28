@@ -1,7 +1,7 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, sep } from "node:path";
+import { statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { createMarkdownProcessor, parseFrontmatter, type AstroMarkdownOptions } from "@astrojs/markdown-remark";
+import { createMarkdownProcessor, type AstroMarkdownOptions } from "@astrojs/markdown-remark";
 import type { Nodes, Root } from "hast";
 import type { Nodes as MarkdownNode } from "mdast";
 import type { VFile } from "vfile";
@@ -9,61 +9,16 @@ import remarkMdx from "remark-mdx";
 import astro, { markdownOptions } from "../astro.config.ts";
 import config from "../sorapaper.ts";
 import { themeConfig } from "../src/config/theme.ts";
-import type { SpaceCollection } from "../src/config/types.ts";
-import { blogSchema, collectionsSchema, friendsSchema, momentsSchema, photosSchema, projectsSchema } from "../src/lib/content-schema.ts";
-import { enabledPages, getAlbums } from "../src/lib/space.ts";
+import { collectionsSchema, friendsSchema, momentsSchema, projectsSchema } from "../src/lib/content-schema.ts";
+import { getRouteData, readCollection } from "../src/lib/site-routes.ts";
 import { renderSidebarCard } from "../src/lib/sidebar-card.ts";
-import { getAllCategories } from "../src/lib/categories.ts";
 import { indexPostLinks } from "../src/lib/post-links.ts";
-import { authoredPath } from "../src/lib/base-path.ts";
+import { createPathResolver } from "../src/lib/base-path.ts";
 import { staticMdxPath } from "../src/lib/markdown/rehype-base-paths.ts";
-import { isContentFile, resolvePostSlug } from "../src/lib/post-slug.ts";
-import { assertUniquePostRoutes, getHomePageCount, getPostSlug, getSeriesSlug, getTagSlug, type BlogPost } from "../src/lib/post-data.ts";
+import { assertUniquePostRoutes, getPostSlug, type BlogPost } from "../src/lib/post-data.ts";
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
-}
-
-function readCollection<Name extends "blog" | "friends" | SpaceCollection, Data>(
-  root: string, name: Name, schema: { parse(value: unknown): Data }, errors: string[]
-) {
-  const directory = join(root, "src/content", name);
-  const entries: { collection: Name; id: string; data: Data; content: string }[] = [];
-  if (!statSync(directory, { throwIfNoEntry: false })) return entries;
-  for (const file of readdirSync(directory, { recursive: true, encoding: "utf8" })) {
-    const id = file.split(sep).join("/");
-    if (!isContentFile(id, name === "blog")) continue;
-    try {
-      const { frontmatter, content } = parseFrontmatter(readFileSync(join(directory, file), "utf8"));
-      const data = schema.parse(frontmatter);
-      entries.push({ collection: name, id, data, content });
-    } catch (error) {
-      errors.push(name + "/" + id + ": " + errorMessage(error));
-    }
-  }
-  return entries;
-}
-
-function getRoutes(posts: BlogPost[], errors: string[]) {
-  const routes = new Set(["/", "/about", "/archive", "/friends", "/tags", "/categories", "/series", "/rss.xml", "/sitemap-index.xml"]);
-  try {
-    for (const category of getAllCategories(posts)) routes.add("/categories/" + category.slug);
-  } catch (error) {
-    errors.push(errorMessage(error));
-  }
-  for (const lang of ["zh", "en"]) {
-    const pages = getHomePageCount(posts.filter((post) => post.data.lang === lang).length, themeConfig.home.postsPerPage);
-    for (let page = 2; page <= pages; page++) routes.add("/page/" + page);
-  }
-  for (const post of posts) {
-    const path = getPostSlug(post);
-    routes.add("/posts/" + path);
-    routes.add("/og/posts/" + path + ".png");
-    routes.add("/og/posts/" + path + ".svg");
-    for (const tag of post.data.tags) routes.add("/tags/" + getTagSlug(tag));
-    if (post.data.series) routes.add("/series/" + getSeriesSlug(post.data.series));
-  }
-  return routes;
 }
 
 function isFile(path: string) {
@@ -73,12 +28,7 @@ function isFile(path: string) {
 export async function diagnose(root = process.cwd(), space = themeConfig.space) {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const entries = readCollection(root, "blog", blogSchema, errors);
-  // Match Astro glob IDs while retaining the source filename for diagnostics.
-  for (const { id, data } of entries) {
-    data.slug ??= resolvePostSlug(id);
-  }
-  const published = entries.filter(({ data }) => !data.draft);
+  const { entries, published, photos, routes } = getRouteData(root, space, errors);
   try {
     assertUniquePostRoutes(entries);
   } catch (error) {
@@ -90,34 +40,26 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
   } else if (new URL(astro.site).hostname === "example.com") {
     warnings.push("sorapaper.ts: replace the example.com site.url before publishing.");
   }
-  const routes = getRoutes(published, errors);
-  for (const page of enabledPages(space)) routes.add("/" + page);
-  const photos = space.photos ? readCollection(root, "photos", photosSchema, errors) : [];
   const projects = space.projects ? readCollection(root, "projects", projectsSchema, errors) : [];
   const shelf = space.collections ? readCollection(root, "collections", collectionsSchema, errors) : [];
   const moments = space.moments ? readCollection(root, "moments", momentsSchema, errors) : [];
-  if (space.photos) {
-    try {
-      for (const slug of getAlbums(photos).keys()) routes.add("/photos/" + slug);
-    } catch (error) {
-      errors.push(errorMessage(error));
-    }
-  }
   const base = astro.base === "/" ? "" : astro.base ?? "";
+  const origin = "https://sorapaper.local";
+  const prefix = base && new URL(base, origin).pathname;
+  const resolvePath = createPathResolver(base, join(root, "public"), routes);
   type Source = BlogPost | typeof moments[number];
-  function checkUrl(value: unknown, source: string, post?: Source, image = false) {
+  function checkUrl(value: unknown, source: string, post?: Source, image: boolean | "markdown" = false) {
     if (typeof value !== "string" || !value || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value)) return;
-    const origin = "https://sorapaper.local";
     const page = !post ? "/" : post.collection === "moments" ? "/moments/" : "/posts/" + getPostSlug(post) + "/";
     try {
-      const url = authoredPath(value, base, join(root, "public"));
+      const url = resolvePath(value);
       let path = new URL(url, origin + base + page).pathname;
-      if (base && path !== base && !path.startsWith(base + "/")) throw new Error("Outside deployment base");
-      path = decodeURIComponent(path.slice(base.length)) || "/";
+      if (prefix && path !== prefix && !path.startsWith(prefix + "/")) throw new Error("Outside deployment base");
+      path = decodeURIComponent(path.slice(prefix.length)) || "/";
       if (path.split(/[\\/]/).includes("..")) throw new Error("Invalid path");
       if (!image && routes.has(path.replace(/\/$/, "") || "/")) return;
       if (isFile(join(root, "public", path))) return;
-      if (image && post && !value.startsWith("/") &&
+      if (image === "markdown" && post && !value.startsWith("/") &&
           isFile(join(root, "src/content", post.collection, dirname(post.id), decodeURIComponent(value.split(/[?#]/)[0])))) return;
     } catch {
       // Bad URI escapes and inaccessible files are reported with their source below.
@@ -173,7 +115,7 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
         return;
       }
       if (node.tagName === "a" && !props["data-wiki-link"] && !props.dataWikiLink) checkUrl(props.href, post.id, post);
-      if (node.tagName === "img") checkUrl(props.src, post.id, post, true);
+      if (node.tagName === "img") checkUrl(props.src, post.id, post, "markdown");
       if (props["data-video-src"]) checkUrl(props["data-video-src"], post.id, post, true);
       if (node.tagName === "meting-js") checkUrl(props.cover, post.id, post, true);
     }

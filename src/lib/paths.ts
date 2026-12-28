@@ -1,5 +1,5 @@
 import { themeConfig } from "@/config/theme";
-import { authoredPath, normalizeBase, withBasePath } from "./base-path.ts";
+import { createPathResolver, normalizeBase, withBasePath } from "./base-path.ts";
 
 export function getBasePath() {
   const base = normalizeBase(themeConfig.site.base);
@@ -11,9 +11,7 @@ export function routePath(path: string) {
   return getBasePath() + path;
 }
 
-export function withBase(path = "/") {
-  return authoredPath(path, themeConfig.site.base);
-}
+export const withBase = createPathResolver(themeConfig.site.base);
 
 export function withoutBase(path = "/") {
   const base = getBasePath();

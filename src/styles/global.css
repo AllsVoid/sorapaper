@@ -552,7 +552,8 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
 }
 
 .article-content .code-window.is-expanded {
-  margin-inline: max(-1rem, calc((var(--article) - min(100vw - 2rem, 1120px)) / 2));
+  max-width: none;
+  margin-inline: -1rem;
 }
 
 :root[data-theme="dark"] .article-content .code-window {
