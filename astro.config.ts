@@ -7,6 +7,7 @@ import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import sitemap from "@astrojs/sitemap";
+import githubLight from "shiki/themes/github-light.mjs";
 import { normalizeBase } from "./src/lib/base-path.ts";
 import { createShikiCodeBlockTransformer, rehypeCodeBlockFrames } from "./src/lib/markdown/code-blocks.ts";
 import remarkCallouts from "./src/lib/markdown/remark-callouts.ts";
@@ -47,6 +48,15 @@ const processor = unified({
 
 export const markdownOptions = processor.options;
 
+export const codeThemes = {
+  light: {
+    ...githubLight,
+    // Keep keywords and additions readable on highlighted and inserted lines.
+    colorReplacements: { "#d73a49": "#bd293e", "#22863a": "#1a7330" }
+  },
+  dark: "github-dark"
+} as const;
+
 export default defineConfig({
   site: site.url,
   base,
@@ -59,10 +69,7 @@ export default defineConfig({
   markdown: {
     processor,
     shikiConfig: {
-      themes: {
-        light: "github-light",
-        dark: "github-dark"
-      },
+      themes: codeThemes,
       defaultColor: false,
       transformers: [createShikiCodeBlockTransformer(codeBlocks)]
     }

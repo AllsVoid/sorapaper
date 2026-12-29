@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { toHtml } from "hast-util-to-html";
 import { codeToHast } from "shiki";
+import { codeThemes } from "../../../astro.config.ts";
 import { createShikiCodeBlockTransformer, rehypeCodeBlockFrames } from "./code-blocks.ts";
 
 test("copy preserves shell variables but omits the decorative prompt", async () => {
@@ -16,4 +17,20 @@ test("copy preserves shell variables but omits the decorative prompt", async () 
   const html = toHtml(tree);
   assert.match(html, /code-line-prompt/);
   assert.ok(html.includes(`data-code="${source}"`));
+});
+
+test("light code colors deepen keywords and additions without changing dark tokens or source text", async () => {
+  const options = {
+    themes: codeThemes,
+    defaultColor: false as const,
+    transformers: [createShikiCodeBlockTransformer()]
+  };
+  const js = toHtml(await codeToHast("const color = '#d73a49';", { ...options, lang: "js", meta: { mark: "1" } }));
+  assert.match(js, /is-highlighted/);
+  assert.match(js, /--shiki-light:#bd293e;--shiki-dark:#f97583">const</i);
+  assert.ok(js.includes("'#d73a49'"));
+
+  const diff = toHtml(await codeToHast("-old\n+new", { ...options, lang: "diff" }));
+  assert.match(diff, /--shiki-light:#b31d28;--shiki-dark:#fdaeb7">-old</i);
+  assert.match(diff, /--shiki-light:#1a7330;--shiki-dark:#85e89d">\+new</i);
 });
