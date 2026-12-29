@@ -180,8 +180,39 @@ for (const layout of layouts) {
   }
 }
 
+test("leaving mobile navigation reveals the focused link and search returns to the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/archive/?lang=en");
+  const opener = page.locator('[popovertarget="site-nav"]');
+  const nav = page.locator("#site-nav");
+  await opener.press("Enter");
+  await nav.locator("a").last().press("Tab");
+  await expect(page.locator(".views:visible a").first()).toBeFocused();
+  await expect(nav).toBeHidden();
+  await opener.press("Enter");
+  await nav.locator("a").first().press("Shift+Tab");
+  await expect(opener).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(nav).toBeHidden();
+  await opener.press("Enter");
+  await nav.locator("a").first().press("Control+k");
+  await expect(page.locator("[data-search-input]")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  await expect(nav).toBeHidden();
+});
+
 test.describe("mobile navigation without scripts", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+
+  test("an open menu cannot intercept desktop content after resize", async ({ page }) => {
+    await page.goto("/");
+    await page.locator('[popovertarget="site-nav"]').click();
+    await page.setViewportSize({ width: 1200, height: 820 });
+    await expect(page.locator(".nav a").first()).toBeInViewport({ ratio: 1 });
+    await page.locator(".section-title:visible a").click({ timeout: 3000 });
+    await expect(page).toHaveURL(/\/archive\//);
+  });
 
   test("the native menu reaches both archive views", async ({ page }) => {
     await page.goto("/");

@@ -35,14 +35,6 @@ export function trackReading(prompt: HTMLElement, content: HTMLElement) {
     }
   }
 
-  // A deep link's initial browser scroll is not reading activity.
-  let anchored = Boolean(url.hash);
-  if (anchored) {
-    for (const event of ["wheel", "touchmove", "keydown", "pointerdown"]) {
-      window.addEventListener(event, () => { anchored = false; }, { once: true, passive: true });
-    }
-  }
-
   let timer: number | undefined;
   function flush() {
     if (timer === undefined) return;
@@ -56,8 +48,18 @@ export function trackReading(prompt: HTMLElement, content: HTMLElement) {
     savePosition(key, path, ratio);
   }
 
+  // Save a pending manual scroll before Tab moves focus and scrolls the page.
+  let ignoreScroll = Boolean(url.hash);
+  window.addEventListener("keydown", event => {
+    if (event.key === "Tab") flush();
+    ignoreScroll = event.key === "Tab";
+  });
+  for (const event of ["wheel", "touchmove", "pointerdown"]) {
+    window.addEventListener(event, () => { ignoreScroll = false; }, { passive: true });
+  }
+
   document.addEventListener("scroll", () => {
-    if (anchored) return;
+    if (ignoreScroll) return;
     window.clearTimeout(timer);
     timer = window.setTimeout(flush, 350);
   }, { passive: true });

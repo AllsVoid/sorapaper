@@ -185,6 +185,12 @@ import { routePath } from "@/lib/paths";
   const openSearch = () => {
     if (!dialog.open) {
       input.value = "";
+      // A modal closes an open popover, so return focus to its visible opener.
+      const nav = document.querySelector("#site-nav");
+      if (nav?.hidePopover && nav.matches(":popover-open")) {
+        nav.hidePopover();
+        document.querySelector('[popovertarget="site-nav"]')?.focus();
+      }
       dialog.showModal();
       search();
     }

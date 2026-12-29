@@ -89,6 +89,10 @@ const labels = (zh: string, en: string) => ({
     const closeMenu = () => {
       if (menu.matches(":popover-open")) menu.hidePopover();
     };
+    const opener = document.querySelector('[popovertarget="site-nav"]');
+    document.addEventListener("focusin", (event) => {
+      if (event.target !== opener && !menu.contains(event.target)) closeMenu();
+    });
     menu.addEventListener("click", (event) => {
       if (event.target.closest("a")) closeMenu();
     });
@@ -227,6 +231,17 @@ const labels = (zh: string, en: string) => ({
   @media (1024px < width <= 1152px) {
     .site-header { gap: 0.5rem; }
     .nav a { padding-inline: 0.5rem; }
+  }
+
+  /* Without scripts a menu can remain in the top layer across a resize. */
+  @media (width > 1024px) {
+    .nav:popover-open {
+      position: fixed;
+      inset: 1.6875rem 0 auto;
+      margin-inline: auto;
+      width: max-content;
+      max-width: calc(var(--container) - 27rem);
+    }
   }
 
   @media (max-width: 1024px) {

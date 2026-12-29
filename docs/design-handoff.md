@@ -34,7 +34,7 @@ Global layout:
 
 Homepage:
 
-- Sticky glass navigation. Keep the brand and actions reachable with long link labels. The default English links including RSS must fit at 1025px. Only the link row may scroll horizontally for custom labels. A hidden navigation list leaves no empty row. At 1024px and below use a native popover for links and keep the tools in one row. Keep the scrollable link row as the fallback for browsers without popover support.
+- Sticky glass navigation. Keep the brand and actions reachable with long link labels. The default English links including RSS must fit at 1025px. Only the link row may scroll horizontally for custom labels. A hidden navigation list leaves no empty row. At 1024px and below use a native popover for links and keep the tools in one row. Keep the scrollable link row as the fallback for browsers without popover support. Close the menu on focus exit and return search focus to a visible control. A menu left open without scripts must not cover the desktop page.
 - Use a solid serif heading, plain topics and an optional static folded paper plane with palette-aware fills. Omit blank eyebrow copy. Show the hero only on page one. On subsequent pages and when the hero is off, use the feed title as the page heading and h2 for post titles.
 - Latest post list on the left. Put titles before summaries and metadata. Only pinned posts get a pin. At 375 × 812 the demo must show the full first title and the beginning of its summary without scrolling.
 - Render the configured cards on the right, in order. With no cards, center the feed and align the hero to the same width.
@@ -49,7 +49,7 @@ Article page:
 - Align the title, description, tags, date and reading time to the centered reading column. Keep the title at 32–64px and balance long lines.
 - Body width should remain close to `--article`.
 - Floating TOC appears only above 1080px. At 1440px reserve 180px per side and a 20px gap around the 752px default reading column. Honor the reader’s width override.
-- Article series navigation uses a sticky, internally scrollable left sidebar on wide screens, hides its scrollbar, clamps long post titles to two lines with full text on hover or focus, and moves below the article body on smaller screens.
+- Article series navigation uses a sticky, internally scrollable left sidebar on wide screens, hides its scrollbar, clamps long post titles to two lines with full text on hover or focus, and moves below the article body on smaller screens. Keep the article before the series in keyboard order. Moving focus alone must not discard reading progress.
 - Code blocks should use the Apple-style window chrome, readable Shiki colors, accessible copy controls, optional line numbers, highlighted lines and restrained diff colors in both themes.
 - Math formulas should use KaTeX rendering, keep inline formulas aligned with surrounding text, and allow wide block formulas to scroll horizontally without widening the article.
 - Footnotes should remain quiet, readable and inside the article width, with clear back references and visible target states.

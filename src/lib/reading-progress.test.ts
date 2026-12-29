@@ -128,6 +128,26 @@ test("anchors take priority over resume and initial browser scrolling", t => {
   assert.equal(readProgress(key)[0].ratio, 0.5);
 });
 
+test("Tab saves pending reading before a focus jump and End still finishes the post", t => {
+  const { mount, document, window } = browser(t);
+  const other = { path: "/blog/posts/other/", ratio: 0.4 };
+  writeProgress(key, [{ path, ratio: 0.5 }, other]);
+  mount();
+  window.scrollY = 1000;
+  document.dispatchEvent(new Event("scroll"));
+  window.dispatchEvent(Object.assign(new Event("keydown"), { key: "Tab" }));
+  window.scrollY = 1500;
+  document.dispatchEvent(new Event("scroll"));
+  window.dispatchEvent(new Event("pagehide"));
+  assert.deepEqual(readProgress(key), [{ path, ratio: 0.7 }, other]);
+
+  window.dispatchEvent(Object.assign(new Event("keydown"), { key: "End" }));
+  window.scrollY = 1600;
+  document.dispatchEvent(new Event("scroll"));
+  window.dispatchEvent(new Event("pagehide"));
+  assert.deepEqual(readProgress(key), [other]);
+});
+
 test("clearing the language history cancels pending saves in another tab", t => {
   const { mount, prompt, window } = browser(t);
   savePosition(key, path, 0.5);

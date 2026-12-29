@@ -72,13 +72,13 @@ const comments = resolveComments(themeConfig.comments, post.data.comments);
     </ArticleHeader>
     {themeConfig.article.rememberProgress && <ReadingProgress post={post} locale={locale} />}
     <div class="article-grid">
-      <div class="series-aside" data-pagefind-ignore>
-        {post.data.series && seriesPosts.length > 0 && <SeriesNavigation post={post} posts={seriesPosts} locale={locale} />}
-      </div>
       <div class="article-content glass" data-copy-heading={t.article.copyHeading}>
         <Content />
         {post.data.revisions?.length ? <PostRevisions revisions={post.data.revisions} locale={locale} /> : null}
         <ArticleLicense locale={locale} />
+      </div>
+      <div class="series-aside" data-pagefind-ignore>
+        {post.data.series && seriesPosts.length > 0 && <SeriesNavigation post={post} posts={seriesPosts} locale={locale} />}
       </div>
       {post.data.toc && <TableOfContents headings={headings} locale={locale} />}
     </div>
@@ -275,6 +275,7 @@ const comments = resolveComments(themeConfig.comments, post.data.comments);
   }
 
   .series-aside {
+    grid-area: 1 / 1;
     position: sticky;
     top: var(--aside-top);
     align-self: start;
@@ -430,15 +431,14 @@ const comments = resolveComments(themeConfig.comments, post.data.comments);
     .article-content {
       grid-column: auto;
       min-width: 0;
-      order: 1;
     }
 
     .series-aside {
+      grid-area: auto;
       position: static;
       justify-self: stretch;
       width: min(100%, var(--article));
       margin: 0 auto;
-      order: 2;
     }
   }
 
