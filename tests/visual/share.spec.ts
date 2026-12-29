@@ -22,11 +22,13 @@ test("rotating within the compact layout preserves the open QR code", async ({ p
   const toggle = page.locator("[data-wechat-toggle]");
   await toggle.click();
   await expectQrInView(page);
-  for (const size of [{ width: 812, height: 375 }, portrait]) {
+  for (const size of [{ width: 812, height: 375 }, { width: 568, height: 320 }, portrait]) {
     await page.setViewportSize(size);
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expectQrInView(page);
     await expect(toggle).toBeFocused();
+    await expect(toggle).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".share-panel")).toBeInViewport({ ratio: 1 });
   }
 });
 

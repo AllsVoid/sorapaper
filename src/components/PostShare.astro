@@ -101,6 +101,10 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
       panel.scrollIntoView({ block: "nearest", behavior: "instant" });
     };
 
+    // Responsive type can reflow the article header a frame after the viewport resizes.
+    const header = share.closest("header");
+    const headerObserver = new ResizeObserver(fitPanel);
+
     const manualCopy = (message = "") => {
       status.textContent = message;
       link.hidden = !message;
@@ -155,9 +159,11 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
       if (open) {
         manualCopy();
         layoutPanel();
+        if (header) headerObserver.observe(header);
         window.addEventListener("resize", fitPanel);
         compact.addEventListener("change", layoutPanel);
       } else {
+        headerObserver.disconnect();
         window.removeEventListener("resize", fitPanel);
         compact.removeEventListener("change", layoutPanel);
       }
@@ -423,5 +429,20 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
     }
 
     .wechat-share span { line-height: 1.5; }
+  }
+
+  @media (max-height: 360px) {
+    .share-panel {
+      max-height: calc(100dvh - 8.5rem);
+      scroll-margin-block-start: 8rem;
+      padding-block: 0.5rem;
+    }
+
+    .wechat-share:not([hidden]) {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+    }
+
+    canvas { max-width: 6rem; max-height: 6rem; }
   }
 </style>

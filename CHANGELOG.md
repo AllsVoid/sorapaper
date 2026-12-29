@@ -4,6 +4,10 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.6
+
+- Keep the share panel and its focused WeChat button in view after the article heading reflows on rotation.
+
 ## 1.6.5
 
 - Extend the production checks to cover local link destinations, custom tag descriptions and QR module download failures.
