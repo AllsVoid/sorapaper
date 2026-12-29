@@ -28,7 +28,7 @@ See the [v1.6 design trial](v1.6-design.md) for the baseline and verification ma
 
 Global layout:
 
-- The background gradient reaches the top edge at scroll position zero. Keep the sticky header inset by 1rem.
+- The background gradient reaches the top edge at scroll position zero. Fade it into the page color from 32rem to 40rem so neither edge has a seam. Keep the sticky header inset by 1rem.
 - Main page containers should use the shared `--container` token and adapt to the viewport, targeting about 80% of desktop screen width instead of fixed pixel caps.
 - Small screens may use near-full-width containers to preserve readability and avoid overly narrow content.
 

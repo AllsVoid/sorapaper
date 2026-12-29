@@ -89,6 +89,7 @@ body {
   min-height: 100svh;
   margin: 0;
   background:
+    linear-gradient(transparent 32rem, var(--bg) 40rem) top / 100% 40rem no-repeat,
     linear-gradient(158deg, var(--bg-soft), color-mix(in srgb, var(--secondary) 10%, var(--bg)) 48%, var(--bg))
     top / 100% 40rem no-repeat var(--bg);
 }

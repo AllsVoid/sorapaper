@@ -47,6 +47,31 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test("the sky fades into the page without a seam in all palettes", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/friends/");
+  const root = page.locator("html");
+  const edge = await root.evaluate(el => parseFloat(getComputedStyle(el).fontSize) * 40);
+  for (const mode of ["light", "dark"]) {
+    if (mode === "dark") await page.locator("[data-theme-toggle]").click();
+    for (const scheme of ["paper", "sakura", "moon", "ocean"]) {
+      await expect(root).toHaveAttribute("data-scheme", scheme);
+      // The diagonal gradient used to end abruptly on the left at 40rem.
+      const strip = await page.screenshot({ clip: { x: 4, y: edge - 1, width: 1, height: 2 }, animations: "disabled" });
+      const delta = await page.evaluate(async bytes => {
+        const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: "image/png" }));
+        const ctx = new OffscreenCanvas(1, 2).getContext("2d")!;
+        ctx.drawImage(bitmap, 0, 0);
+        const pixels = ctx.getImageData(0, 0, 1, 2).data;
+        return Math.max(...[0, 1, 2].map(i => Math.abs(pixels[i] - pixels[i + 4])));
+      }, [...strip]);
+      expect(delta, mode + " " + scheme).toBeLessThanOrEqual(2);
+      await page.locator("[data-scheme-toggle]").click();
+    }
+  }
+});
+
 for (const layout of layouts) {
   for (const colorScheme of ["light", "dark"] as const) {
     test.describe(`${layout.viewport.width} ${colorScheme}`, () => {
