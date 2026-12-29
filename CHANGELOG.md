@@ -4,6 +4,12 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.7
+
+- Keep filenames readable in narrow code blocks. Localize the source, copy and resize controls for posts and moments, including content revealed after unlock.
+- Improve the contrast of light-theme keywords and added lines in diffs. Keep the existing dark syntax colors.
+- Fade the sky into the page background without a visible seam in all four palettes.
+
 ## 1.6.6
 
 - Keep the share panel and its focused WeChat button in view after the article heading reflows on rotation.
