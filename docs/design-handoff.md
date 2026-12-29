@@ -34,14 +34,14 @@ Global layout:
 
 Homepage:
 
-- Sticky glass navigation. Keep the brand and actions reachable with long link labels. The default English links including RSS must fit at 1025px. Only the link row may scroll horizontally for custom labels. A hidden navigation list leaves no empty row. At 1024px and below use a native popover for links and keep the tools in one row. Keep the scrollable link row as the fallback for browsers without popover support. Close the menu on focus exit and return search focus to a visible control. A menu left open without scripts must not cover the desktop page.
+- Sticky glass navigation. Keep the brand and actions reachable with long link labels. The default English links including RSS must fit at 1025px. Only the link row may scroll horizontally for custom labels. A hidden navigation list leaves no empty row. At 64em and below (1024px with a 16px default font) use a native popover for links and keep the tools in one row. Keep the scrollable link row as the fallback for browsers without popover support. Close the menu on focus exit and return search focus to a visible control. A menu left open without scripts must not cover the desktop page.
 - Use a solid serif heading, plain topics and an optional static folded paper plane with palette-aware fills. Omit blank eyebrow copy. Show the hero only on page one. On subsequent pages and when the hero is off, use the feed title as the page heading and h2 for post titles.
 - Latest post list on the left. Put titles before summaries and metadata. Only pinned posts get a pin. At 375 × 812 the demo must show the full first title and the beginning of its summary without scrolling.
 - Render the configured cards on the right, in order. With no cards, center the feed and align the hero to the same width.
 - Sidebar moves below posts on tablet and mobile.
 - On short pages the footer reaches the bottom of the viewport. On longer pages it follows the content in normal flow. Separate the copyright and localized attribution with a spaced middle dot.
 - Keep the previous/next page links under the post list. The optional moments and recent updates cards show up to three items each on page one. Wrap long card titles, tags and links.
-- Custom palettes use the shared tokens. Review contrast in both modes, including the fallback when no dark overrides are supplied. Check zero blur, scaled corners and reduced motion.
+- Check 24px and 32px browser defaults for reachable links and an undistorted logo. Custom palettes take precedence over matching built-in colors in both modes. Review contrast in both modes, including the fallback when no dark overrides are supplied. Check zero blur, scaled corners and reduced motion.
 - Above the first page of posts, show at most one resume card for the active language. Omit it when there is no eligible history.
 
 Article page:

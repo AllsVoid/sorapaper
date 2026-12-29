@@ -384,7 +384,7 @@ tags: ["Framework", "Frontend"]
 
 `src/config/types.ts` 提供内置路由表，`src/lib/navigation.ts` 根据 `navigation` 解析双语标签，跳过未启用的个人页面。`SiteHeader.astro` 给站内路由补上部署前缀，外链和锚点保持原值。切换语言时更新按钮和主导航的可访问名称。自定义链接的站内路径和 Markdown 卡片都从站点根路径算起。
 
-宽度不超过 1024px 时，主导航用原生 Popover 展开。浏览器不支持时保留可横向滚动的链接行。移动端与桌面复用同一份链接，焦点离开菜单及其按钮时关闭菜单。验证搜索回焦和跨断点关闭，无脚本时也要限制已打开菜单的范围。
+宽度不超过 64em（默认字号下 1024px）时，主导航用原生 Popover 展开。浏览器不支持时保留可横向滚动的链接行。移动端与桌面复用同一份链接，焦点离开菜单及其按钮时关闭菜单。验证搜索回焦和跨断点关闭，无脚本时也要限制已打开菜单的范围。
 
 修改首页布局时注意：
 
@@ -488,7 +488,7 @@ tags: ["Framework", "Frontend"]
 - 按 `sorapaper.ts` 的 `colorSchemes` 顺序循环。去重后仅有一种配色时隐藏按钮，空列表回退到 `paper`。
 - 当前值保存在 `localStorage.scheme`。
 - CSS 通过 `:root[data-scheme="..."]` 修改 `--primary`、`--secondary`、`--accent`。
-- `src/config/presentation.ts` 在合并配置后校验配色、字体、外观范围、首页和导航。`BaseLayout.astro` 只为启用的自定义配色生成 CSS。亮色和暗色使用不同选择器，缺少暗色定义时沿用基础暗色。字体、圆角和模糊沿用全局变量，禁止将未经校验的用户 CSS 拼入页面。
+- `src/config/presentation.ts` 在合并配置后校验配色、字体、外观范围、首页和导航。`BaseLayout.astro` 只为启用的自定义配色生成 CSS。自定义配色的选择器优先于同名内置配色。亮色和暗色使用不同选择器，缺少暗色定义时沿用基础暗色。字体、圆角和模糊沿用全局变量，禁止将未经校验的用户 CSS 拼入页面。
 
 ### 搜索
 

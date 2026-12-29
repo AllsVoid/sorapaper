@@ -96,7 +96,7 @@ const labels = (zh: string, en: string) => ({
     menu.addEventListener("click", (event) => {
       if (event.target.closest("a")) closeMenu();
     });
-    window.matchMedia("(max-width: 1024px)").addEventListener("change", closeMenu);
+    window.matchMedia("(max-width: 64em)").addEventListener("change", closeMenu);
   }
 
   button?.addEventListener("click", () => {
@@ -153,6 +153,8 @@ const labels = (zh: string, en: string) => ({
     min-width: 0;
   }
 
+  .brand img { flex-shrink: 0; }
+
   .brand span {
     overflow: hidden;
     white-space: nowrap;
@@ -198,8 +200,8 @@ const labels = (zh: string, en: string) => ({
 
   .actions :global(button) {
     display: inline-grid;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: min(2.5rem, 44px);
+    height: min(2.5rem, 44px);
     place-items: center;
     padding: 0;
     border: 0;
@@ -220,21 +222,21 @@ const labels = (zh: string, en: string) => ({
   }
 
   .actions :global(svg) {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: min(1.25rem, 24px);
+    height: min(1.25rem, 24px);
   }
 
   .language svg {
     fill: currentColor;
   }
 
-  @media (1024px < width <= 1152px) {
+  @media (64em < width <= 72em) {
     .site-header { gap: 0.5rem; }
     .nav a { padding-inline: 0.5rem; }
   }
 
   /* Without scripts a menu can remain in the top layer across a resize. */
-  @media (width > 1024px) {
+  @media (width > 64em) {
     .nav:popover-open {
       position: fixed;
       inset: 1.6875rem 0 auto;
@@ -244,7 +246,7 @@ const labels = (zh: string, en: string) => ({
     }
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 64em) {
     .site-header {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 0.5rem;
@@ -309,9 +311,14 @@ const labels = (zh: string, en: string) => ({
     }
 
     .brand img {
-      width: 1.75rem;
-      height: 1.75rem;
+      width: min(1.75rem, 34px);
+      height: min(1.75rem, 34px);
     }
+  }
+
+  @media (width < 17em) {
+    .brand span { display: none; }
+    .site-header { padding-inline: 0.25rem; }
   }
 
   @media (max-width: 360px) {
@@ -320,7 +327,7 @@ const labels = (zh: string, en: string) => ({
     }
 
     .actions :global(button) {
-      width: 2.25rem;
+      width: min(2.25rem, 40px);
     }
   }
 </style>

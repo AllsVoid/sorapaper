@@ -355,3 +355,23 @@ test("an open share panel switches between mobile and desktop QR layouts", async
   await toggle.press("Space");
   await expect(qr).toBeHidden();
 });
+
+test("navigation remains reachable with larger browser fonts", async ({ page }) => {
+  const client = await page.context().newCDPSession(page);
+  for (const standard of [24, 32]) {
+    await client.send("Page.setFontSizes", { fontSizes: { standard } });
+    await page.goto("/?lang=en");
+    for (const width of [320, 375, 1025]) {
+      await page.setViewportSize({ width, height: 820 });
+      const menu = page.locator('[popovertarget="site-nav"]');
+      await expect(menu).toBeInViewport({ ratio: 1 });
+      const logo = await page.locator(".brand img").boundingBox();
+      expect(logo!.width).toEqual(logo!.height);
+      expect(logo!.width).toBeGreaterThan(0);
+      await menu.click();
+      await expect(page.locator(".nav a").first()).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("Escape");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  }
+});

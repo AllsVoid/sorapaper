@@ -17,7 +17,15 @@ test.beforeAll(async () => {
       filter: file => file !== join(root, "src/content") && !file.endsWith(".test.ts")
     });
   }
-  writeFileSync(join(site, "sorapaper.ts"), "export default { space: { moments: true } };");
+  writeFileSync(join(site, "sorapaper.ts"), "export default " + JSON.stringify({
+    space: { moments: true },
+    customSchemes: {
+      sakura: { dark: { primary: "#99ff00" } },
+      moon: { dark: { primary: "#ffff22" } },
+      ocean: { dark: { primary: "#77dd55" } },
+      paper: { primary: "#325e71" }
+    }
+  }));
   mkdirSync(join(site, "src/content/moments"), { recursive: true });
   writeFileSync(join(site, "src/content/moments/code.md"), [
     "---", "date: 2026-01-01", "---", "~~~ts", "const visible = 1;", "~~~", "",
@@ -88,3 +96,18 @@ for (const width of [375, 1440, 1920, 2560]) {
     });
   }
 }
+
+test("custom dark palettes override built-in colors in the production CSS", async ({ page }) => {
+  await page.goto(`http://127.0.0.1:${server.port}/`);
+  const root = page.locator("html");
+  const color = () => root.evaluate(el => getComputedStyle(el).getPropertyValue("--primary").trim().toLowerCase());
+  await page.emulateMedia({ colorScheme: "light" });
+  if (await root.getAttribute("data-theme") === "dark") await page.locator("[data-theme-toggle]").click();
+  expect(await color()).toBe("#325e71");
+  await page.locator("[data-theme-toggle]").click();
+  expect(await color()).toBe("#b7aeff");
+  for (const expected of ["#99ff00", "#ffff22", "#77dd55"]) {
+    await page.locator("[data-scheme-toggle]").click();
+    expect(await color()).toBe(expected);
+  }
+});

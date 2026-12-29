@@ -4,6 +4,10 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.2
+
+- Honor custom colors on named dark palettes and keep navigation usable with large browser fonts.
+
 ## 1.6.1
 
 - Keep keyboard focus visible when leaving navigation or closing search. Preserve reading progress during keyboard traversal and contain the open navigation without scripts.

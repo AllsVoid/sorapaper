@@ -61,7 +61,7 @@ export function presentationCss({ appearance, customSchemes, colorSchemes }: Pre
   for (const name of colorSchemes) {
     if (!Object.hasOwn(customSchemes, name)) continue;
     const { dark, ...light } = customSchemes[name];
-    const root = `:root[data-scheme="${name}"]`;
+    const root = `html:root[data-scheme="${name}"]`;
     css += `${root}:not([data-theme="dark"]){${colorCss(light)}}`;
     if (dark) css += `${root}[data-theme="dark"]{${colorCss(dark)}}`;
   }
