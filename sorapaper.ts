@@ -135,6 +135,8 @@ const config = {
         chips: ["生活", "技术", "笔记"]
       },
       article: {
+        copyManually: "请手动复制下方链接。",
+        qrUnavailable: "二维码加载失败。请复制下方链接，或刷新页面重试。",
         translationUnavailable: "当前文章暂无对应译文，语言切换会保留在当前页面。",
         postNavigation: "相邻文章",
         relatedPosts: "相关文章",
@@ -197,6 +199,8 @@ const config = {
         chips: ["Life", "Technology", "Notes"]
       },
       article: {
+        copyManually: "Copy the link below manually.",
+        qrUnavailable: "QR code unavailable. Copy the link below or reload to try again.",
         translationUnavailable: "This post is not available in the other language yet. Switching language will keep you here.",
         postNavigation: "Adjacent posts",
         relatedPosts: "Related posts",

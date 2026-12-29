@@ -90,6 +90,8 @@ export interface LocaleUiConfig {
     shareDescription: string;
     copyLink: string;
     copied: string;
+    copyManually: string;
+    qrUnavailable: string;
     nativeShare: string;
     downloadSvg: string;
     downloadPng: string;

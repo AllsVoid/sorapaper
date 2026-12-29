@@ -19,7 +19,7 @@
 - **Read at your own pace.** Switch to [focus mode](docs/configuration.en.md#reading-and-search), adjust the typography, and resume from the homepage in the same browser.
 - **Share life between posts.** Your [personal space](docs/configuration.en.md#personal-space) brings together notes, Live Photos, projects, a media shelf, and writing stats.
 - **Make the homepage yours.** [Configure the paper plane, navigation and sidebar](docs/configuration.en.md#homepage-and-navigation) and edit the bilingual copy in [`sorapaper.ts`](sorapaper.ts). All [four palettes](docs/configuration.en.md#custom-appearance) support light and dark modes.
-- **Search a static site.** Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search with Pagefind. Each build also generates RSS, a sitemap, and social cards.
+- **Search a static site.** Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search with Pagefind. Each build also generates RSS, a sitemap, and social cards. Readers can [copy the article link](docs/configuration.en.md#site-and-language) if sharing fails.
 
 **Live examples** · [Content blocks](https://sorapaper.yko.workers.dev/posts/en-markdown-extended-preview/) · [Code, math, and Mermaid](https://sorapaper.yko.workers.dev/posts/en-markdown-extended-code/) · [Live Photos and galleries](https://sorapaper.yko.workers.dev/posts/en-markdown-extended-images/) · [Music and video](https://sorapaper.yko.workers.dev/posts/en-markdown-extended-media/)
 

@@ -11,6 +11,7 @@ Edit [`sorapaper.ts`](../sorapaper.ts) in the site root. Objects merge recursive
 - Set the name and description in `site` and your profile, avatar, and social links in `author`. See [deployment](deployment.en.md#deploy) for the public URL and base path.
 - Shared pages start in `site.defaultLocale`. Direct article links use the article language. Customize interface text in `ui.zh` and `ui.en`.
 - Set `error` and `ariaClose` under `ui.zh.search` and `ui.en.search` for search errors and the close button’s accessible label.
+- Under `ui.zh.article` and `ui.en.article`, set `copyManually` and `qrUnavailable` to customize the messages shown with a selectable link when clipboard access or QR rendering fails.
 
 ## Homepage and navigation
 

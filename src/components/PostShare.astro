@@ -47,7 +47,7 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
   <div id="post-share-panel" class="share-panel glass">
     <p>{t.shareDescription}</p>
     <div class="share-actions">
-      <button type="button" data-copy-link data-copy-label={t.copyLink} data-copied-label={t.copied}>{t.copyLink}</button>
+      <button type="button" data-copy-link aria-live="polite" data-copy-label={t.copyLink} data-copied-label={t.copied}>{t.copyLink}</button>
       <button type="button" data-native-share>{t.nativeShare}</button>
       <a href={svgPath} download={`${fileName}.svg`}>{t.downloadSvg}</a>
       <a href={pngPath} download={`${fileName}.png`}>{t.downloadPng}</a>
@@ -68,6 +68,8 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
         <span>{t.wechatHint}</span>
       </div>
     </div>
+    <p id="share-status" role="status" data-copy-error={t.copyManually} data-qr-error={t.qrUnavailable}></p>
+    <input type="text" readonly hidden value={postUrl} aria-label={t.copyLink} aria-describedby="share-status" />
   </div>
 </div>
 
@@ -84,58 +86,84 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
     const panel = share.querySelector<HTMLElement>(".share-panel");
     const wechat = share.querySelector<HTMLElement>(".wechat-share");
     const wechatToggle = share.querySelector<HTMLButtonElement>("[data-wechat-toggle]");
-    if (!panel || !wechat || !wechatToggle) return;
+    const status = share.querySelector<HTMLElement>("#share-status");
+    const link = share.querySelector<HTMLInputElement>("input[readonly]");
+    if (!panel || !wechat || !wechatToggle || !status || !link) return;
     const compact = window.matchMedia("(max-width: 760px), (max-height: 500px)");
     const copyButton = share.querySelector<HTMLButtonElement>("[data-copy-link]");
     const nativeButton = share.querySelector("[data-native-share]");
     const canvas = share.querySelector("[data-wechat-qr]");
     let qrRendered = false;
+    let qrLoading = false;
 
-    async function renderQr() {
-      if (qrRendered || !(canvas instanceof HTMLCanvasElement)) return;
-      qrRendered = true;
-      const { default: QRCode } = await import("qrcode");
-      await QRCode.toCanvas(canvas, url, {
-        width: 168,
-        margin: 1,
-        color: {
-          dark: "#27304a",
-          light: "#ffffff"
+    const fitPanel = () => {
+      if (!wechat.hidden || !link.hidden) panel.scrollTop = panel.scrollHeight;
+      panel.scrollIntoView({ block: "nearest", behavior: "instant" });
+    };
+
+    const manualCopy = (message = "") => {
+      status.textContent = message;
+      link.hidden = !message;
+      if (!link.hidden) {
+        fitPanel();
+        link.focus({ preventScroll: true });
+        link.select();
+      }
+    };
+
+    const renderQr = async () => {
+      if (qrRendered || qrLoading || !(canvas instanceof HTMLCanvasElement)) return;
+      qrLoading = true;
+      try {
+        const { default: QRCode } = await import("qrcode");
+        await QRCode.toCanvas(canvas, url, {
+          width: 168,
+          margin: 1,
+          color: { dark: "#27304a", light: "#ffffff" }
+        });
+        qrRendered = true;
+      } catch {
+        if (!wechat.hidden && share.hasAttribute("data-open")) {
+          wechat.hidden = true;
+          wechatToggle.setAttribute("aria-expanded", "false");
+          manualCopy(status.dataset.qrError);
         }
-      });
-    }
+      } finally {
+        qrLoading = false;
+      }
+    };
 
     const showWechat = (expanded: boolean) => {
       wechatToggle.setAttribute("aria-expanded", String(expanded));
       wechat.hidden = !expanded;
-      if (expanded) renderQr();
+      if (expanded) {
+        manualCopy();
+        void renderQr();
+      }
+      fitPanel();
     };
 
     const layoutPanel = () => {
       panel.scrollTop = 0;
       showWechat(!compact.matches);
-      if (compact.matches) panel.scrollIntoView({ block: "nearest", behavior: "instant" });
     };
 
-    function setOpen(open: boolean) {
+    const setOpen = (open: boolean) => {
+      if (share.hasAttribute("data-open") === open) return;
       share.toggleAttribute("data-open", open);
-      if (trigger instanceof HTMLButtonElement) {
-        trigger.setAttribute("aria-expanded", String(open));
+      trigger?.setAttribute("aria-expanded", String(open));
+      if (open) {
+        manualCopy();
+        layoutPanel();
+        window.addEventListener("resize", fitPanel);
+        compact.addEventListener("change", layoutPanel);
+      } else {
+        window.removeEventListener("resize", fitPanel);
+        compact.removeEventListener("change", layoutPanel);
       }
-      if (open) layoutPanel();
-    }
+    };
 
-    compact.addEventListener("change", () => {
-      if (share.hasAttribute("data-open")) layoutPanel();
-    });
-
-    wechatToggle.addEventListener("click", () => {
-      showWechat(wechat.hasAttribute("hidden"));
-      if (!wechat.hidden) {
-        panel.scrollTop = panel.scrollHeight;
-        panel.scrollIntoView({ block: "nearest", behavior: "instant" });
-      }
-    });
+    wechatToggle.addEventListener("click", () => showWechat(wechat.hasAttribute("hidden")));
 
     trigger?.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -161,12 +189,13 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
       if (!copyButton) return;
       try {
         await navigator.clipboard.writeText(url);
+        manualCopy();
         copyButton.textContent = copyButton.getAttribute("data-copied-label") ?? "";
         window.setTimeout(() => {
           copyButton.textContent = copyButton.getAttribute("data-copy-label") ?? "";
         }, 1400);
       } catch {
-        copyButton.textContent = url;
+        if (share.hasAttribute("data-open")) manualCopy(status.dataset.copyError);
       }
     };
 
@@ -240,6 +269,9 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
     top: calc(100% + 0.55rem);
     right: 0;
     width: min(26rem, 100%);
+    max-height: calc(100dvh - 9.5rem);
+    overflow-y: auto;
+    scroll-margin-block: 9rem 0.5rem;
     border-radius: var(--radius-lg);
     padding: 0.95rem;
     opacity: 0;
@@ -258,7 +290,7 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
 
   [data-wechat-toggle] { display: none; }
 
-  .share-panel :is(a, button):focus-visible {
+  .share-panel :is(a, button, input):focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
@@ -268,6 +300,19 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
     color: var(--muted);
     font-size: 0.9rem;
     line-height: 1.65;
+  }
+
+  #share-status { margin: 0; }
+  #share-status:not(:empty) { margin: 0.75rem 0 0.5rem; }
+
+  .share-panel input {
+    width: 100%;
+    padding: 0.5rem;
+    color: var(--text);
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
   }
 
   .share-actions {
@@ -316,6 +361,9 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
     display: block;
     width: 7rem;
     height: 7rem;
+    /* The QR renderer sets inline dimensions after drawing. */
+    max-width: 7rem;
+    max-height: 7rem;
   }
 
   .wechat-share strong,
@@ -336,9 +384,6 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
 
   @media (max-width: 760px), (max-height: 500px) {
     .share-panel {
-      max-height: calc(100dvh - 9.5rem);
-      overflow-y: auto;
-      scroll-margin-block: 9rem 0.5rem;
       padding: 0.75rem;
     }
 
@@ -377,8 +422,6 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
       background: none;
     }
 
-    /* The QR renderer sets inline dimensions after drawing. */
-    canvas { max-width: 7rem; max-height: 7rem; }
     .wechat-share span { line-height: 1.5; }
   }
 </style>

@@ -4,6 +4,10 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.3
+
+- Keep sharing controls and the WeChat code visible after rotation. Offer a selectable article link when clipboard access or QR rendering fails.
+
 ## 1.6.2
 
 - Honor custom colors on named dark palettes and keep navigation usable with large browser fonts.
