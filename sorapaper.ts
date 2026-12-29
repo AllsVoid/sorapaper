@@ -83,8 +83,8 @@ const config = {
   },
   appearance: {
     fonts: {
-      site: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-      mono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace'
+      site: '"HarmonyOS Sans", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+      mono: '"Maple Mono", "Maple Mono NF CN", "Maple Mono CN", "Maple Mono NF", Consolas, monospace'
     },
     radiusScale: 1,
     glassBlur: 12,

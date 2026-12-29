@@ -2,10 +2,10 @@
 
 :root {
   color-scheme: light;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "HarmonyOS Sans", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-site: var(--font-sans);
-  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --font-mono: "Maple Mono", "Maple Mono NF CN", "Maple Mono CN", "Maple Mono NF", Consolas, monospace;
 
   --bg: #f8f9fc;
   --bg-soft: #edf0fc;
@@ -470,7 +470,7 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
 @container code-window (width < 17.5rem) {
   .article-content .code-window-header { padding-inline: 0.5rem; }
   .article-content .code-window-lights { gap: 0.25rem; }
-  .article-content .code-window-light { width: 0.625rem; height: 0.625rem; }
+  .article-content .code-window-light { width: 0.5rem; height: 0.5rem; }
 }
 
 @media (pointer: coarse) {

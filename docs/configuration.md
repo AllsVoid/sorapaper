@@ -55,8 +55,8 @@ customSchemes: {
 colorSchemes: ["moss", "paper"],
 appearance: {
   fonts: {
-    site: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-    mono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace'
+    site: '"HarmonyOS Sans", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+    mono: '"Maple Mono", "Maple Mono NF CN", "Maple Mono CN", "Maple Mono NF", Consolas, monospace'
   },
   radiusScale: 0.8, glassBlur: 12, reduceMotion: true
 },
@@ -66,7 +66,7 @@ appearance: {
 
 ### 字体
 
-`appearance.fonts.site` 统一导航、标题、页面和文章正文。`mono` 单独控制行内代码、代码块、文件名和文件树。字体按列表从左到右匹配，主题不会自动下载字体。建议分别以 `sans-serif` 或 `serif`、`monospace` 结尾。
+`appearance.fonts.site` 统一导航、标题、页面和文章正文。`mono` 单独控制行内代码、代码块、文件名和文件树。示例优先使用 HarmonyOS Sans 和 Maple Mono，同时支持 HarmonyOS Sans SC 与 Maple Mono NF CN。浏览器按列表从左到右匹配本机字体，主题不会自动下载字体。
 
 旧配置可以继续使用。未设 `site` 时优先使用已配置的 `sans`，只配置了 `serif` 时沿用它，两者都没有则使用内置无衬线字体。`sans` 和 `serif` 还分别控制阅读设置中的两种备选字体。读者已保存的选择继续生效，选择「默认」即可让正文重新跟随站点，其他阅读设置保持不变。
 

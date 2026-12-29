@@ -55,8 +55,8 @@ customSchemes: {
 colorSchemes: ["moss", "paper"],
 appearance: {
   fonts: {
-    site: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-    mono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace'
+    site: '"HarmonyOS Sans", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+    mono: '"Maple Mono", "Maple Mono NF CN", "Maple Mono CN", "Maple Mono NF", Consolas, monospace'
   },
   radiusScale: 0.8, glassBlur: 12, reduceMotion: true
 },
@@ -66,7 +66,7 @@ Use letters, numbers, underscores and hyphens in palette names. Both light and `
 
 ### Fonts
 
-`appearance.fonts.site` applies to navigation, headings, pages and articles. Use `mono` for inline code, code blocks, filenames and file trees. Browsers try each family in order. The theme does not download fonts automatically. End the site stack with `sans-serif` or `serif` and the code stack with `monospace`.
+`appearance.fonts.site` applies to navigation, headings, pages and articles. Use `mono` for inline code, code blocks, filenames and file trees. The example prefers HarmonyOS Sans and Maple Mono and also supports HarmonyOS Sans SC and Maple Mono NF CN. Browsers try the installed families in order. The theme does not download fonts automatically.
 
 Existing configurations still work. Without `site`, the theme uses a configured `sans`, then a configured `serif`, then the built-in sans-serif stack. The `sans` and `serif` stacks also supply the alternate typefaces in Reading settings. Saved choices persist. Select Default under Typeface to follow the site again without changing other reading preferences.
 
