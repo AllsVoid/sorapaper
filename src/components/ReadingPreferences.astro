@@ -14,7 +14,7 @@ const groups = [
   ["size", ["small", "standard", "large"]],
   ["spacing", ["compact", "standard", "relaxed"]],
   ["width", ["narrow", "standard", "wide"]],
-  ["font", ["serif", "sans"]],
+  ["font", ["standard", "serif", "sans"]],
   ["background", ["standard", "paper", "tinted"]]
 ] as const;
 const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
@@ -37,7 +37,7 @@ const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
           <div class="options">
             {choices.map((value) => (
               <label>
-                <input type="radio" name={name} value={value} checked={value === "standard" || value === "serif"} />
+                <input type="radio" name={name} value={value} checked={value === "standard"} />
                 <span>{t[value]}</span>
               </label>
             ))}
@@ -123,6 +123,7 @@ const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
   :global(html[data-reader-size="large"]) { --reader-size: 1.4rem; }
   :global(html[data-reader-spacing="compact"]) { --reader-spacing: 1.6; }
   :global(html[data-reader-spacing="relaxed"]) { --reader-spacing: 2.25; }
+  :global(html[data-reader-font="serif"]) { --reader-font: var(--font-serif); }
   :global(html[data-reader-font="sans"]) { --reader-font: var(--font-sans); }
   :global(html[data-reader-width="narrow"]) { --reader-width: clamp(35rem, 48vw, 46rem); }
   :global(html[data-reader-width="wide"]) {
@@ -169,7 +170,6 @@ const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
     line-height: 1;
     overflow-wrap: anywhere;
   }
-  .open span { font-family: var(--font-serif); }
   button:hover, .focus { background: var(--tag); }
   button:focus-visible, input:focus-visible + span {
     outline: 2px solid var(--text);
@@ -207,7 +207,7 @@ const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
     padding: 0.6rem 0.85rem;
     border-radius: var(--radius-sm);
     background: var(--article-background);
-    font-family: var(--reader-font, var(--font-serif));
+    font-family: var(--reader-font, var(--font-site));
     font-size: var(--article-size);
     line-height: var(--article-spacing);
     overflow-wrap: anywhere;

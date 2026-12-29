@@ -54,12 +54,21 @@ customSchemes: {
 },
 colorSchemes: ["moss", "paper"],
 appearance: {
-  fonts: { serif: '"Noto Serif SC", Georgia, serif' },
+  fonts: {
+    site: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+    mono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace'
+  },
   radiusScale: 0.8, glassBlur: 12, reduceMotion: true
 },
 ```
 
-配色名称使用字母、数字、下划线或连字符。亮色和 `dark` 分别支持 `primary`、`secondary`、`accent`、`background`、`backgroundSoft`、`text`、`muted`，颜色写成 `#RGB` 或 `#RRGGBB`。未指定的颜色沿用当前明暗模式的基础值。发布前检查两种模式下的文字对比度。字体可设 `sans`、`serif` 和 `mono`，不自动下载字体。圆角倍率范围为 0–2，玻璃模糊为 0–48 像素。系统的减少动态效果偏好始终有效。
+配色名称使用字母、数字、下划线或连字符。亮色和 `dark` 分别支持 `primary`、`secondary`、`accent`、`background`、`backgroundSoft`、`text`、`muted`，颜色写成 `#RGB` 或 `#RRGGBB`。未指定的颜色沿用当前明暗模式的基础值。发布前检查两种模式下的文字对比度。圆角倍率范围为 0–2，玻璃模糊为 0–48 像素。系统的减少动态效果偏好始终有效。
+
+### 字体
+
+`appearance.fonts.site` 统一导航、标题、页面和文章正文。`mono` 单独控制行内代码、代码块、文件名和文件树。字体按列表从左到右匹配，主题不会自动下载字体。建议分别以 `sans-serif` 或 `serif`、`monospace` 结尾。
+
+旧配置可以继续使用。未设 `site` 时优先使用已配置的 `sans`，只配置了 `serif` 时沿用它，两者都没有则使用内置无衬线字体。`sans` 和 `serif` 还分别控制阅读设置中的两种备选字体。读者已保存的选择继续生效，选择「默认」即可让正文重新跟随站点，其他阅读设置保持不变。
 
 ## 文章评论
 

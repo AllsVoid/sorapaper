@@ -19,6 +19,7 @@ test.beforeAll(async () => {
   }
   writeFileSync(join(site, "sorapaper.ts"), "export default " + JSON.stringify({
     space: { moments: true },
+    appearance: { fonts: { site: "Arial, sans-serif", mono: '"Courier New", monospace' } },
     ui: { zh: { code: { copy: "拷贝", copyLabel: "拷贝代码" } } },
     customSchemes: {
       sakura: { dark: { primary: "#99ff00" } },
@@ -41,6 +42,16 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await server?.stop();
   if (site) rmSync(site, { recursive: true, force: true, maxRetries: 3 });
+});
+
+test("a custom site stack covers the page and moments while code uses its own stack", async ({ page }) => {
+  await page.goto(`http://127.0.0.1:${server.port}/moments/`);
+  for (const selector of [".brand", "h1:visible", ".article-content h2:not(.sr-only)", "[data-code-copy]"]) {
+    await expect(page.locator(selector)).toHaveCSS("font-family", "Arial, sans-serif");
+  }
+  for (const selector of [".code-window-title", "pre", "pre code"]) {
+    await expect(page.locator(selector)).toHaveCSS("font-family", '"Courier New", monospace');
+  }
 });
 
 test("moment heading and footnote links reach their own targets after unlock", async ({ page }) => {

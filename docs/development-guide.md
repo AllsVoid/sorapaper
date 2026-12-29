@@ -490,6 +490,7 @@ tags: ["Framework", "Frontend"]
 - 当前值保存在 `localStorage.scheme`。
 - CSS 通过 `:root[data-scheme="..."]` 修改 `--primary`、`--secondary`、`--accent`。
 - `src/config/presentation.ts` 在合并配置后校验配色、字体、外观范围、首页和导航。`BaseLayout.astro` 只为启用的自定义配色生成 CSS。自定义配色的选择器优先于同名内置配色。亮色和暗色使用不同选择器，缺少暗色定义时沿用基础暗色。字体、圆角和模糊沿用全局变量，禁止将未经校验的用户 CSS 拼入页面。
+- 页面和文章共用 `--font-site`，代码使用 `--font-mono`。没有配置 `site` 时默认引用 `--font-sans`，只有旧版 `serif` 字体时改用 `--font-serif`。读者主动切换字体时，`ReadingPreferences.astro` 通过 `--reader-font` 覆盖正文与预览，选择默认会移除该覆盖。
 
 ### 搜索
 

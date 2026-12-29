@@ -20,7 +20,7 @@ Use these token categories instead of one-off values:
 - Radius: `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-xl`.
 - Shadow: `--shadow-card`, `--shadow-soft`.
 - Width: `--container`, `--article`.
-- Fonts: `--font-sans`, `--font-serif`, `--font-mono`.
+- Use `--font-site` for the interface, headings and prose. Use `--font-mono` for code, filenames and file trees. Keep `--font-sans` and `--font-serif` for reader preferences and older configurations.
 
 See the [v1.6 design trial](v1.6-design.md) for the baseline and verification matrix. Use `glass` for raised cards, with a thin border and a 12px default blur. Light mode uses a soft shadow. Dark mode separates surfaces with borders. Use `--primary` for readable links, `--secondary` for the sky tint and `.page-title` for shared index headings.
 
@@ -35,7 +35,7 @@ Global layout:
 Homepage:
 
 - Sticky glass navigation. Keep the brand and actions reachable with long link labels. The default English links including RSS must fit at 1025px. Only the link row may scroll horizontally for custom labels. A hidden navigation list leaves no empty row. At 64em and below (1024px with a 16px default font) use a native popover for links and keep the tools in one row. Keep the scrollable link row as the fallback for browsers without popover support. Close the menu on focus exit and return search focus to a visible control. A menu left open without scripts must not cover the desktop page.
-- Use a solid serif heading, plain topics and an optional static folded paper plane with palette-aware fills. Omit blank eyebrow copy. Show the hero only on page one. On subsequent pages and when the hero is off, use the feed title as the page heading and h2 for post titles.
+- Use a solid heading in the site typeface, plain topics and an optional static folded paper plane with palette-aware fills. Omit blank eyebrow copy. Show the hero only on page one. On subsequent pages and when the hero is off, use the feed title as the page heading and h2 for post titles.
 - Latest post list on the left. Put titles before summaries and metadata. Only pinned posts get a pin. Keep desktop covers at 3:2 and phone thumbnails square even when the summary wraps. At 375 × 812 the demo must show the full first title and the beginning of its summary without scrolling.
 - Render the configured cards on the right, in order. With no cards, center the feed and align the hero to the same width.
 - Sidebar moves below posts on tablet and mobile.
@@ -70,7 +70,7 @@ Article page:
 - Show revision history in a collapsed disclosure above the license. Keep dates readable when summaries wrap on a phone.
 - Use numbered circles for tutorial steps and aligned folder and file icons for nested paths. Preserve ordered list numbering and keep narrow layouts free of page-level overflow.
 - Anchor sharing to the metadata row. For viewports up to 760px wide or 500px tall, use two columns of touch targets at least 44px high. Expand the WeChat code on demand and keep it visible when the panel scrolls. On larger screens show the code when the panel opens. Keep the entire panel, its focused WeChat toggle and the expanded code in view after the heading reflows on rotation, including at 568 × 320. Ensure the entire code is visible on desktop. Offer a selected read-only URL and announce failures when the clipboard or QR code is unavailable. Escape restores focus to the trigger.
-- Group sharing and reading settings together. Provide a live sample, keyboard-accessible options and reset. Preserve the original typography by default. Keep a visible exit in focus mode while hiding the sticky navigation, series and contents.
+- Group sharing and reading settings together. Provide a live sample, keyboard-accessible options and reset. Default to the site font for both the sample and article. Check that a reader’s font override survives reload and leaves navigation and code unchanged. Keep a visible exit in focus mode while hiding the sticky navigation, series and contents.
 - The article body must stay visible at mobile widths even with no headings. Progress prompts stay in flow and never override section links.
 - Image previews should use the available viewport while retaining the image ratio. Keep controls reachable, focus the original image on close, and preserve taps on linked images. A swipe must not open a link or preview.
 - Search supports Ctrl / Cmd + K, arrows, Enter and Escape. Keep the input and result count visible as the list scrolls. Use the muted text color at full opacity for the search placeholder. The clear-history action appears only when there are saved terms.

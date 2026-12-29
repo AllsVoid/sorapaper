@@ -54,12 +54,21 @@ customSchemes: {
 },
 colorSchemes: ["moss", "paper"],
 appearance: {
-  fonts: { serif: '"Noto Serif SC", Georgia, serif' },
+  fonts: {
+    site: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+    mono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace'
+  },
   radiusScale: 0.8, glassBlur: 12, reduceMotion: true
 },
 ```
 
-Use letters, numbers, underscores and hyphens in palette names. Both light and `dark` accept `primary`, `secondary`, `accent`, `background`, `backgroundSoft`, `text` and `muted` in `#RGB` or `#RRGGBB` format. Missing tokens keep the base value for that mode. Check text contrast in both modes. Use `sans`, `serif` and `mono` for font stacks. No fonts are downloaded automatically. Radius scale ranges from 0 to 2 and glass blur from 0 to 48 pixels. The system reduced-motion preference still applies.
+Use letters, numbers, underscores and hyphens in palette names. Both light and `dark` accept `primary`, `secondary`, `accent`, `background`, `backgroundSoft`, `text` and `muted` in `#RGB` or `#RRGGBB` format. Missing tokens keep the base value for that mode. Check text contrast in both modes. Radius scale ranges from 0 to 2 and glass blur from 0 to 48 pixels. The system reduced-motion preference still applies.
+
+### Fonts
+
+`appearance.fonts.site` applies to navigation, headings, pages and articles. Use `mono` for inline code, code blocks, filenames and file trees. Browsers try each family in order. The theme does not download fonts automatically. End the site stack with `sans-serif` or `serif` and the code stack with `monospace`.
+
+Existing configurations still work. Without `site`, the theme uses a configured `sans`, then a configured `serif`, then the built-in sans-serif stack. The `sans` and `serif` stacks also supply the alternate typefaces in Reading settings. Saved choices persist. Select Default under Typeface to follow the site again without changing other reading preferences.
 
 ## Article comments
 

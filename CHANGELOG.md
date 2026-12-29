@@ -4,6 +4,11 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.8
+
+- Use one configurable font stack for the interface, page titles and articles. Set `appearance.fonts.site` for site text and `appearance.fonts.mono` for code.
+- Reading settings now start with the site font. Saved serif and sans-serif choices remain available, and resetting the font restores the site default.
+
 ## 1.6.7
 
 - Keep filenames readable in narrow code blocks. Localize the source, copy and resize controls for posts and moments, including content revealed after unlock.

@@ -82,7 +82,10 @@ const config = {
     sidebar: ["profile", "now", "categories", "recentUpdates"]
   },
   appearance: {
-    fonts: {}, // e.g. { serif: '"Noto Serif SC", Georgia, serif' }
+    fonts: {
+      site: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+      mono: '"JetBrains Mono", "SFMono-Regular", Consolas, monospace'
+    },
     radiusScale: 1,
     glassBlur: 12,
     reduceMotion: false

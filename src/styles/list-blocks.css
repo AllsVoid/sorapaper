@@ -5,7 +5,7 @@
 
 .article-content :is(.steps-block, .filetree-block) > figcaption {
   margin-bottom: 0.75em;
-  font: 700 1rem/1.5 var(--font-sans);
+  font: 700 1rem/1.5 var(--font-site);
 }
 
 .article-content :is(.steps-list, .filetree-list) {
@@ -42,7 +42,7 @@
   border-radius: 50%;
   background: var(--tag);
   color: color-mix(in srgb, var(--primary) 42%, var(--text));
-  font: 700 0.82em/1 var(--font-sans);
+  font: 700 0.82em/1 var(--font-site);
 }
 
 .article-content .steps-list > li:not(:last-child)::after {

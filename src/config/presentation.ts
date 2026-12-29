@@ -32,7 +32,7 @@ const presentation = z.object({
   colorSchemes: z.array(schemeName),
   customSchemes: z.record(schemeName, colors.extend({ dark: colors.optional() })),
   appearance: z.object({
-    fonts: z.strictObject({ sans: font.optional(), serif: font.optional(), mono: font.optional() }),
+    fonts: z.strictObject({ site: font.optional(), mono: font.optional(), sans: font.optional(), serif: font.optional() }),
     radiusScale: z.number().min(0).max(2),
     glassBlur: z.number().min(0).max(48),
     reduceMotion: z.boolean()
@@ -54,7 +54,10 @@ function colorCss(palette: SchemeColors) {
 
 // Only validated tokens from enabled schemes are emitted into the document head.
 export function presentationCss({ appearance, customSchemes, colorSchemes }: Presentation) {
-  const tokens = Object.entries(appearance.fonts).map(([key, value]) => `--font-${key}:${value};`);
+  const { fonts } = appearance;
+  const tokens = Object.entries(fonts).flatMap(([key, value]) => value ? [`--font-${key}:${value};`] : []);
+  // Older sites may have customized only their article typeface.
+  if (!fonts.site && !fonts.sans && fonts.serif) tokens.push("--font-site:var(--font-serif);");
   if (appearance.radiusScale !== 1) tokens.push(`--radius-scale:${appearance.radiusScale};`);
   if (appearance.glassBlur !== 12) tokens.push(`--glass-blur:${appearance.glassBlur}px;`);
   let css = tokens.length ? `html:root{${tokens.join("")}}` : "";

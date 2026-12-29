@@ -1,5 +1,5 @@
 .article-content .citation {
-  font: 700 0.76em/1 var(--font-sans);
+  font: 700 0.76em/1 var(--font-site);
   white-space: nowrap;
 }
 
@@ -20,7 +20,7 @@
   padding-top: 1rem;
   border-top: 1px solid var(--border);
   color: color-mix(in srgb, var(--muted) 65%, var(--text));
-  font: 0.92rem/1.7 var(--font-sans);
+  font: 0.92rem/1.7 var(--font-site);
   overflow-wrap: anywhere;
 }
 

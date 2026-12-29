@@ -270,7 +270,7 @@ export interface SoraPaperThemeConfig {
   colorSchemes: string[];
   customSchemes: Record<string, SchemeColors & { dark?: SchemeColors }>;
   appearance: {
-    fonts: { sans?: string; serif?: string; mono?: string };
+    fonts: { site?: string; mono?: string; sans?: string; serif?: string };
     radiusScale: number;
     glassBlur: number;
     reduceMotion: boolean;

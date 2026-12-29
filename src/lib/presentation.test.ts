@@ -51,6 +51,23 @@ test("only enabled palettes produce CSS, with distinct light and dark tokens", (
   assert.doesNotMatch(css, /unused|abc/);
 });
 
+test("site and code fonts are independent and older font choices remain available", () => {
+  function css(fonts: Record<string, string>) {
+    const config = mergeConfig(defaultThemeConfig, { appearance: { fonts } });
+    validatePresentation(config);
+    return presentationCss(config);
+  }
+
+  const configured = css({ site: '"思源黑体", sans-serif', mono: "Consolas, monospace", serif: "Georgia" });
+  assert.ok(configured.includes('--font-site:"思源黑体", sans-serif;'));
+  assert.ok(configured.includes("--font-mono:Consolas, monospace;"));
+  assert.ok(configured.includes("--font-serif:Georgia;"));
+  assert.doesNotMatch(configured, /--font-site:var/);
+  assert.match(css({ serif: "Georgia" }), /--font-site:var\(--font-serif\)/);
+  assert.doesNotMatch(css({ sans: "Arial", serif: "Georgia" }), /--font-site:/);
+  assert.equal(css({ mono: "monospace" }), "html:root{--font-mono:monospace;}");
+});
+
 test("validate settings before rendering CSS, navigation or static page ranges", () => {
   for (const input of [
     ...[0, -1, 2.5, Infinity].map(postsPerPage => ({ home: { postsPerPage } })),
@@ -60,6 +77,7 @@ test("validate settings before rendering CSS, navigation or static page ranges",
     { customSchemes: { bad: { primary: "red; color:green" } } },
     { customSchemes: { bad: { dark: { text: "</style>" } } } },
     { customSchemes: { bad: { unknown: "#ccc" } } },
+    { appearance: { fonts: { site: "Arial; color: red" } } }, { appearance: { fonts: { site: " " } } },
     { colorSchemes: ['bad"]{}'] }, { appearance: { fonts: { sans: "x;}</style>" } } }
   ]) assert.throws(() => validatePresentation(mergeConfig(defaultThemeConfig, input)), /sorapaper.ts/);
 });

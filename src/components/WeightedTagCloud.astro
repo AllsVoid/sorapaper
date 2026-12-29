@@ -70,7 +70,6 @@ function getWeight(count: number) {
     gap: 0.32rem;
     border-radius: var(--radius-sm);
     color: color-mix(in srgb, var(--primary) calc(45% + var(--weight) * 45%), var(--text));
-    font-family: var(--font-serif);
     font-size: clamp(1rem, var(--size), 3.2rem);
     font-weight: var(--font-weight);
     line-height: 1.2;
@@ -86,7 +85,6 @@ function getWeight(count: number) {
 
   small {
     color: var(--muted);
-    font-family: var(--font-sans);
     font-size: max(0.75rem, 0.36em);
     font-weight: 700;
     letter-spacing: 0;
@@ -112,7 +110,6 @@ function getWeight(count: number) {
 
   .compact a {
     --size: calc(0.88rem + var(--weight) * 0.7rem);
-    font-family: var(--font-sans);
     padding: 0.16rem 0.2rem;
   }
 
