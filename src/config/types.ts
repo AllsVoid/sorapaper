@@ -56,6 +56,7 @@ export interface LocaleUiConfig {
     monthly: string;
   };
   nav: Record<keyof typeof navRoutes, string>;
+  code: { source: string; copy: string; copyLabel: string; expand: string; collapse: string };
   controls: { navigation: string; scheme: string; language: string; theme: string };
   hero: {
     eyebrow: string;

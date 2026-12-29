@@ -12,6 +12,7 @@ Edit [`sorapaper.ts`](../sorapaper.ts) in the site root. Objects merge recursive
 - Shared pages start in `site.defaultLocale`. Direct article links use the article language. Customize interface text in `ui.zh` and `ui.en`.
 - Set `error` and `ariaClose` under `ui.zh.search` and `ui.en.search` for search errors and the close button’s accessible label.
 - Under `ui.zh.article` and `ui.en.article`, set `copyManually` and `qrUnavailable` to customize the messages shown with a selectable link when clipboard access or QR rendering fails.
+- Under `ui.zh.code` and `ui.en.code`, set `source`, `copy`, `copyLabel` (accessible name), `expand` and `collapse`. A fence’s `linkText` overrides the source label. Controls follow the language of the post or moment. Moments without a language use `site.defaultLocale`.
 
 ## Homepage and navigation
 

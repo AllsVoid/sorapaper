@@ -12,6 +12,7 @@
 - 共享页面使用 `site.defaultLocale` 作为初始语言，直达文章时使用文章语言。通过 `ui.zh` 和 `ui.en` 自定义文案。
 - 在 `ui.zh.search` 和 `ui.en.search` 下分别设置 `error` 和 `ariaClose`，可修改搜索错误提示和关闭按钮的无障碍标签。
 - 在 `ui.zh.article` 和 `ui.en.article` 下通过 `copyManually` 和 `qrUnavailable` 设置无法访问剪贴板或加载二维码时的提示。两种情况下都会显示可手动复制的链接。
+- 在 `ui.zh.code` 和 `ui.en.code` 下设置源码链接（`source`）、复制按钮（`copy`）、复制按钮的无障碍名称（`copyLabel`）以及展开与收起提示（`expand`、`collapse`）。代码围栏中自定义的 `linkText` 优先。工具栏使用文章或动态的语言，未指定语言的动态沿用 `site.defaultLocale`。
 
 ## 首页与导航
 

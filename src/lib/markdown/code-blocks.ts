@@ -1,6 +1,9 @@
 import type { Element, Nodes, Parents, Root } from "hast";
 import type { ShikiTransformer } from "shiki";
-import type { SoraPaperThemeConfig } from "../../config/types.ts";
+import type { VFile } from "vfile";
+import type { LocaleCode, SoraPaperThemeConfig } from "../../config/types.ts";
+import { getUi } from "../../i18n/ui.ts";
+import { momentPath } from "./rehype-moment-references.ts";
 
 type CodeBlockOptions = Partial<SoraPaperThemeConfig["codeBlocks"]>;
 type CodeMeta = string | Record<string, unknown>;
@@ -225,10 +228,27 @@ export function createShikiCodeBlockTransformer(options: CodeBlockOptions = {}):
   };
 }
 
-export function rehypeCodeBlockFrames(options: CodeBlockOptions = {}) {
+function sizeIcon(): Element {
+  return {
+    type: "element", tagName: "svg",
+    properties: {
+      viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor",
+      strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true"
+    },
+    children: [
+      { type: "element", tagName: "path", properties: { d: "M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6" }, children: [] },
+      { type: "element", tagName: "path", properties: { d: "M10 4v6H4m10-6v6h6M4 14h6v6m10-6h-6v6" }, children: [] }
+    ]
+  };
+}
+
+export function rehypeCodeBlockFrames(options: CodeBlockOptions & { momentLocale?: LocaleCode } = {}) {
   const copyButton = options.copyButton !== false;
 
-  return (tree: Root) => {
+  return (tree: Root, file?: VFile) => {
+    const locale = file?.data.astro?.frontmatter?.lang ?? (file && momentPath(file) ? options.momentLocale : "en");
+    const labels = getUi(locale === "zh" ? "zh" : "en").code;
+
     visitParents(tree, (node, ancestors) => {
       if (node.type !== "element" || node.tagName !== "pre") return;
       if (!Array.isArray(node.children) || node.children.length === 0) return;
@@ -243,7 +263,7 @@ export function rehypeCodeBlockFrames(options: CodeBlockOptions = {}) {
       const title = String(node.properties?.["data-code-title"] ?? "CODE");
       const language = String(node.properties?.["data-language"] ?? "plaintext");
       const url = node.properties?.["data-code-url"];
-      const linkText = String(node.properties?.["data-code-link-text"] ?? "Source");
+      const linkText = String(node.properties?.["data-code-link-text"] ?? labels.source);
       const code = node.children.find((child) => child.type === "element" && child.tagName === "code");
       const rawCode = code ? toText(code) : "";
       const index = parent.children.indexOf(node);
@@ -289,7 +309,8 @@ export function rehypeCodeBlockFrames(options: CodeBlockOptions = {}) {
                 type: "element",
                 tagName: "span",
                 properties: {
-                  className: ["code-window-actions"]
+                  className: ["code-window-actions"],
+                  "data-pagefind-ignore": "true"
                 },
                 children: [
                   ...(url
@@ -314,9 +335,13 @@ export function rehypeCodeBlockFrames(options: CodeBlockOptions = {}) {
                       className: ["code-window-button"],
                       type: "button",
                       "data-code-expand": "true",
-                      "aria-label": "Toggle code block size"
+                      "aria-expanded": "false",
+                      "aria-label": labels.expand,
+                      title: labels.expand,
+                      "data-expand-label": labels.expand,
+                      "data-collapse-label": labels.collapse
                     },
-                    children: [{ type: "text", value: "[]" }]
+                    children: [sizeIcon()]
                   },
                   ...(copyButton
                     ? [
@@ -328,9 +353,9 @@ export function rehypeCodeBlockFrames(options: CodeBlockOptions = {}) {
                             type: "button",
                             "data-code-copy": "true",
                             "data-code": rawCode,
-                            "aria-label": "Copy code"
+                            "aria-label": labels.copyLabel
                           },
-                          children: [{ type: "text", value: "copy" }]
+                          children: [{ type: "text", value: labels.copy }]
                         }
                       ] satisfies Element[]
                     : [])

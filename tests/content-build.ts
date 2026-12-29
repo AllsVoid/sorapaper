@@ -90,7 +90,9 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   post("empty.md", "");
   post("sample.mdx", "", [
     "[[rain]]", "", '<a href="/tags/design/">Read</a>', "", '<img src="/photos/sky.svg" alt="Demo" />', "",
-    ':::encrypted{password="InlineFixtureKey"}', "PrivateMdx [link](/posts/private-target/)", ":::"
+    '~~~js title="Example.js" url="https://example.org"', "const sample = 1;", "~~~", "",
+    ':::encrypted{password="InlineFixtureKey"}', "PrivateMdx [link](/posts/private-target/)", "",
+    "~~~ts", "const hiddenMdxCode = 2;", "~~~", ":::"
   ].join("\n"));
   doctor();
   astro("sync");
@@ -117,6 +119,10 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.match(mdx, /href="\/tags\/posts\/rain\/"/);
   assert.match(mdx, /href="\/tags\/tags\/design\/">Read<\/a>/);
   assert.match(mdx, /src="\/tags\/photos\/sky.svg"/);
+  assert.match(mdx, /class="code-window-title"[^>]*>Example\.js</);
+  assert.match(mdx, /aria-label="Expand code block"/);
+  assert.match(mdx, /aria-label="Copy code"/);
+  assert.match(mdx, />View source<\/a>/);
   const moments = output("moments/index.html").match(/<article\b[^>]*id="moment-[^"]+"[^>]*>[\s\S]*?<\/article>/g);
   assert.equal(moments?.length, 2);
   const seen = new Set<string>();
@@ -135,10 +141,13 @@ test("successive Astro builds publish only the current, valid content", (t) => {
     assert.equal(targets.length, 12);
     for (const id of targets) assert.ok(ids.includes(id), "Missing local target " + id);
   }
-  assert.match(unlock(mdx, "InlineFixtureKey"), /PrivateMdx.*\/tags\/posts\/private-target\//);
+  const privateMdx = unlock(mdx, "InlineFixtureKey");
+  assert.match(privateMdx, /data-code="const hiddenMdxCode = 2;"/);
+  assert.match(privateMdx, /aria-label="Expand code block"/);
+  assert.match(privateMdx, /PrivateMdx.*\/tags\/posts\/private-target\//);
   for (const path of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
     if (/\.(html|xml|js)$/.test(path)) {
-      assert.doesNotMatch(output(path), /PrivateMarkdown|PrivateMdx|private-target|InlineFixtureKey|rotation-A|DraftContentOnly|draft-unavailable|HiddenNote|MomentKey/, path);
+      assert.doesNotMatch(output(path), /PrivateMarkdown|PrivateMdx|hiddenMdxCode|private-target|InlineFixtureKey|rotation-A|DraftContentOnly|draft-unavailable|HiddenNote|MomentKey/, path);
     }
   }
 

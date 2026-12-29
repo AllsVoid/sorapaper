@@ -41,6 +41,7 @@ export const defaultUi = {
       longest: "最长文章",
       monthly: "每格显示该月发布的文章数，按 UTC 统计。"
     },
+    code: { source: "查看源码", copy: "复制", copyLabel: "复制代码", expand: "展开代码块", collapse: "收起代码块" },
     controls: { navigation: "主导航", scheme: "切换配色", language: "切换语言", theme: "切换明暗模式" },
     nav: {
       rss: "RSS",
@@ -238,6 +239,7 @@ export const defaultUi = {
       longest: "Longest post",
       monthly: "Each cell shows the number of posts published that month in UTC."
     },
+    code: { source: "View source", copy: "Copy", copyLabel: "Copy code", expand: "Expand code block", collapse: "Collapse code block" },
     controls: { navigation: "Primary navigation", scheme: "Change color scheme", language: "Switch language", theme: "Toggle theme" },
     nav: {
       rss: "RSS",

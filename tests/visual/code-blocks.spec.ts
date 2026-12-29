@@ -19,6 +19,7 @@ test.beforeAll(async () => {
   }
   writeFileSync(join(site, "sorapaper.ts"), "export default " + JSON.stringify({
     space: { moments: true },
+    ui: { zh: { code: { copy: "拷贝", copyLabel: "拷贝代码" } } },
     customSchemes: {
       sakura: { dark: { primary: "#99ff00" } },
       moon: { dark: { primary: "#ffff22" } },
@@ -59,9 +60,13 @@ async function checkControls(block: Locator) {
   const width = () => block.evaluate(node => node.getBoundingClientRect().width);
   const original = await width();
   const toggle = block.locator("[data-code-expand]");
+  await expect(toggle).toHaveAccessibleName("展开代码块");
   await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle).toHaveAccessibleName("收起代码块");
   await expect.poll(width).toBeGreaterThan(original);
   const copy = block.locator("[data-code-copy]");
+  await expect(copy).toHaveText(block.page().url().endsWith("/moments/") ? "拷贝" : "复制");
   await copy.click();
   await expect(block.page().locator("body")).toHaveAttribute("data-clipboard", (await copy.getAttribute("data-code"))!);
   expect(await block.evaluate(node => {
@@ -70,8 +75,53 @@ async function checkControls(block: Locator) {
     return box.left >= card.left && box.right <= card.right;
   })).toBe(true);
   await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toHaveAccessibleName("展开代码块");
   await expect.poll(width).toBe(original);
 }
+
+test.describe("touch code toolbar", () => {
+  test.use({ hasTouch: true });
+  for (const locale of ["en", "zh"]) {
+    test(locale + " filenames, links and actions fit at phone widths", async ({ page }) => {
+      const en = locale === "en";
+      await page.goto("/posts/" + (en ? "en-" : "") + "markdown-extended-code/");
+      await page.evaluate(() => document.fonts.ready);
+      const block = page.locator(".code-window").first();
+      const toggle = block.locator("[data-code-expand]");
+      await expect(block.locator(".code-window-title")).toHaveText("hello.js");
+      await expect(block.locator(".code-window-link")).toHaveText(en ? "View source" : "查看源码");
+      await expect(block.locator("[data-code-copy]")).toHaveAccessibleName(en ? "Copy code" : "复制代码");
+      await expect(toggle).toHaveAccessibleName(en ? "Expand code block" : "展开代码块");
+      for (const width of [320, 360, 375, 414]) {
+        await page.setViewportSize({ width, height: 812 });
+        await expect.poll(() => page.locator(".code-window-header").evaluateAll(headers =>
+          headers.every(header => {
+            const title = header.querySelector<HTMLElement>(".code-window-title")!;
+            const actions = header.querySelector<HTMLElement>(".code-window-actions")!;
+            const line = parseFloat(getComputedStyle(title).lineHeight);
+            return title.clientWidth > 0 && title.scrollWidth <= title.clientWidth &&
+              getComputedStyle(title).textTransform === "none" && title.offsetHeight <= Math.ceil(line) &&
+              actions.offsetHeight === 44 && header.scrollWidth <= header.clientWidth;
+          })
+        )).toBe(true);
+        const secondRow = await block.evaluate(el => {
+          const title = el.querySelector(".code-window-title")!.getBoundingClientRect();
+          return el.querySelector(".code-window-actions")!.getBoundingClientRect().top >= title.bottom;
+        });
+        expect(secondRow).toBe(width < 414);
+      }
+      await toggle.tap();
+      await expect(toggle).toHaveAccessibleName(en ? "Collapse code block" : "收起代码块");
+      await expect(toggle.locator("path").last()).toBeVisible();
+      await toggle.tap();
+      await expect(toggle.locator("path").first()).toBeVisible();
+      const longName = "a-very-long-filename-".repeat(5) + ".ts";
+      await block.locator(".code-window-title").evaluate((el, name) => { el.textContent = name; }, longName);
+      expect(await block.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    });
+  }
+});
 
 for (const width of [375, 1440, 1920, 2560]) {
   for (const colorScheme of ["light", "dark"] as const) {

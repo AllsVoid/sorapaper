@@ -38,7 +38,9 @@ const processor = unified({
     [remarkCitations, { labels, momentLocale: site.defaultLocale }]
   ],
   rehypePlugins: [
-    rehypeKatex, [rehypeCodeBlockFrames, codeBlocks], [rehypeBasePaths, { base, publicDir }],
+    rehypeKatex,
+    [rehypeCodeBlockFrames, { ...codeBlocks, momentLocale: site.defaultLocale }],
+    [rehypeBasePaths, { base, publicDir }],
     [rehypeImageDimensions, { base, publicDir }],
     rehypeMomentReferences, rehypeEncrypted,
     ...(themeConfig.space.stats ? [rehypeWordCount] : []),

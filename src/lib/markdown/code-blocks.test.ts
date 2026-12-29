@@ -34,3 +34,18 @@ test("light code colors deepen keywords and additions without changing dark toke
   assert.match(diff, /--shiki-light:#b31d28;--shiki-dark:#fdaeb7">-old</i);
   assert.match(diff, /--shiki-light:#1a7330;--shiki-dark:#85e89d">\+new</i);
 });
+
+test("a custom source label and mixed-case filename survive with copy disabled", async () => {
+  const tree = await codeToHast("echo hello", {
+    lang: "sh",
+    theme: "github-light",
+    meta: { title: "Install.sh", url: "https://example.org", linkText: "Original script" },
+    transformers: [createShikiCodeBlockTransformer()]
+  });
+  rehypeCodeBlockFrames({ copyButton: false })(tree);
+  const html = toHtml(tree);
+  assert.match(html, />Install\.sh<\/span>/);
+  assert.match(html, />Original script<\/a>/);
+  assert.match(html, /data-code-expand/);
+  assert.doesNotMatch(html, /data-code-copy/);
+});

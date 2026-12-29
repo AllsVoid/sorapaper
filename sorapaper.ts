@@ -133,6 +133,7 @@ const config = {
         description: "写下做网站时的尝试，也记下屏幕之外的日常。",
         chips: ["生活", "技术", "笔记"]
       },
+      code: { source: "查看源码", copy: "复制", copyLabel: "复制代码", expand: "展开代码块", collapse: "收起代码块" },
       article: {
         copyManually: "请手动复制下方链接。",
         qrUnavailable: "二维码加载失败。请复制下方链接，或刷新页面重试。",
@@ -197,6 +198,7 @@ const config = {
         description: "Notes on building for the web and life away from the screen.",
         chips: ["Life", "Technology", "Notes"]
       },
+      code: { source: "View source", copy: "Copy", copyLabel: "Copy code", expand: "Expand code block", collapse: "Collapse code block" },
       article: {
         copyManually: "Copy the link below manually.",
         qrUnavailable: "QR code unavailable. Copy the link below or reload to try again.",
