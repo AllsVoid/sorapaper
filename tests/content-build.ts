@@ -34,6 +34,7 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   function configure(base: string) {
     writeFileSync(join(site, "sorapaper.ts"), `export default {
       site: { base: "${base}" }, space: { projects: true, stats: true, photos: ${base !== "/tags"}, moments: true },
+      ui: { en: { pages: { taggedDescription: "Custom tag summary" } } },
       footer: { icp: {}, publicSecurity: { number: "IncompleteRecord" } },
       author: { links: [{ label: "Feed", href: "/rss.xml" }, { label: "Mail", href: "mailto:test@example.org" },
         ${base === "/tags" ? '{ label: "Photos", href: "/tags/photos/" }, { label: "About", href: "/tags/about/" }' : ""}
@@ -104,7 +105,8 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.match(output("index.html"), /href="\/tags\/rss.xml" aria-label="Feed"/);
   assert.match(output("index.html"), /href="mailto:test@example.org"/);
   assert.match(output("posts/rain/index.html"), /href="\/tags\/tags\/design\/">Design<\/a>/);
-  assert.ok(existsSync(join(dist, "tags/design/index.html")));
+  const design = output("tags/design/index.html");
+  assert.match(design, /<p[^>]*>1 post<\/p>\s*<p[^>]*>Custom tag summary<\/p>/);
   for (const tag of ["About", "Photos"]) {
     const path = "tags/" + tag.toLowerCase() + "/";
     assert.ok(output("index.html").includes(`href="/tags/${path}" aria-label="${tag}"`));

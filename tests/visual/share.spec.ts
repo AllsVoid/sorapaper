@@ -105,3 +105,20 @@ test("a QR rendering failure provides the URL and allows another attempt", async
   await expectQrInView(page);
   await expect(share.locator("input[readonly]")).toBeHidden();
 });
+
+test("a failed QR module download leaves a usable manual link", async ({ page }) => {
+  await page.setViewportSize(portrait);
+  await page.goto(article);
+  const share = page.locator("[data-post-share]");
+  await share.locator("[data-share-trigger]").click();
+  // Only the first QR request is blocked, after the article scripts have loaded.
+  await page.route("**/*.js", route => route.abort(), { times: 1 });
+  await share.locator("[data-wechat-toggle]").click();
+  await expect(share.getByRole("status")).toContainText("QR code unavailable");
+  await expect(share.locator("input[readonly]")).toHaveValue((await share.getAttribute("data-url"))!);
+  await expect(share.locator("canvas")).toBeHidden();
+  await page.reload();
+  await share.locator("[data-share-trigger]").click();
+  await share.locator("[data-wechat-toggle]").click();
+  await expectQrInView(page);
+});

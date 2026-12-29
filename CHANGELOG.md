@@ -4,6 +4,10 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.5
+
+- Extend the production checks to cover local link destinations, custom tag descriptions and QR module download failures.
+
 ## 1.6.4
 
 - Keep feed covers proportional and long friend names inside their cards. Fix tag counts and detail heading levels, and remove the example profile link with no destination.
