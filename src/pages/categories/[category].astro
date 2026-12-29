@@ -37,7 +37,7 @@ const t = getUi(defaultLocale);
       <section class="container page" data-lang={locale}>
         <header>
           <a class="pill" href={localizePath(locale, "/categories/")}>← {copy.nav.categories}</a>
-          <h1>{category?.name ?? name}</h1>
+          <h1 class="page-title">{category?.name ?? name}</h1>
         </header>
         {category ? (
           <>
@@ -53,8 +53,7 @@ const t = getUi(defaultLocale);
 </BaseLayout>
 
 <style>
-  .page { padding-top: 3.2rem; overflow-wrap: anywhere; }
-  h1 { margin: 1rem 0 0.6rem; font-family: var(--font-serif); font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.05; }
+  .page { padding-top: 3rem; overflow-wrap: anywhere; }
   h2 { font-size: 1rem; font-weight: 400; }
   .posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 2rem; }
 </style>

@@ -46,7 +46,7 @@ for (const { data } of entries) {
     {!photos.length && <p class="space-empty">{getUi(locale).space.empty}</p>}
   </div>
 ))}
-<div class="photos">
+<div class:list={["photos", { single: photos.length === 1, pairs: photos.length === 2 || photos.length === 4 }]}>
   {photos.map(({ src, alt, live, date, camera, lens, exposure, size }) => (
     <article class="glass photo">
       <div class="article-content">
@@ -91,6 +91,8 @@ for (const { data } of entries) {
 
 <style>
   .photos { columns: 18rem 3; gap: 1.2rem; margin-top: 1.25rem; }
+  .photos.single { column-count: 1; max-width: 44rem; margin-inline: auto; }
+  .photos.pairs { column-count: 2; }
   .photo { break-inside: avoid; border-radius: var(--radius-lg); margin: 0 0 1.2rem; padding: .55rem; }
   .photo img, .photo .live-photo-frame { border-radius: var(--radius-md); width: 100%; }
   .photo img.still { height: auto; margin: 0; }

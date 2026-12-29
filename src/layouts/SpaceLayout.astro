@@ -21,7 +21,7 @@ const copy = getUi(defaultLocale).space;
       <SpaceNav current={page} />
       {locales.map((locale) => (
         <div data-lang={locale}>
-          <h1>{albumTitle ? localText(albumTitle, locale) : getUi(locale).space.labels[page]}</h1>
+          <h1 class="page-title">{albumTitle ? localText(albumTitle, locale) : getUi(locale).space.labels[page]}</h1>
           <p class="muted">{getUi(locale).space.descriptions[page]}</p>
         </div>
       ))}
@@ -36,6 +36,5 @@ const copy = getUi(defaultLocale).space;
     padding: clamp(1rem, 3vw, 2rem);
     margin-bottom: 1.5rem;
   }
-  h1 { font: bold clamp(2rem, 5vw, 3.6rem)/1.15 var(--font-serif); margin: 1.2rem 0 .6rem; }
   p { margin: 0; line-height: 1.7; }
 </style>

@@ -85,7 +85,7 @@ const config = {
   appearance: {
     fonts: {}, // e.g. { serif: '"Noto Serif SC", Georgia, serif' }
     radiusScale: 1,
-    glassBlur: 18,
+    glassBlur: 12,
     reduceMotion: false
   },
   // Add "forest" to colorSchemes to activate it. The first scheme is the default.
@@ -114,6 +114,7 @@ const config = {
         friends: "友链"
       },
       home: {
+        pinned: "置顶",
         previousPage: "上一页",
         nextPage: "下一页",
         pagination: "文章分页",
@@ -128,9 +129,9 @@ const config = {
         categoryEmpty: "当前语言下暂无此分类的文章。"
       },
       hero: {
-        eyebrow: "欢迎来到我的空间",
+        eyebrow: "",
         title: "设计并享受生活",
-        description: "一个记录想法、实验和日常的小花园。",
+        description: "写下做网站时的尝试，也记下屏幕之外的日常。",
         chips: ["生活", "技术", "笔记"]
       },
       article: {
@@ -175,6 +176,7 @@ const config = {
         friends: "Friends"
       },
       home: {
+        pinned: "Pinned",
         previousPage: "Previous",
         nextPage: "Next",
         pagination: "Post pages",
@@ -189,9 +191,9 @@ const config = {
         categoryEmpty: "There are no posts in this category in the selected language."
       },
       hero: {
-        eyebrow: "Welcome to my space",
-        title: "Design and enjoy my life",
-        description: "A digital garden of thoughts, experiments and little by little. ",
+        eyebrow: "",
+        title: "Design and daily life",
+        description: "Notes on building for the web and life away from the screen.",
         chips: ["Life", "Technology", "Notes"]
       },
       article: {

@@ -28,7 +28,7 @@ const labels = (zh: string, en: string) => ({
     <span>{themeConfig.name}</span>
   </a>
 
-  {nav.length > 0 && <nav class="nav" {...labels(ui.zh.controls.navigation, ui.en.controls.navigation)}>
+  {nav.length > 0 && <nav id="site-nav" class="nav" popover="auto" {...labels(ui.zh.controls.navigation, ui.en.controls.navigation)}>
     {nav.map((item) => (
       <a href={item.href} target={item.newTab ? "_blank" : undefined} rel={item.newTab ? "noopener noreferrer" : undefined}
         aria-current={item.href === currentPath ? "page" : undefined}>
@@ -63,6 +63,13 @@ const labels = (zh: string, en: string) => ({
       </svg>
     </button>
     <ThemeToggle {...labels(ui.zh.controls.theme, ui.en.controls.theme)} />
+    {nav.length > 0 && (
+      <button class="menu" type="button" popovertarget="site-nav" {...labels(ui.zh.controls.navigation, ui.en.controls.navigation)}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.75" />
+        </svg>
+      </button>
+    )}
   </div>
 </header>
 <SearchDialog />
@@ -76,6 +83,17 @@ const labels = (zh: string, en: string) => ({
   }
   updateLabels();
   document.addEventListener("sorapaper:locale-change", updateLabels);
+
+  const menu = document.querySelector("#site-nav");
+  if (menu?.hidePopover) {
+    const closeMenu = () => {
+      if (menu.matches(":popover-open")) menu.hidePopover();
+    };
+    menu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) closeMenu();
+    });
+    window.matchMedia("(max-width: 1024px)").addEventListener("change", closeMenu);
+  }
 
   button?.addEventListener("click", () => {
     const current = document.documentElement.dataset.scheme;
@@ -115,7 +133,7 @@ const labels = (zh: string, en: string) => ({
     gap: 1rem;
     margin-top: 1rem;
     border-radius: var(--radius-lg);
-    padding: 0.7rem 1rem;
+    padding: 0.5rem 1rem;
   }
 
   .brand,
@@ -126,9 +144,8 @@ const labels = (zh: string, en: string) => ({
   }
 
   .brand {
-    gap: 0.65rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    gap: 0.5rem;
+    font-weight: 600;
     min-width: 0;
   }
 
@@ -139,21 +156,32 @@ const labels = (zh: string, en: string) => ({
   }
 
   .nav {
+    position: static;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    border: 0;
+    background: transparent;
     justify-content: safe center;
     overflow-x: auto;
     scrollbar-width: thin;
-    gap: 0.35rem;
+    gap: 0.25rem;
   }
 
   .nav a {
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     color: var(--muted);
-    font-size: 0.92rem;
-    padding: 0.62rem 0.88rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    padding: 0.5rem 0.75rem;
     white-space: nowrap;
   }
 
-  .nav a:is(:hover, :focus-visible, [aria-current]) {
+  .nav a:is(:hover, :focus-visible, [aria-current]),
+  .actions :global(button:is(:hover, :focus-visible)) {
     background: var(--tag);
     color: var(--text);
   }
@@ -161,92 +189,123 @@ const labels = (zh: string, en: string) => ({
   .actions {
     grid-column: -2 / -1;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: 0.25rem;
   }
 
-  .search,
-  .scheme,
-  .language {
+  .actions :global(button) {
     display: inline-grid;
+    width: 2.5rem;
     height: 2.5rem;
     place-items: center;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface-strong);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
     color: var(--text);
     cursor: pointer;
-    box-shadow: var(--shadow-soft);
+    box-shadow: none;
   }
 
-  .search,
-  .scheme,
-  .language {
-    width: 2.5rem;
+  .actions .menu {
+    display: none;
   }
 
-  .language {
-    padding: 0;
+  .site-header :global(:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
   }
 
-  .search svg,
-  .scheme svg,
-  .language svg {
-    display: block;
+  .actions :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .language svg {
     fill: currentColor;
   }
 
+  @media (1024px < width <= 1152px) {
+    .site-header { gap: 0.5rem; }
+    .nav a { padding-inline: 0.5rem; }
+  }
+
   @media (max-width: 1024px) {
     .site-header {
       grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem;
+      padding-inline: 0.5rem;
     }
 
+    /* Older browsers keep a scrollable link row. */
     .nav {
       grid-column: 1 / -1;
       order: 3;
       justify-content: flex-start;
-      padding-bottom: 0.1rem;
-      scrollbar-width: none;
     }
 
-    .nav::-webkit-scrollbar {
-      display: none;
+    @supports selector(:popover-open) {
+      .actions .menu {
+        display: inline-grid;
+      }
+
+      .nav:not(:popover-open) {
+        display: none;
+      }
+
+      .nav:popover-open {
+        position: fixed;
+        inset: 5.25rem 0 auto;
+        margin-inline: auto;
+        width: var(--container);
+        max-height: calc(100dvh - 6rem);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.5rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+
+      .nav a {
+        padding-block: 0.75rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
     }
   }
 
   @media (max-width: 500px) {
-    .site-header {
-      gap: 0.5rem;
-      padding-inline: 0.6rem;
-    }
-
-    .nav {
+    .actions {
       gap: 0;
     }
+  }
 
-    .nav a {
-      flex: 1 0 auto;
-      padding-inline: 0.5rem;
+  @media (max-width: 380px) {
+    .site-header {
+      gap: 0.25rem;
+    }
+
+    .brand {
+      gap: 0.25rem;
       font-size: 0.875rem;
-      text-align: center;
+    }
+
+    .brand img {
+      width: 1.75rem;
+      height: 1.75rem;
     }
   }
 
   @media (max-width: 360px) {
-    .brand {
-      gap: 0.25rem;
-      font-size: 0.88rem;
+    .site-header {
+      padding-inline: 0.25rem;
     }
 
-    .brand img {
-      width: 1.5rem;
-      height: 1.5rem;
-    }
-
-    .actions {
-      gap: 0.1rem;
+    .actions :global(button) {
+      width: 2.25rem;
     }
   }
 </style>

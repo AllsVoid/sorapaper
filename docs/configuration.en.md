@@ -14,7 +14,7 @@ Edit [`sorapaper.ts`](../sorapaper.ts) in the site root. Objects merge recursive
 
 ## Homepage and navigation
 
-Existing sites keep the original hero, navigation and six posts per page.
+The default site shows navigation, a hero and six posts per page. On narrow screens, use the menu button to open the navigation links.
 
 ```ts
 home: {
@@ -31,12 +31,15 @@ navigation: [
 ],
 ```
 
-- Use a positive integer for `postsPerPage`. Rebuild and replace the deployed output to retire obsolete pages. Set `hero.enabled` to `false` to start with the feed or disable only `artwork`.
+- Use a positive integer for `postsPerPage`. Rebuild and replace the deployed output to retire obsolete pages. The hero appears only on the first page. Later pages start with the feed. Set `hero.enabled` to `false` to start the first page with the feed too or set `artwork` to `false` to hide the paper plane.
+- In `ui.zh` and `ui.en`, set `hero.eyebrow` to the line above the title or an empty string to omit it. Use `hero.chips` for the topic list or `[]` to hide it. Set `home.pinned` for the accessible label on the pin icon.
 - The default `sidebar` order is `profile`, `now`, `categories`, `recentUpdates`. Add `tags` for popular tags or `moments` for public notes when `space.moments` is enabled. Moments and recent updates show up to three items each on page one. Empty modules disappear. Use `[]` for a single column.
 - Custom cards accept a string or a `{ zh, en }` pair for both `title` and `markdown`. Use paragraphs, lists, emphasis, inline code and links. Raw HTML is disabled. Keep headings, images and fenced code in articles.
 - Navigation accepts `home`, `archive`, `categories`, `tags`, `series`, `about`, `friends`, `rss` and personal page names. Series opens the archive's series view. Disabled personal sections are omitted. An empty list keeps the brand and controls. Custom links take a shared or bilingual `label` and a site-root path, fragment, HTTP(S) or mailto URL. Omit the deployment prefix in site paths.
 
 ## Custom appearance
+
+The default glass blur is 12px. Explicit `appearance.glassBlur` values, including 0 and the previous 18px setting, still take precedence after an upgrade.
 
 Try `colorSchemes: ["forest", "paper"]` to enable the bundled forest example. The first entry is the default. Keep one scheme to hide the switcher. Define your own palettes in `customSchemes`.
 

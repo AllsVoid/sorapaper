@@ -67,7 +67,7 @@ export const defaultThemeConfig = {
     hero: { enabled: true, artwork: true },
     sidebar: ["profile", "now", "categories", "recentUpdates"]
   },
-  appearance: { fonts: {}, radiusScale: 1, glassBlur: 18, reduceMotion: false },
+  appearance: { fonts: {}, radiusScale: 1, glassBlur: 12, reduceMotion: false },
   customSchemes: {},
   colorSchemes: ["paper", "sakura", "moon", "ocean"]
 } satisfies SoraPaperThemeConfig;

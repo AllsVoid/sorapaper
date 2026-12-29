@@ -4,6 +4,10 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.0
+
+- Refresh the paper plane homepage, mobile navigation, post typography, personal space, and sharing controls. Start subsequent feed pages with posts and retain existing appearance settings.
+
 ## 1.5.0 - 2026-12-26
 
 - Update `create-sorapaper-astro-theme` to 1.0.1 so new sites use SoraPaper 1.5.0 or a compatible 1.x release.

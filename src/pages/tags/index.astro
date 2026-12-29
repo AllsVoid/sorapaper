@@ -1,10 +1,11 @@
 ---
 import WeightedTagCloud from "@/components/WeightedTagCloud.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
 import { getAllTags, getPublishedPosts } from "@/lib/posts";
 
+const meta = getUi(defaultLocale);
 const localeData = await Promise.all(
   locales.map(async (locale) => ({
     locale,
@@ -14,12 +15,12 @@ const localeData = await Promise.all(
 );
 ---
 
-<BaseLayout title="Tags" description="Browse posts by tag.">
+<BaseLayout title={meta.nav.tags} description={meta.pages.tagsDescription}>
   {localeData.map(({ locale, t, tags }) => (
     <section class="container page" data-lang={locale}>
       <header>
         <span class="pill">{t.nav.tags}</span>
-        <h1>{t.pages.tagsTitle}</h1>
+        <h1 class="page-title">{t.pages.tagsTitle}</h1>
         <p class="muted">{t.pages.tagsDescription}</p>
       </header>
 
@@ -30,20 +31,12 @@ const localeData = await Promise.all(
 
 <style>
   .page {
-    padding: 3.2rem 0 0;
+    padding: 3rem 0 0;
   }
 
   header {
     width: min(100%, var(--article));
     margin-inline: auto;
-  }
-
-  h1 {
-    margin: 1rem 0 0.6rem;
-    font-family: var(--font-serif);
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    letter-spacing: -0.06em;
-    line-height: 1.02;
   }
 
   :global(.weighted-tag-cloud) {

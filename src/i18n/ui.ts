@@ -53,12 +53,13 @@ export const defaultUi = {
       friends: "友链"
     },
     hero: {
-      eyebrow: "欢迎来到我的空间",
-      title: "你好，我写前端、设计与生活",
-      description: "一个记录想法、实验和日常的小花园。持续构建，持续学习，也持续写作。",
+      eyebrow: "",
+      title: "设计并享受生活",
+      description: "写下做网站时的尝试，也记下屏幕之外的日常。",
       chips: ["Astro", "前端", "笔记"]
     },
     home: {
+      pinned: "置顶",
       previousPage: "上一页",
       nextPage: "下一页",
       pagination: "文章分页",
@@ -156,10 +157,10 @@ export const defaultUi = {
       categoryPosts: "篇文章",
       categoryEmpty: "当前语言下暂无此分类的文章。",
       timeline: "时间线",
-      archiveTitle: "按年份归档所有文章",
+      archiveTitle: "文章归档",
       archiveDescription: "篇已发布的文章",
       tagsTitle: "按主题寻找笔记",
-      tagsDescription: "柔和的内容索引。",
+      tagsDescription: "标签越大，收录的文章越多。",
       taggedDescription: "这个标签下收录的文章。",
       seriesTitle: "按系列连续阅读",
       seriesDescription: "有顺序地浏览相互关联的文章。",
@@ -247,17 +248,18 @@ export const defaultUi = {
       friends: "Friends"
     },
     hero: {
-      eyebrow: "Welcome to my space",
-      title: "Hi, I write about frontend, design and life",
-      description: "A digital garden of thoughts, experiments and little by little. Building in public, learning out loud.",
+      eyebrow: "",
+      title: "Design and daily life",
+      description: "Notes on building for the web and life away from the screen.",
       chips: ["Astro", "Frontend", "Notes"]
     },
     home: {
+      pinned: "Pinned",
       previousPage: "Previous",
       nextPage: "Next",
       pagination: "Post pages",
       recentUpdates: "Recently updated",
-      latestPosts: "Latest Posts",
+      latestPosts: "Latest posts",
       viewAll: "View all"
     },
     sidebar: {
@@ -350,10 +352,10 @@ export const defaultUi = {
       categoryPosts: "posts",
       categoryEmpty: "There are no posts in this category in the selected language.",
       timeline: "Timeline",
-      archiveTitle: "All writing, grouped by year",
+      archiveTitle: "Archive",
       archiveDescription: "published posts",
       tagsTitle: "Find notes by topic",
-      tagsDescription: "A soft index for the garden.",
+      tagsDescription: "Larger tags have more posts.",
       taggedDescription: "Posts collected under this tag.",
       seriesTitle: "Read in series",
       seriesDescription: "Browse connected posts in their intended order.",
@@ -398,4 +400,11 @@ export const ui = mergeConfig(defaultUi, userConfig.ui);
 
 export function getUi(locale: Locale) {
   return ui[locale];
+}
+
+export function formatSeriesCount(locale: Locale, count: number) {
+  const { seriesPosts } = getUi(locale).pages;
+  const defaults = defaultUi[locale].pages;
+  const unit = count === 1 && seriesPosts === defaults.seriesPosts ? defaults.categoryPost : seriesPosts;
+  return `${count} ${unit}`;
 }

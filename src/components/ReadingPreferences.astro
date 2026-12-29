@@ -154,8 +154,8 @@ const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
   }
 
   button {
-    padding: 0.65rem 1rem;
-    border-radius: 999px;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
@@ -163,8 +163,9 @@ const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
     cursor: pointer;
   }
   .open {
-    padding: 0.32rem 0.62rem;
-    font-size: 0.86rem;
+    min-height: 2.25rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
     line-height: 1;
     overflow-wrap: anywhere;
   }
@@ -205,10 +206,10 @@ const storageKey = `sorapaper:reader:${getBasePath() || "/"}`;
     margin: 0;
     padding: 0.6rem 0.85rem;
     border-radius: var(--radius-sm);
-    background: var(--reader-background, var(--surface));
+    background: var(--article-background);
     font-family: var(--reader-font, var(--font-serif));
-    font-size: var(--reader-size, clamp(1.08rem, 0.55vw + 1rem, 1.24rem));
-    line-height: var(--reader-spacing, 1.95);
+    font-size: var(--article-size);
+    line-height: var(--article-spacing);
     overflow-wrap: anywhere;
     overflow: hidden;
     display: -webkit-box;

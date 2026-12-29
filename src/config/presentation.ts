@@ -56,7 +56,7 @@ function colorCss(palette: SchemeColors) {
 export function presentationCss({ appearance, customSchemes, colorSchemes }: Presentation) {
   const tokens = Object.entries(appearance.fonts).map(([key, value]) => `--font-${key}:${value};`);
   if (appearance.radiusScale !== 1) tokens.push(`--radius-scale:${appearance.radiusScale};`);
-  if (appearance.glassBlur !== 18) tokens.push(`--glass-blur:${appearance.glassBlur}px;`);
+  if (appearance.glassBlur !== 12) tokens.push(`--glass-blur:${appearance.glassBlur}px;`);
   let css = tokens.length ? `html:root{${tokens.join("")}}` : "";
   for (const name of colorSchemes) {
     if (!Object.hasOwn(customSchemes, name)) continue;

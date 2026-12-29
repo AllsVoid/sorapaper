@@ -64,6 +64,7 @@ export interface LocaleUiConfig {
     chips: string[];
   };
   home: {
+    pinned: string;
     latestPosts: string;
     viewAll: string;
     previousPage: string;

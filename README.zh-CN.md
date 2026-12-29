@@ -18,7 +18,7 @@
 - **把文章串起来。** 用 [Wiki 链接](docs/writing.md#链接文章与引用资料)指向另一篇文章的某一节。读者可以预览目标文章，也能沿反向链接回到引用处。
 - **长文可以慢慢读。** [专注模式](docs/configuration.md#阅读与搜索)收起导航和侧栏。读者可以调整字号、行距和栏宽，下次在同一浏览器打开首页就能接着读。
 - **给日常留个位置。** 在[个人空间](docs/configuration.md#个人空间)发动态、整理实况照片、展示项目和书影音。写作统计随文章发布自动更新。
-- **自己设计首页。** 在 [`sorapaper.ts`](sorapaper.ts) 里调整导航、侧栏和双语文案。四套内置配色都支持明暗模式，也可以[自定义配色](docs/configuration.md#自定义外观)。
+- **自己设计首页。** 在 [`sorapaper.ts`](sorapaper.ts) 里[设置纸飞机插画、导航与侧栏](docs/configuration.md#首页与导航)，并调整双语文案。四套内置配色都支持明暗模式，也可以[自定义配色](docs/configuration.md#自定义外观)。
 - **静态站点也能全文搜索。** 构建时生成 Pagefind 索引、RSS、站点地图和文章分享图。读者按 <kbd>Ctrl</kbd> + <kbd>K</kbd> 即可搜索。
 
 **在线示例**　[内容块与交互](https://sorapaper.yko.workers.dev/posts/markdown-extended-preview/) · [代码、公式与 Mermaid](https://sorapaper.yko.workers.dev/posts/markdown-extended-code/) · [实况照片与画廊](https://sorapaper.yko.workers.dev/posts/markdown-extended-images/) · [音乐与视频](https://sorapaper.yko.workers.dev/posts/markdown-extended-media/)

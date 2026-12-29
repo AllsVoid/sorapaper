@@ -263,9 +263,9 @@ import { routePath } from "@/lib/paths";
 
   .search-dialog :global(button) {
     min-height: 2.5rem;
-    padding-inline: 0.85rem;
+    padding-inline: 0.75rem;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--tag);
     color: var(--text);
     cursor: pointer;
@@ -283,10 +283,15 @@ import { routePath } from "@/lib/paths";
   input {
     width: 100%;
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--surface-strong);
     color: var(--text);
-    padding: 0.95rem 1rem;
+    padding: 0.875rem 1rem;
+  }
+
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
   }
 
   .search-dialog :global(:focus-visible) {
@@ -326,7 +331,7 @@ import { routePath } from "@/lib/paths";
     width: 100%;
     gap: 0.2rem;
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--surface-strong);
     padding: 0.85rem;
   }

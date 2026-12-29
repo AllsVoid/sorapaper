@@ -5,20 +5,20 @@ const layouts = [
   {
     viewport: { width: 1440, height: 900 },
     container: [144, 1152], posts: [144, 818], sidebar: [984, 312],
-    article: [302, 835], series: [144, 138], toc: [1158, 138],
+    art: [812, 484], article: [344, 752], series: [144, 180], toc: [1116, 180],
     timelineCard: [398, 898], seriesCard: [144, 568]
   },
   {
     viewport: { width: 375, height: 812 },
     container: [11, 353], posts: [11, 353], sidebar: [11, 353],
-    article: [11, 353], series: [11, 353], toc: null,
+    art: [124, 240], article: [11, 353], series: [11, 353], toc: null,
     timelineCard: [89, 275], seriesCard: [11, 353]
   }
 ] as const;
 
 const palettes = {
-  light: { text: "rgb(39, 48, 74)", surface: "rgba(255, 255, 255, 0.74)" },
-  dark: { text: "rgb(244, 246, 255)", surface: "rgba(27, 31, 53, 0.72)" }
+  light: { text: "rgb(39, 48, 74)", surface: "rgba(255, 255, 255, 0.86)" },
+  dark: { text: "rgb(240, 242, 250)", surface: "rgba(28, 32, 48, 0.88)" }
 };
 
 async function column(page: Page, selector: string, expected: readonly [number, number]) {
@@ -69,18 +69,36 @@ for (const layout of layouts) {
           await expect(header).toHaveCSS("position", "sticky");
           await expect(header).toHaveCSS("background-color", palettes[colorScheme].surface);
           await expect(header).toHaveCSS("color", palettes[colorScheme].text);
-          await expect(header).toHaveCSS("border-radius", "28px");
-          await expect(header).toHaveCSS("backdrop-filter", "blur(18px)");
+          await expect(header).toHaveCSS("border-radius", "20px");
+          await expect(header).toHaveCSS("backdrop-filter", "blur(12px)");
           expect((await column(page, ".site-header", layout.container)).top).toBe(16);
-          await expect(header.locator('.nav a[href="/archive/"]')).toBeVisible();
-          await column(page, `${language} .hero .art`, layout.sidebar);
+          const menu = header.locator('[popovertarget="site-nav"]');
+          const archive = header.locator('.nav a[href="/archive/"]');
+          if (layout.viewport.width === 375) {
+            await expect(header).toHaveCSS("height", "58px");
+            await expect(archive).toBeHidden();
+            await menu.press("Enter");
+            await expect(archive).toBeVisible();
+            await page.keyboard.press("Tab");
+            await expect(header.locator(".nav a").first()).toBeFocused();
+            await page.keyboard.press("Escape");
+            await expect(menu).toBeFocused();
+            await expect(archive).toBeHidden();
+          } else {
+            await expect(menu).toBeHidden();
+            await expect(archive).toBeVisible();
+          }
+          await column(page, `${language} .hero .art`, layout.art);
           const posts = await column(page, `${language} .posts`, layout.posts);
           const profile = await column(page, `${language} .profile`, layout.sidebar);
           if (layout.viewport.width === 375) expect(profile.top).toBeGreaterThan(posts.bottom);
           await expect(page.locator(`${language} .sidebar dl`)).toBeVisible();
           await expect(page.locator(`${language} .categories`)).toBeVisible();
           await column(page, `${language} .updates`, layout.sidebar);
-          await expect(page.locator(`${language} .post-card h3 a`).first()).toBeVisible();
+          const first = page.locator(`${language} .post-card`).first();
+          await expect(first.locator("h3")).toBeInViewport({ ratio: 1 });
+          await expect(first.locator("p")).toBeInViewport();
+          await expect(first.locator(".pin")).toHaveAttribute("aria-label", locale === "zh" ? "置顶" : "Pinned");
 
           const root = page.locator("html");
           for (const scheme of ["sakura", "moon", "ocean", "paper"]) {
@@ -98,6 +116,8 @@ for (const layout of layouts) {
           await page.keyboard.press("Control+k");
           const input = page.locator("[data-search-input]");
           await expect(input).toBeFocused();
+          const placeholder = await input.evaluate(el => getComputedStyle(el, "::placeholder").color);
+          expect(placeholder).toBe(colorScheme === "dark" ? "rgb(173, 181, 204)" : "rgb(89, 100, 122)");
           await input.fill("Astro");
           const results = page.locator("[data-search-results]");
           await expect(results.locator(`a[href$="/posts/${prefix}astro-theme-design/"]`)).toBeVisible();
@@ -132,6 +152,14 @@ for (const layout of layouts) {
           } else {
             await expect(page.locator(".toc")).toBeHidden();
             expect(series.top).toBeGreaterThan(body.bottom);
+            const anchors = page.locator(".article-content h2 [data-heading-anchor]");
+            await expect(anchors.first()).toBeVisible();
+            expect(await anchors.evaluateAll(links => links.every(link => {
+              const heading = link.parentElement!;
+              const anchor = link.getBoundingClientRect();
+              return anchor.top < heading.getBoundingClientRect().top + parseFloat(getComputedStyle(heading).lineHeight)
+                && anchor.right <= window.innerWidth;
+            }))).toBe(true);
           }
           await page.goto(`/posts/${prefix}slow-living/`);
           await capture(page, "no-toc", locale);
@@ -151,3 +179,148 @@ for (const layout of layouts) {
     });
   }
 }
+
+test.describe("mobile navigation without scripts", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+
+  test("the native menu reaches both archive views", async ({ page }) => {
+    await page.goto("/");
+    await page.locator('[popovertarget="site-nav"]').click();
+    await page.locator('.nav a[href="/archive/"]').click();
+    await expect(page.locator(".groups:visible")).toHaveCount(1);
+    await page.locator('.views:visible a[href="#series"]').click();
+    await expect(page.locator(".series-grid:visible")).toHaveCount(1);
+    await expect(page.locator(".groups:visible")).toHaveCount(0);
+  });
+});
+
+test("a frequent tag fits on one line on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/tags/");
+  const tag = page.locator(".weighted-tag-cloud:visible").getByText("Markdown", { exact: true });
+  await expect(tag).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await tag.evaluate(el => el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)))).toBe(true);
+});
+
+test("English navigation fits above the menu breakpoint and series counts agree", async ({ page }) => {
+  await page.setViewportSize({ width: 1025, height: 820 });
+  await page.goto("/archive/?lang=en#series");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".nav").getByText("RSS", { exact: true }).filter({ visible: true })).toBeInViewport({ ratio: 1 });
+  expect(await page.locator(".nav").evaluate(nav => nav.scrollWidth <= nav.clientWidth)).toBe(true);
+  const series = page.locator(".series-card:visible");
+  await expect(series.locator("span")).toHaveText(["1 post", "4 posts"]);
+  await series.first().click();
+  await expect(page.locator("main header:visible .muted")).toHaveText("1 post");
+});
+
+for (const { viewport } of layouts) {
+  test.describe(`${viewport.width} secondary pages`, () => {
+    const mobile = viewport.width === 375;
+    const locale = mobile ? "en" : "zh";
+    test.use({ viewport, colorScheme: mobile ? "dark" : "light" });
+
+    test("the second page starts with posts and the footer ends short pages", async ({ page }) => {
+      await page.goto(`/page/2/?lang=${locale}`);
+      await capture(page, "second-page", locale);
+      await expect(page.locator(".hero")).toHaveCount(0);
+      await expect(page.locator(".section-title h1:visible")).toHaveCount(1);
+      await expect(page.locator(".post-card:visible h2").first()).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.pagination:visible [rel="prev"]')).toHaveAttribute("href", "/");
+      await page.goto("/friends/");
+      const footer = page.locator(".site-footer");
+      await expect(footer.locator(".footer-line").first()).toContainText("SoraPaper · ");
+      expect(await footer.evaluate(el => Math.round(el.getBoundingClientRect().bottom))).toBe(viewport.height);
+    });
+
+    test("personal links lead to the photo grid and a scrollable history", async ({ page }) => {
+      await page.goto(`/about/?lang=${locale}`);
+      await capture(page, "about", locale);
+      const links = page.locator(".space-nav:visible a");
+      await expect(links).toHaveCount(5);
+      await expect(links.last()).toBeInViewport();
+      await page.locator('.space-nav:visible a[href="/photos/"]').click();
+      await capture(page, "photos", locale);
+      await expect(page.locator('.space-nav:visible [aria-current="page"]')).toHaveAttribute("href", "/photos/");
+      expect(await page.locator(".photo").evaluateAll(items =>
+        new Set(items.map(el => Math.round(el.getBoundingClientRect().left))).size
+      )).toBe(mobile ? 1 : 2);
+      await page.locator('.space-nav:visible a[href="/stats/"]').click();
+      await capture(page, "stats", locale);
+      const history = page.locator(".stats:visible .scroll");
+      expect(await history.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(mobile);
+      await history.locator("thead th").last().scrollIntoViewIfNeeded();
+      await expect(history.locator("tbody th").first()).toBeInViewport();
+    });
+  });
+}
+
+for (const { width, height, locale, colorScheme } of [
+  { width: 375, height: 812, locale: "en", colorScheme: "dark" },
+  { width: 320, height: 568, locale: "zh", colorScheme: "light" },
+  { width: 844, height: 390, locale: "en", colorScheme: "light" }
+] as const) {
+  test.describe(`${width} share panel`, () => {
+    test.use({ viewport: { width, height }, colorScheme, hasTouch: true });
+
+    test("touch actions fit, WeChat expands on demand and Escape restores focus", async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "share", { value: undefined });
+        Object.defineProperty(navigator, "clipboard", {
+          value: { writeText(text: string) { document.body.dataset.clipboard = text; } }
+        });
+      });
+      await page.goto(`/posts/${locale === "zh" ? "zh-" : ""}astro-theme-design/`);
+      const share = page.locator("[data-post-share]");
+      const trigger = share.locator("[data-share-trigger]");
+      const panel = share.locator(".share-panel");
+      const toggle = share.locator("[data-wechat-toggle]");
+      const qr = share.locator("canvas[data-wechat-qr]");
+      await trigger.tap();
+      await expect(panel).toBeVisible();
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      await expect(qr).toBeHidden();
+      const actions = panel.locator(".share-actions > *");
+      await expect(actions).toHaveCount(8);
+      expect(await actions.evaluateAll(items => {
+        const controls = items as HTMLElement[];
+        return controls.every(item => item.offsetHeight >= 44) && new Set(controls.map(item => item.offsetLeft)).size === 2;
+      })).toBe(true);
+      if (height > width) await expect(toggle).toBeInViewport({ ratio: 1 });
+      await share.locator("[data-native-share]").tap();
+      await expect(page.locator("body")).toHaveAttribute("data-clipboard", (await share.getAttribute("data-url"))!);
+      await toggle.tap();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await expect.poll(() => qr.evaluate(canvas => (canvas as HTMLCanvasElement).getContext("2d")!.getImageData(0, 0, 1, 1).data[3])).toBe(255);
+      await expect(qr).toBeInViewport({ ratio: 1 });
+      expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
+      await expect(panel).toBeHidden();
+      await trigger.press("Enter");
+      await expect(qr).toBeHidden();
+      await expect(panel.locator("[data-copy-link]")).toBeInViewport({ ratio: 1 });
+      await page.touchscreen.tap(4, 4);
+      await expect(panel).toBeHidden();
+    });
+  });
+}
+
+test("an open share panel switches between mobile and desktop QR layouts", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/posts/zh-astro-theme-design/");
+  await page.locator("[data-share-trigger]").press("Enter");
+  const toggle = page.locator("[data-wechat-toggle]");
+  const qr = page.locator("[data-wechat-qr]");
+  await expect(toggle).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(toggle).toBeHidden();
+  await expect(qr).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(qr).toBeHidden();
+  await toggle.press("Space");
+  await expect(qr).toBeInViewport({ ratio: 1 });
+  await toggle.press("Space");
+  await expect(qr).toBeHidden();
+});

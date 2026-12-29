@@ -1,21 +1,22 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
 import { withBase } from "@/lib/paths";
 
+const meta = getUi(defaultLocale);
 const friends = await getCollection("friends");
 ---
 
-<BaseLayout title="Friends" description="Friendly links and neighbors.">
+<BaseLayout title={meta.nav.friends} description={meta.pages.friendsDescription}>
   {locales.map((locale) => {
     const t = getUi(locale);
     return (
       <section class="container page" data-lang={locale}>
         <header>
           <span class="pill">{t.nav.friends}</span>
-          <h1>{t.pages.friendsTitle}</h1>
+          <h1 class="page-title">{t.pages.friendsTitle}</h1>
           <p class="muted">{t.pages.friendsDescription}</p>
         </header>
 
@@ -40,20 +41,12 @@ const friends = await getCollection("friends");
 
 <style>
   .page {
-    padding: 3.2rem 0 0;
+    padding: 3rem 0 0;
   }
 
   header {
     width: min(100%, var(--article));
     margin-inline: auto;
-  }
-
-  h1 {
-    margin: 1rem 0 0.6rem;
-    font-family: var(--font-serif);
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    letter-spacing: -0.06em;
-    line-height: 1.02;
   }
 
   .friends {
@@ -100,8 +93,8 @@ const friends = await getCollection("friends");
     margin-top: 0.7rem;
   }
 
-  span {
-    border-radius: 999px;
+  .friend span {
+    border-radius: var(--radius-sm);
     background: var(--tag);
     color: var(--muted);
     font-size: 0.78rem;

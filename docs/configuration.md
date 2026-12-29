@@ -14,7 +14,7 @@
 
 ## 首页与导航
 
-省略这些字段时，旧站继续使用原来的导航、首屏和每页 6 篇的布局。
+省略这些字段时，默认显示导航和首屏，每页 6 篇文章。窄屏下通过菜单按钮展开导航链接。
 
 ```ts
 home: {
@@ -31,12 +31,15 @@ navigation: [
 ],
 ```
 
-- `postsPerPage` 必须是正整数。修改后重新构建并完整部署，清理不再使用的旧分页。设 `hero.enabled: false` 可直接显示文章列表，`artwork: false` 只隐藏装饰图。
+- `postsPerPage` 必须是正整数。修改后重新构建并完整部署，清理不再使用的旧分页。首屏介绍仅在第 1 页显示，第 2 页起直接展示文章列表。设 `hero.enabled: false` 可让第 1 页也从列表开始，`artwork: false` 只隐藏纸飞机插画。
+- 在 `ui.zh` 和 `ui.en` 中用 `hero.eyebrow` 设置标题上方的小字，空字符串表示省略。用 `hero.chips` 设置兴趣词，`[]` 可隐藏。用 `home.pinned` 设置首页置顶图钉的无障碍名称。
 - `sidebar` 按数组顺序排列。默认是 `profile`、`now`、`categories`、`recentUpdates`。还可加入热门标签 `tags` 和动态 `moments`。动态需要开启 `space.moments`。动态和最近更新只在第一页显示，各最多三条。空模块自动省略，`[]` 使用单栏。
 - 卡片的 `title` 和 `markdown` 均接受字符串或 `{ zh, en }`。正文支持段落、列表、强调、行内代码和链接。原始 HTML 不生效，图片、标题、代码块等复杂内容请写进文章。
 - 导航可用 `home`、`archive`、`categories`、`tags`、`series`、`about`、`friends`、`rss` 和个人空间页面名。系列指向归档内的系列视图。未开启的个人页面会自动隐藏。`navigation: []` 保留站名与操作按钮。自定义链接的 `label` 支持双语，`href` 支持站内根路径、锚点、HTTP(S) 或邮件地址。站内路径从 `/` 开始，省略部署前缀。
 
 ## 自定义外观
+
+默认玻璃模糊为 12px。升级后会保留配置中显式设置的 `appearance.glassBlur`，包括 0 和旧的 18px。
 
 `colorSchemes` 的第一项是默认配色，后续按数组顺序切换。示例配置提供了 `forest` 配色。将 `colorSchemes` 改为 `["forest", "paper"]` 即可启用并设为首选。只保留一个名称可隐藏配色按钮。也可以在 `customSchemes` 中定义自己的配色。
 

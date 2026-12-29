@@ -17,6 +17,14 @@ test("a partial home configuration keeps existing defaults and can remove whole 
     ["/", "/archive/", "/tags/", "/about/", "/friends/", "/rss.xml"]);
 });
 
+test("the lighter default blur still honors explicit legacy and zero values", () => {
+  assert.equal(defaultThemeConfig.appearance.glassBlur, 12);
+  for (const glassBlur of [0, 18]) {
+    const config = mergeConfig(defaultThemeConfig, { appearance: { glassBlur } });
+    assert.ok(presentationCss(config).includes(`--glass-blur:${glassBlur}px`));
+  }
+});
+
 test("navigation preserves order, localized labels and enabled personal pages", () => {
   const links = getNavigation([
     "projects", "photos", "series", { label: { zh: "代码", en: "Code" }, href: "https://example.org", newTab: true },

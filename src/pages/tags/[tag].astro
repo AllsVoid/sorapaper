@@ -31,7 +31,7 @@ const lists = localeData.filter(({ posts }) => posts.length > 0);
     {localeData.map(({ locale, t, posts }) => (
       <header data-lang={locale}>
         <a class="pill" href={localizePath(locale, "/tags/")}>← {t.nav.tags}</a>
-        <h1>#{tag}</h1>
+        <h1 class="page-title">#{tag}</h1>
         <p class="muted">{posts.length || taggedPosts.length} {t.pages.taggedDescription}</p>
       </header>
     ))}
@@ -46,21 +46,13 @@ const lists = localeData.filter(({ posts }) => posts.length > 0);
 
 <style>
   .page {
-    padding: 3.2rem 0 0;
+    padding: 3rem 0 0;
   }
 
   header,
   .posts {
     width: min(100%, var(--article));
     margin-inline: auto;
-  }
-
-  h1 {
-    margin: 1rem 0 0.6rem;
-    font-family: var(--font-serif);
-    font-size: clamp(2.8rem, 7vw, 5rem);
-    letter-spacing: -0.06em;
-    line-height: 1.02;
   }
 
   .posts {

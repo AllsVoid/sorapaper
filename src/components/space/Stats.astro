@@ -51,7 +51,7 @@ const entries = await Promise.all(published.map(async (post) => {
                   {years.map(({ year, months, count }) => (
                     <tr>
                       <th scope="row">{year}</th>
-                      {months.map((value) => <td style={{ "--level": Math.round(48 * value / max) + "%" }}>{value}</td>)}
+                      {months.map((value) => <td style={{ "--level": Math.round(30 * value / max) + "%" }}>{value}</td>)}
                       <td><strong>{count}</strong></td>
                     </tr>
                   ))}
@@ -93,7 +93,12 @@ const entries = await Promise.all(published.map(async (post) => {
   dt, .monthly, time { color: var(--muted); font-size: .91rem; }
   dd { margin: 0; font-size: clamp(1.3rem, 3vw, 2rem); font-weight: 700; }
   time { display: block; }
-  .scroll { overflow-x: auto; }
+  .scroll {
+    overflow-x: auto;
+    background:
+      linear-gradient(to left, var(--surface-strong) 40%, transparent) right / 2rem 100% no-repeat local,
+      linear-gradient(to left, color-mix(in srgb, var(--text) 16%, transparent), transparent) right / 0.75rem 100% no-repeat scroll;
+  }
   table { width: 100%; text-align: center; border-spacing: .32rem; font-variant-numeric: tabular-nums; }
   th, td { min-width: 2.3rem; padding: .5rem; white-space: nowrap; }
   td:not(:last-child) { background: color-mix(in srgb, var(--primary) var(--level), var(--tag)); border-radius: .6rem; }

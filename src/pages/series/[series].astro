@@ -2,7 +2,7 @@
 import PostCard from "@/components/PostCard.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { locales, localizePath } from "@/i18n/config";
-import { getUi } from "@/i18n/ui";
+import { formatSeriesCount, getUi } from "@/i18n/ui";
 import { getAllSeries, getPublishedPosts } from "@/lib/posts";
 
 export async function getStaticPaths() {
@@ -32,8 +32,8 @@ const localeData = await Promise.all(locales.map(async (locale) => {
     <section class="container page" data-lang={locale}>
       <header>
         <a class="pill" href={localizePath(locale, "/archive/#series")}>← {t.nav.series}</a>
-        <h1>{item?.name ?? series}</h1>
-        <p class="muted">{item ? `${item.posts.length} ${t.pages.seriesPosts}` : t.pages.seriesEmpty}</p>
+        <h1 class="page-title">{item?.name ?? series}</h1>
+        <p class="muted">{item ? formatSeriesCount(locale, item.posts.length) : t.pages.seriesEmpty}</p>
       </header>
       {item && <div class="posts">{item.posts.map((post) => <PostCard post={post} locale={locale} />)}</div>}
     </section>
@@ -41,8 +41,7 @@ const localeData = await Promise.all(locales.map(async (locale) => {
 </BaseLayout>
 
 <style>
-  .page { padding: 3.2rem 0 0; }
+  .page { padding: 3rem 0 0; }
   header, .posts { width: min(100%, var(--article)); margin-inline: auto; }
-  h1 { margin: 1rem 0 0.6rem; font-family: var(--font-serif); font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.05; }
   .posts { display: grid; gap: 1rem; margin-top: 2rem; }
 </style>

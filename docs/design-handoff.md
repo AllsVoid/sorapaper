@@ -22,7 +22,7 @@ Use these token categories instead of one-off values:
 - Width: `--container`, `--article`.
 - Fonts: `--font-sans`, `--font-serif`, `--font-mono`.
 
-The default card treatment is `glass`: translucent surface, subtle border, blur and soft shadow.
+See the [v1.6 design trial](v1.6-design.md) for the baseline and verification matrix. Use `glass` for raised cards, with a thin border and a 12px default blur. Light mode uses a soft shadow. Dark mode separates surfaces with borders. Use `--primary` for readable links, `--secondary` for the sky tint and `.page-title` for shared index headings.
 
 ## Page Requirements
 
@@ -34,25 +34,26 @@ Global layout:
 
 Homepage:
 
-- Sticky glass navigation. Keep the brand and actions reachable with long link labels. Only the link row may scroll horizontally. A hidden navigation list leaves no empty row.
-- Large expressive hero with chips and optional art. When the hero is off, use the feed title as the page heading.
-- Latest post list on the left.
+- Sticky glass navigation. Keep the brand and actions reachable with long link labels. The default English links including RSS must fit at 1025px. Only the link row may scroll horizontally for custom labels. A hidden navigation list leaves no empty row. At 1024px and below use a native popover for links and keep the tools in one row. Keep the scrollable link row as the fallback for browsers without popover support.
+- Use a solid serif heading, plain topics and an optional static folded paper plane with palette-aware fills. Omit blank eyebrow copy. Show the hero only on page one. On subsequent pages and when the hero is off, use the feed title as the page heading and h2 for post titles.
+- Latest post list on the left. Put titles before summaries and metadata. Only pinned posts get a pin. At 375 × 812 the demo must show the full first title and the beginning of its summary without scrolling.
 - Render the configured cards on the right, in order. With no cards, center the feed and align the hero to the same width.
 - Sidebar moves below posts on tablet and mobile.
+- On short pages the footer reaches the bottom of the viewport. On longer pages it follows the content in normal flow. Separate the copyright and localized attribution with a spaced middle dot.
 - Keep the previous/next page links under the post list. The optional moments and recent updates cards show up to three items each on page one. Wrap long card titles, tags and links.
 - Custom palettes use the shared tokens. Review contrast in both modes, including the fallback when no dark overrides are supplied. Check zero blur, scaled corners and reduced motion.
 - Above the first page of posts, show at most one resume card for the active language. Omit it when there is no eligible history.
 
 Article page:
 
-- Centered title, description, tags, date and reading time.
+- Align the title, description, tags, date and reading time to the centered reading column. Keep the title at 32–64px and balance long lines.
 - Body width should remain close to `--article`.
-- Floating TOC appears only on wide screens.
+- Floating TOC appears only above 1080px. At 1440px reserve 180px per side and a 20px gap around the 752px default reading column. Honor the reader’s width override.
 - Article series navigation uses a sticky, internally scrollable left sidebar on wide screens, hides its scrollbar, clamps long post titles to two lines with full text on hover or focus, and moves below the article body on smaller screens.
 - Code blocks should use the Apple-style window chrome, readable Shiki colors, accessible copy controls, optional line numbers, highlighted lines and restrained diff colors in both themes.
 - Math formulas should use KaTeX rendering, keep inline formulas aligned with surrounding text, and allow wide block formulas to scroll horizontally without widening the article.
 - Footnotes should remain quiet, readable and inside the article width, with clear back references and visible target states.
-- Heading anchors should stay subtle, appear on hover or focus on larger screens, remain keyboard accessible, and avoid shifting heading layout.
+- Heading anchors should stay subtle, appear on hover or focus on larger screens, remain keyboard accessible, and avoid shifting heading layout. On phones reserve a position at the right of the first line so the anchor never wraps by itself.
 - Standard Markdown images and `:::img` image blocks should stay centered, responsive and visually quiet; image block scaling should remain relative to the article body width. Live Photo blocks must keep a stable aspect ratio, show the still image without JavaScript, and only add subtle playback affordance.
 - `:::gallery` should reuse `:::img` inside either a calm full-width carousel or a restrained playing-card stack. Controls must remain keyboard accessible, swipe gestures must not block vertical page scrolling, rear cards should stay visually secondary, rounded media must use a single clipping boundary without corner seams, `rounded="false"` must produce square corners, and all images must fall back to normal document flow without JavaScript.
 - Standard Markdown blockquotes should use a compact article-surface card with a subtle quote mark, token-based border, soft shadow and a secondary type scale smaller than the article body; single-paragraph quotes must not inherit oversized vertical spacing, while multi-paragraph, list and nested content must remain readable.
@@ -68,16 +69,16 @@ Article page:
 - Keep post previews inside the viewport on hover and keyboard focus. Escape dismisses the card without moving focus. A single tap follows the original link.
 - Show revision history in a collapsed disclosure above the license. Keep dates readable when summaries wrap on a phone.
 - Use numbered circles for tutorial steps and aligned folder and file icons for nested paths. Preserve ordered list numbering and keep narrow layouts free of page-level overflow.
-- Anchor the share panel to the metadata row so the open and closed states fit at 375px. Escape closes it and restores focus.
+- Anchor sharing to the metadata row. For viewports up to 760px wide or 500px tall, use two columns of touch targets at least 44px high. Expand the WeChat code on demand and keep it visible when the panel scrolls. On larger screens show the code when the panel opens. Escape restores focus to the trigger.
 - Group sharing and reading settings together. Provide a live sample, keyboard-accessible options and reset. Preserve the original typography by default. Keep a visible exit in focus mode while hiding the sticky navigation, series and contents.
 - The article body must stay visible at mobile widths even with no headings. Progress prompts stay in flow and never override section links.
 - Image previews should use the available viewport while retaining the image ratio. Keep controls reachable, focus the original image on close, and preserve taps on linked images. A swipe must not open a link or preview.
-- Search supports Ctrl / Cmd + K, arrows, Enter and Escape. Keep the input and result count visible as the list scrolls. The clear-history action appears only when there are saved terms.
+- Search supports Ctrl / Cmd + K, arrows, Enter and Escape. Keep the input and result count visible as the list scrolls. Use the muted text color at full opacity for the search placeholder. The clear-history action appears only when there are saved terms.
 
 Archive, categories and tags:
 
-- Keep one Archive link in the site navigation. Inside the archive, show a compact switch between Timeline and Series with a clear selected state. Series cards link to posts in reading order.
-- Default to a compact timeline with year markers, optional thumbnails, concise metadata and clipped summaries.
+- Keep one Archive link in the site navigation. Inside the archive, show a compact switch between Timeline and Series with a clear selected state. Series cards link to posts in reading order. Use the same localized count on the card and detail page, including the singular English form.
+- Default to a compact timeline with fine row dividers, year markers, optional thumbnails, concise metadata and clipped summaries.
 - Use soft page headers and generous spacing.
 - Category cards show the name and localized post count. The grid collapses to one column on narrow screens. Detail pages reuse the post card.
 - Tags page uses a weighted typography cloud: larger, stronger and more saturated words indicate higher post counts, while hover/focus can reveal the exact count.
@@ -86,9 +87,9 @@ About and friends:
 
 - Use the same glass card language.
 - Avoid dense grids on mobile.
-- Keep personal sections under About. Only enabled sections have links. Wrap the section switcher on narrow screens and distinguish the current page with an outline and `aria-current`.
-- Keep moments on a readable single track. Let album photos retain their proportions and keep captions with each image. Ordinary photos use the article lightbox. Live Photos keep their fallback image when playback is unavailable.
-- Check cards with long names, missing covers and no related links. Show numeric monthly counts on the writing heatmap. Its description stays visible when only the table scrolls horizontally.
+- Keep personal sections under About. Group the enabled links in one panel with a single column on phones. Keep the profile and theme notes visually distinct. Wrap the section switcher on narrow screens and distinguish the current page with an outline and `aria-current`.
+- Keep moments on a readable single track. Center single photos and limit sets of two or four to two columns. Let album photos retain their proportions and keep captions with each image. Ordinary photos use the article lightbox. Live Photos keep their fallback image when playback is unavailable.
+- Check cards with long names, missing covers and no related links. Show numeric monthly counts on the writing heatmap. Its description stays visible when only the table scrolls horizontally. Give the table a subtle edge shadow while more months remain to the right.
 
 ## Content Model
 
@@ -115,7 +116,7 @@ Localized UI lives on clean routes without `/zh` or `/en` prefixes. The language
 
 ## Acceptance Criteria
 
-- The homepage should visually match the generated preview: airy spacing, soft gradient background, glass cards and content-first hierarchy.
+- Review the production homepage in both languages. Keep the sky tint behind the hero, readable links and a distinct first post. Update the release preview after visual sign-off.
 - Lighthouse performance should target 90+ after installing dependencies and building.
 - No horizontal scrolling at 375px viewport width.
 - Expanded code blocks should grow within the article or moment card. Keep copy and collapse controls visible after unlocking content and on wide screens.
