@@ -588,7 +588,6 @@ npm run check
 links: [
   { label: "GitHub", href: "https://github.com/" },
   { label: "Email", href: "mailto:hello@example.com" },
-  { label: "WeChat", href: "#wechat" },
   { label: "My Site", href: "https://example.com", icon: "website" }
 ]
 ```

@@ -4,6 +4,10 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.4
+
+- Keep feed covers proportional and long friend names inside their cards. Fix tag counts and detail heading levels, and remove the example profile link with no destination.
+
 ## 1.6.3
 
 - Keep sharing controls and the WeChat code visible after rotation. Offer a selectable article link when clipboard access or QR rendering fails.

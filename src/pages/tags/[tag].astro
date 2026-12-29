@@ -20,25 +20,27 @@ const { tag } = Astro.props;
 const taggedPosts = (await getPublishedPosts()).filter((post) =>
   post.data.tags.some((item) => getTagSlug(item) === Astro.params.tag)
 );
-const localeData = locales.map((locale) => ({
-  locale, t: getUi(locale), posts: taggedPosts.filter((post) => post.data.lang === locale)
-}));
+const localeData = locales.map((locale) => {
+  const posts = taggedPosts.filter((post) => post.data.lang === locale);
+  return { locale, t: getUi(locale), posts, count: posts.length || taggedPosts.length };
+});
 const lists = localeData.filter(({ posts }) => posts.length > 0);
 ---
 
 <BaseLayout title={`#${tag}`} description={`Posts tagged ${tag}.`}>
   <section class="container page">
-    {localeData.map(({ locale, t, posts }) => (
+    {localeData.map(({ locale, t, count }) => (
       <header data-lang={locale}>
         <a class="pill" href={localizePath(locale, "/tags/")}>← {t.nav.tags}</a>
         <h1 class="page-title">#{tag}</h1>
-        <p class="muted">{posts.length || taggedPosts.length} {t.pages.taggedDescription}</p>
+        <p class="muted">{count} {count === 1 ? t.pages.categoryPost : t.pages.categoryPosts}</p>
+        {t.pages.taggedDescription && <p class="muted">{t.pages.taggedDescription}</p>}
       </header>
     ))}
 
     {lists.map(({ locale, posts }) => (
       <div class="posts" lang={locale} data-lang={lists.length === 1 ? undefined : locale}>
-        {posts.map((post) => <PostCard post={post} locale={locale} />)}
+        {posts.map((post) => <PostCard post={post} locale={locale} heading="h2" />)}
       </div>
     ))}
   </section>

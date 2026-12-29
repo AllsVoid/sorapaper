@@ -35,7 +35,7 @@ const localeData = await Promise.all(locales.map(async (locale) => {
         <h1 class="page-title">{item?.name ?? series}</h1>
         <p class="muted">{item ? formatSeriesCount(locale, item.posts.length) : t.pages.seriesEmpty}</p>
       </header>
-      {item && <div class="posts">{item.posts.map((post) => <PostCard post={post} locale={locale} />)}</div>}
+      {item && <div class="posts">{item.posts.map((post) => <PostCard post={post} locale={locale} heading="h2" />)}</div>}
     </section>
   ))}
 </BaseLayout>

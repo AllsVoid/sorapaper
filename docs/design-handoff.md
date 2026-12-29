@@ -36,7 +36,7 @@ Homepage:
 
 - Sticky glass navigation. Keep the brand and actions reachable with long link labels. The default English links including RSS must fit at 1025px. Only the link row may scroll horizontally for custom labels. A hidden navigation list leaves no empty row. At 64em and below (1024px with a 16px default font) use a native popover for links and keep the tools in one row. Keep the scrollable link row as the fallback for browsers without popover support. Close the menu on focus exit and return search focus to a visible control. A menu left open without scripts must not cover the desktop page.
 - Use a solid serif heading, plain topics and an optional static folded paper plane with palette-aware fills. Omit blank eyebrow copy. Show the hero only on page one. On subsequent pages and when the hero is off, use the feed title as the page heading and h2 for post titles.
-- Latest post list on the left. Put titles before summaries and metadata. Only pinned posts get a pin. At 375 × 812 the demo must show the full first title and the beginning of its summary without scrolling.
+- Latest post list on the left. Put titles before summaries and metadata. Only pinned posts get a pin. Keep desktop covers at 3:2 and phone thumbnails square even when the summary wraps. At 375 × 812 the demo must show the full first title and the beginning of its summary without scrolling.
 - Render the configured cards on the right, in order. With no cards, center the feed and align the hero to the same width.
 - Sidebar moves below posts on tablet and mobile.
 - On short pages the footer reaches the bottom of the viewport. On longer pages it follows the content in normal flow. Separate the copyright and localized attribution with a spaced middle dot.
@@ -81,12 +81,12 @@ Archive, categories and tags:
 - Default to a compact timeline with fine row dividers, year markers, optional thumbnails, concise metadata and clipped summaries.
 - Use soft page headers and generous spacing.
 - Category cards show the name and localized post count. The grid collapses to one column on narrow screens. Detail pages reuse the post card.
-- Tags page uses a weighted typography cloud: larger, stronger and more saturated words indicate higher post counts, while hover/focus can reveal the exact count.
+- Use h2 for post titles on tag and series detail pages. Keep the localized tag count separate from any custom description. The tags page uses a weighted typography cloud: larger, stronger and more saturated words indicate higher post counts, while hover/focus can reveal the exact count.
 
 About and friends:
 
 - Use the same glass card language.
-- Avoid dense grids on mobile.
+- Avoid dense grids on mobile. Friend names and tags wrap even without spaces, leaving the avatar intact.
 - Keep personal sections under About. Group the enabled links in one panel with a single column on phones. Keep the profile and theme notes visually distinct. Wrap the section switcher on narrow screens and distinguish the current page with an outline and `aria-current`.
 - Keep moments on a readable single track. Center single photos and limit sets of two or four to two columns. Let album photos retain their proportions and keep captions with each image. Ordinary photos use the article lightbox. Live Photos keep their fallback image when playback is unavailable.
 - Check cards with long names, missing covers and no related links. Show numeric monthly counts on the writing heatmap. Its description stays visible when only the table scrolls horizontally. Give the table a subtle edge shadow while more months remain to the right.

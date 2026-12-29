@@ -35,8 +35,7 @@ export const defaultThemeConfig = {
     links: [
       { label: "GitHub", href: "https://github.com/" },
       { label: "X", href: "https://x.com/" },
-      { label: "Email", href: "mailto:hello@example.com" },
-      { label: "WeChat", href: "#wechat" }
+      { label: "Email", href: "mailto:hello@example.com" }
     ]
   },
   now: {
