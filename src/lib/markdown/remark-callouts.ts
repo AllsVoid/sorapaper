@@ -255,9 +255,7 @@ function transformGallery(node: ContainerDirective) {
       "data-gallery": "true",
       "data-gallery-layout": layout,
       "data-gallery-rounded": String(rounded),
-      tabindex: 0,
       role: "group",
-      "aria-roledescription": "carousel",
       "aria-label": title || "Image gallery"
     }
   };

@@ -4,12 +4,14 @@
   const galleryMessages = {
     zh: {
       gallery: "图集",
+      carousel: "轮播图",
       previous: "上一张图片",
       next: "下一张图片",
       goTo: (index: number) => `转到第 ${index} 张图片`
     },
     en: {
       gallery: "Image gallery",
+      carousel: "carousel",
       previous: "Previous image",
       next: "Next image",
       goTo: (index: number) => `Go to image ${index}`
@@ -22,6 +24,7 @@
 
   function updateGalleryLabels(gallery: HTMLElement) {
     const messages = getGalleryMessages();
+    gallery.setAttribute("aria-roledescription", messages.carousel);
     const previousButton = gallery.querySelector<HTMLButtonElement>("[data-gallery-previous]");
     const nextButton = gallery.querySelector<HTMLButtonElement>("[data-gallery-next]");
 
@@ -124,6 +127,7 @@
     previousButton.disabled = !hasMultipleItems;
     nextButton.disabled = !hasMultipleItems;
     gallery.dataset.galleryInitialized = "true";
+    gallery.tabIndex = 0;
     gallery.classList.add("is-enhanced");
     updateGalleryLabels(gallery);
     show(0);
@@ -131,6 +135,6 @@
 
   onArticleMedia("[data-gallery]", initializeGallery);
   document.addEventListener("sorapaper:locale-change", () => {
-    document.querySelectorAll<HTMLElement>("[data-gallery]").forEach(updateGalleryLabels);
+    document.querySelectorAll<HTMLElement>("[data-gallery].is-enhanced").forEach(updateGalleryLabels);
   });
 </script>

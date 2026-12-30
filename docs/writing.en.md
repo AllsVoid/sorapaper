@@ -93,6 +93,8 @@ Copy a block from the example posts and preview it with `pnpm dev`.
 - [Responsive images, captions, credits, galleries, and Live Photos](../src/content/blog/en-markdown-extended-images.md)
 - [Music and video embeds](../src/content/blog/en-markdown-extended-media.md)
 
+Without scripts, carousel and stack galleries show every image and caption in order. If the Live Photo player fails to load, readers can still see the static image specified by `src`.
+
 NetEase and QQ Music load track details first and request audio on play. If the service is unavailable or a platform restricts playback, readers can retry or follow the source link below the player. Playlists stop on the failed track. For `provider="local"`, omit `lyric` or supply inline LRC text.
 
 Spotify, Bilibili and YouTube embeds also keep a link to the original page. To select a part or start time, use a URL such as `::video{src="https://www.bilibili.com/video/BV1B7411m7LV?p=2&t=90"}` or `::video{src="https://youtu.be/M7lc1UVf-VE?t=1m30s"}`. Check that the video has the requested part.

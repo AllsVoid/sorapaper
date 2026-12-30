@@ -512,7 +512,7 @@ tags: ["Framework", "Frontend"]
 
 - `article.readingPreferences` 控制 `ReadingPreferences.astro`。正文解析前从本地读取偏好，只应用表单中存在的选项。根节点的 `data-reader-*` 属性设置 CSS 变量，正文和预览共用。专注模式通过 `data-focus-mode` 临时收起站点导航、目录和系列。其他弹窗优先响应 Esc。
 - `article.lightbox` 控制 `ImageLightbox.astro`。普通图片和各个画廊独立分组。跳过已有链接、实况照片和其他交互元素。键盘和触控都可切图，关闭后还原焦点。
-- `article-media.ts` 的 `onArticleMedia` 在首次加载和 `sorapaper:content-unlocked` 后扫描 DOM，按元素去重。解锁事件在内容插入后发出，`detail.root` 为原父节点。画廊和灯箱共用 `onImageSwipe`，只有水平滑动成功后才拦截随后的点击。
+- `article-media.ts` 的 `onArticleMedia` 在首次加载和 `sorapaper:content-unlocked` 后扫描 DOM，按元素去重。解锁事件在内容插入后发出，`detail.root` 为原父节点。画廊和灯箱共用 `onImageSwipe`，只有水平滑动成功后才拦截随后的点击。画廊默认按文档顺序排列图片，只有在 `GalleryLoader.astro` 完成事件绑定并添加 `.is-enhanced` 后，才启用轮播裁切、卡片堆叠和键盘焦点。
 
 ### 阅读进度条
 

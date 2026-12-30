@@ -97,3 +97,56 @@ test("local audio never requests empty or inline lyrics as a URL", async ({ page
   await expect(page.locator(".aplayer-withlrc .aplayer-lrc")).toContainText("Example");
   expect(requests).toEqual([]);
 });
+
+test.describe("static galleries", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const width of [375, 1440]) {
+    test(width + " both layouts show all images and captions without JavaScript", async ({ page }) => {
+      await page.setViewportSize({ width, height: 850 });
+      await page.goto(width === 375 ? "/posts/markdown-extended-images/" : "/posts/en-markdown-extended-images/");
+      for (const layout of ["carousel", "stack"]) {
+        const gallery = page.locator(".gallery-" + layout);
+        await expect(gallery).not.toHaveAttribute("tabindex");
+        await expect(gallery.locator(".gallery-control:visible, .gallery-meta:visible")).toHaveCount(0);
+        const items = gallery.locator("[data-gallery-item]");
+        await expect(items).toHaveCount(3);
+        const bounds = await gallery.boundingBox();
+        let bottom = bounds!.y;
+        for (const item of await items.all()) {
+          await expect(item).toHaveCSS("opacity", "1");
+          await expect(item.locator(".image-block-caption")).toHaveCSS("opacity", "1");
+          await expect(item.locator("img")).toBeVisible();
+          const box = await item.boundingBox();
+          expect(box!.y).toBeGreaterThanOrEqual(bottom - 1);
+          expect(box!.x).toBeGreaterThanOrEqual(bounds!.x - 1);
+          expect(box!.x + box!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + 1);
+          bottom = box!.y + box!.height;
+        }
+        expect(bottom).toBeLessThanOrEqual(bounds!.y + bounds!.height + 1);
+      }
+    });
+  }
+});
+
+test("galleries remain interactive when Live Photos are blocked and storage is unavailable", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Blocked", "SecurityError"); } });
+  });
+  await page.goto("/posts/markdown-extended-images/");
+  const cover = page.locator(".is-live-photo-error .live-photo-fallback").first();
+  await expect(cover).toBeVisible();
+  await expect(cover).toHaveCSS("opacity", "1");
+  for (const layout of ["carousel", "stack"]) {
+    const gallery = page.locator(".gallery-" + layout);
+    await expect(gallery).toHaveAttribute("tabindex", "0");
+    await gallery.locator("[data-gallery-next]").click();
+    await expect(gallery.locator("[data-gallery-counter]")).toHaveText("2 / 3");
+    await expect(gallery.locator("[data-gallery-item]").nth(1)).toHaveClass(/is-active/);
+    await expect(gallery.locator("[data-gallery-item][inert]")).toHaveCount(2);
+    await gallery.press("ArrowLeft");
+    await expect(gallery.locator("[data-gallery-counter]")).toHaveText("1 / 3");
+  }
+});

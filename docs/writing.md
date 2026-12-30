@@ -125,6 +125,8 @@ flowchart LR
 | 响应式图片、题注、来源、画廊和实况照片 | [图片](../src/content/blog/markdown-extended-images.md) |
 | 音乐和视频嵌入 | [媒体](../src/content/blog/markdown-extended-media.md) |
 
+轮播和堆叠画廊在脚本未加载时按顺序展示全部图片和图注。实况照片的播放器加载失败时，读者仍可看到 `src` 指定的静态封面。
+
 网易云与 QQ 音乐会先加载曲目信息，点击播放后才请求音频。若平台限制外链或服务不可用，读者可以手动重试或通过播放器下方的链接前往原站。歌单遇到播放错误会停在当前曲目。使用 `provider="local"` 时，`lyric` 可省略，也可填写内联 LRC 文本。
 
 Spotify、Bilibili 和 YouTube 播放器下方也会保留原站链接。指定分 P 或起播时间时，可写 `::video{src="https://www.bilibili.com/video/BV1B7411m7LV?p=2&t=90"}` 或 `::video{src="https://youtu.be/M7lc1UVf-VE?t=1m30s"}`。请确认视频包含所选分 P。
