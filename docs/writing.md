@@ -125,6 +125,8 @@ flowchart LR
 | 响应式图片、题注、来源、画廊和实况照片 | [图片](../src/content/blog/markdown-extended-images.md) |
 | 音乐和视频嵌入 | [媒体](../src/content/blog/markdown-extended-media.md) |
 
+网易云与 QQ 音乐会先加载曲目信息，点击播放后才请求音频。若平台限制外链或服务不可用，读者可以手动重试或通过播放器下方的链接前往原站。歌单遇到播放错误会停在当前曲目。使用 `provider="local"` 时，`lyric` 可省略，也可填写内联 LRC 文本。
+
 ## 加密内容
 
 旧版 MDX 用户请先阅读[升级提醒](deployment.md#安全更新)。私密内容不要把口令写在文章里。构建环境可为下例设置 `SORAPAPER_ENCRYPTION_KEY_DIARY`，公开标题和提示保持简短。源文件仍包含原文，请留意仓库访问权限。

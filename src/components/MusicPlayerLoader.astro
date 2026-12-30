@@ -1,20 +1,69 @@
 ---
 import "aplayer/dist/APlayer.min.css";
+import { musicMessages } from "@/i18n/music";
 ---
+
+<template id="music-error">
+  <div class="media-player-status" role="status" data-pagefind-ignore>
+    {Object.entries(musicMessages).map(([lang, labels]) => (
+      <span data-lang={lang}>
+        <span data-list-error>{labels.list}</span>
+        <span data-track-error>{labels.track}</span>
+      </span>
+    ))}
+    <button type="button">
+      {Object.entries(musicMessages).map(([lang, labels]) => <span data-lang={lang}>{labels.retry}</span>)}
+    </button>
+  </div>
+</template>
 
 <script>
   import { onArticleMedia } from "@/lib/article-media";
+  import { loadTracks } from "@/lib/music-player";
 
-  async function loadMusicPlayers() {
-    const { default: APlayer } = await import("aplayer");
-    const musicWindow = window as Window & typeof globalThis & { APlayer?: typeof APlayer };
-    musicWindow.APlayer = APlayer;
-    await import("meting/dist/Meting.min.js");
-  }
+  const template = document.querySelector<HTMLTemplateElement>("#music-error")!;
+  onArticleMedia("[data-meting-player] meting-js", (element) => {
+    const status = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const retry = status.querySelector("button")!;
+    status.hidden = true;
+    element.after(status);
 
-  let loading: Promise<void> | undefined;
-  onArticleMedia("[data-meting-player]", (player) => {
-    loading ??= loadMusicPlayers();
-    loading.catch(() => player.classList.add("is-media-player-error"));
+    function showError(kind: "list" | "track", action: () => void) {
+      status.querySelectorAll<HTMLElement>("[data-list-error]").forEach(label => label.hidden = kind !== "list");
+      status.querySelectorAll<HTMLElement>("[data-track-error]").forEach(label => label.hidden = kind !== "track");
+      status.hidden = false;
+      retry.onclick = () => {
+        status.hidden = true;
+        action();
+      };
+    }
+
+    async function initialize() {
+      try {
+        const [{ default: APlayer }, tracks] = await Promise.all([import("aplayer"), loadTracks(element)]);
+        const container = document.createElement("div");
+        element.replaceChildren(container);
+        const player = new APlayer({
+          container, ...tracks, preload: element.getAttribute("preload") ?? "none",
+          mutex: true, listFolded: true, storageName: "metingjs"
+        });
+        // APlayer 1.10 schedules a skip even when paused. Handle the error before its listener.
+        player.audio.addEventListener("error", event => {
+          event.stopImmediatePropagation();
+          player.pause();
+          showError("track", () => {
+            player.audio.load();
+            player.play();
+          });
+        }, true);
+        player.on("listswitch", () => { status.hidden = true; });
+        player.on("playing", () => { status.hidden = true; });
+      } catch {
+        element.replaceChildren();
+        showError("list", initialize);
+      }
+    }
+
+    void initialize();
   });
 </script>

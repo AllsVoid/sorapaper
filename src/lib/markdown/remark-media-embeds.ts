@@ -78,12 +78,11 @@ function parseNetease(value: string, url?: URL) {
   }
 
   if (!id && url && /(^|\.)music\.163\.com$/i.test(url.hostname)) {
-    const routeMatch = `${url.pathname}${url.hash}`.match(/\/(song|album|artist|playlist)(?:\/|\?[^#]*?id=)(\d+)/i);
-    id = url.searchParams.get("id") ?? getHashParams(url).get("id") ?? routeMatch?.[2];
-    if (routeMatch) {
-      type = routeMatch[1].toLowerCase();
-      id ??= routeMatch[2];
-    }
+    const hashRoute = url.hash.startsWith("#/");
+    const route = hashRoute ? url.hash.slice(1).split("?")[0] : url.pathname;
+    const routeMatch = route.match(/\/(song|album|artist|playlist)(?:\/(\d+))?\/?$/i);
+    type = routeMatch?.[1].toLowerCase() ?? type;
+    id = routeMatch?.[2] ?? (hashRoute ? getHashParams(url).get("id") : null) ?? url.searchParams.get("id");
   }
 
   if (!id || !/^\d+$/.test(id)) return undefined;
@@ -343,9 +342,7 @@ export function createMediaEmbedNode(embed: ReturnType<typeof createResult>, cus
             hName: "meting-js",
             hProperties: {
               ...embed.meting,
-              preload: "metadata",
-              mutex: "true",
-              "list-folded": "true"
+              preload: "none"
             }
           },
           children: []
@@ -356,6 +353,7 @@ export function createMediaEmbedNode(embed: ReturnType<typeof createResult>, cus
             hName: "a",
             hProperties: {
               className: ["media-player-fallback"],
+              "data-pagefind-ignore": "true",
               href: embed.href
             }
           },

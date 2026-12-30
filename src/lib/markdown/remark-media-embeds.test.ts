@@ -25,6 +25,17 @@ test("parses supported music providers", () => {
   });
 });
 
+test("preserves NetEase types across query, hash and path links", () => {
+  for (const type of ["song", "album", "playlist", "artist"]) {
+    for (const path of [type + "?uid=1&id=123", "#/" + type + "?id=123", type + "/123/"]) {
+      const embed = parseMediaEmbed("music", "https://music.163.com/" + path);
+      assert.deepEqual(embed?.meting, { server: "netease", type, id: "123" });
+      assert.equal(embed?.href, "https://music.163.com/" + type + "?id=123");
+    }
+  }
+  assert.equal(parseMediaEmbed("music", "https://music.163.com/album?id=bad"), undefined);
+});
+
 test("parses supported video providers", () => {
   assert.equal(parseMediaEmbed("video", "https://www.bilibili.com/video/BV1B7411m7LV")?.provider, "bilibili");
   assert.equal(parseMediaEmbed("video", "https://www.bilibili.com/bangumi/play/ep123456")?.src, "https://player.bilibili.com/player.html?episodeId=123456&autoplay=0&danmaku=0");
@@ -130,10 +141,9 @@ test("transforms Meting playlists and local music", () => {
     server: "netease",
     type: "playlist",
     id: "60198",
-    preload: "metadata",
-    mutex: "true",
-    "list-folded": "true"
+    preload: "none"
   });
+  assert.equal(mediaData(tree, 0, 1).hProperties.href, "https://music.163.com/playlist?id=60198");
   assert.equal(mediaData(tree, 1).hProperties["data-media-provider"], "local");
   assert.equal(mediaData(tree, 1, 0).hProperties.url, "/media/song.mp3");
   assert.equal(mediaData(tree, 1, 0).hProperties.name, "Local song");

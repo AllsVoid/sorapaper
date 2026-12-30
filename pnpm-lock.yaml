@@ -47,9 +47,6 @@ importers:
       mermaid:
         specifier: 13.0.0
         version: 13.0.0
-      meting:
-        specifier: 2.0.2
-        version: 2.0.2
       qrcode:
         specifier: 1.5.4
         version: 1.5.4
@@ -1976,9 +1973,6 @@ packages:
     resolution: {integrity: sha512-0Uk8PJOpT+swi1Pl+tuja0rpeBFNpC8KXNQwFqyBvggxR3ywmM6fA4JJDSJCTjFvPHSjlly7dsuedjHZR4GGIQ==}
     engines: {node: '>=20'}
     hasBin: true
-
-  meting@2.0.2:
-    resolution: {integrity: sha512-MiRAvUaNJsv9KvpwbQLRux8KNe4YHv7aOkK+Ly6kYYiK8wJ9qYQvHYUnOYZT+LORbFkGrKS9xdpz/mKU51kNjw==}
 
   micromark-core-commonmark@2.0.3:
     resolution: {integrity: sha512-RDBrHEMSxVFLg6xvnXmb1Ayr2WzLAWjeSATAoxwKYJV94TeNavgoIdA0a9ytzDSVzBy2YKFK+emCPOEibLeCrg==}
@@ -4865,8 +4859,6 @@ snapshots:
       '@mermaid-js/diagram-zenuml': 13.0.0(@mermaid-js/core@13.0.0)(@mermaid-js/shared@13.0.0(@mermaid-js/core@13.0.0))
       '@mermaid-js/mermaid-base': 13.0.0
       '@mermaid-js/shared': 13.0.0(@mermaid-js/core@13.0.0)
-
-  meting@2.0.2: {}
 
   micromark-core-commonmark@2.0.3:
     dependencies:
