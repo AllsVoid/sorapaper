@@ -2,21 +2,26 @@
 
 [SoraPaper](../README.zh-CN.md) · [English](configuration.en.md)
 
-在站点根目录的 [`sorapaper.ts`](../sorapaper.ts) 中修改配置。对象按字段递归合并，数组整体替换。以下示例都是配置对象中的字段。
+配置写在站点根目录的 [`sorapaper.ts`](../sorapaper.ts)。对象按字段合并，数组整组替换。下方代码只列出要改的字段。
 
 [首页与导航](#首页与导航) · [自定义外观](#自定义外观) · [文章评论](#文章评论) · [阅读与搜索](#阅读与搜索) · [个人空间](#个人空间)
 
 ## 站点与语言
 
-- 在 `site` 中填写站名和简介，在 `author` 中设置作者、头像和社交链接。正式网址与子目录见[部署指南](deployment.md#部署)。
-- 共享页面使用 `site.defaultLocale` 作为初始语言，直达文章时使用文章语言。通过 `ui.zh` 和 `ui.en` 自定义文案。
-- 在 `ui.zh.search` 和 `ui.en.search` 下分别设置 `error` 和 `ariaClose`，可修改搜索错误提示和关闭按钮的无障碍标签。
-- 在 `ui.zh.article` 和 `ui.en.article` 下通过 `copyManually` 和 `qrUnavailable` 设置无法访问剪贴板或加载二维码时的提示。两种情况下都会显示可手动复制的链接。
-- 在 `ui.zh.code` 和 `ui.en.code` 下设置源码链接（`source`）、复制按钮（`copy`）、复制按钮的无障碍名称（`copyLabel`）以及展开与收起提示（`expand`、`collapse`）。代码围栏中自定义的 `linkText` 优先。工具栏使用文章或动态的语言，未指定语言的动态沿用 `site.defaultLocale`。
+- `site` 设置站名和简介，`author` 设置作者、头像和社交链接。正式网址与子目录见[部署指南](deployment.md#部署)。
+- 首页等公共页面默认使用 `site.defaultLocale`，直达文章时使用文章语言。`ui.zh` 和 `ui.en` 分别设置中英文文案。
+- `footer.startedAt` 设置建站时间，留空可隐藏运行时长。备案信息填在 `footer.icp.number`、`footer.publicSecurity.number` 和 `footer.publicSecurity.href`。
+- `codeBlocks.copyButton` 控制复制按钮，`codeBlocks.lineNumbers` 控制行号。工具栏跟随文章或随想的语言，随想未指定语言时使用 `site.defaultLocale`。
+
+| 文案位置 | 可修改的字段 |
+| --- | --- |
+| `ui.zh.search`、`ui.en.search` | `error` 为搜索错误提示，`ariaClose` 为关闭按钮的无障碍名称。 |
+| `ui.zh.article`、`ui.en.article` | 无法访问剪贴板时显示 `copyManually`，二维码加载失败时显示 `qrUnavailable`。两种情况都可手动复制链接。 |
+| `ui.zh.code`、`ui.en.code` | `source` 为源码链接文字，代码围栏内的 `linkText` 优先。`copy` 和 `copyLabel` 分别为复制按钮的文字和无障碍名称，`expand` 和 `collapse` 为展开和收起提示。 |
 
 ## 首页与导航
 
-省略这些字段时，默认显示导航和首屏，每页 6 篇文章。窄屏下通过菜单按钮展开导航链接。
+默认显示导航和首屏介绍，每页 6 篇文章。手机上点菜单按钮展开导航。
 
 ```ts
 home: {
@@ -34,18 +39,18 @@ navigation: [
 ],
 ```
 
-- `postsPerPage` 必须是正整数。修改后重新构建并完整部署，清理不再使用的旧分页。首屏介绍仅在第 1 页显示，第 2 页起直接展示文章列表。设 `hero.enabled: false` 可让第 1 页也从列表开始，`artwork: false` 只隐藏纸飞机插画。
+- `postsPerPage` 填正整数。调整后重新构建并替换整个部署目录，以免保留旧分页。首屏介绍只在第一页显示。`hero.enabled: false` 隐藏整段介绍，`artwork: false` 只隐藏纸飞机。
 - 在 `ui.zh` 和 `ui.en` 中用 `hero.eyebrow` 设置标题上方的小字，空字符串表示省略。用 `hero.chips` 设置兴趣词，`[]` 可隐藏。用 `home.pinned` 设置首页置顶图钉的无障碍名称。
-- `sidebar` 按数组顺序排列。示例站在 `now` 下方放置随想 `moments`，再显示 `categories` 和 `recentUpdates`。还可加入热门标签 `tags`。随想和最近更新仅显示在第一页，最近更新最多三篇。空模块自动省略，`[]` 使用单栏。
-- 开启 `space.moments` 并在 `home.sidebar` 中加入 `"moments"` 后，侧栏按当前语言列出最新随想。`home.momentsLimit` 是正整数，默认 3。手机上还可从文章列表标题旁进入随想。用 `ui.zh.sidebar.browseAllMoments` 修改「查看全部随想」文案。
+- `home.sidebar` 按数组顺序显示卡片。示例站依次显示 `profile`、`now`、`moments`、`categories` 和 `recentUpdates`。`now` 的内容在顶层 `now` 里改，热门标签用 `tags`。空卡片自动隐藏，`[]` 改为单栏。随想和最近更新只在第一页显示，最近更新最多 3 篇。
+- 开启 `space.moments` 并在 `home.sidebar` 中加入 `"moments"`。侧栏只显示当前语言的随想，条数由 `home.momentsLimit` 设置，填正整数，默认 3。有随想时，手机上会在「最新文章」旁显示入口。用 `ui.zh.sidebar.browseAllMoments` 修改「查看全部随想」文案。
 - 卡片的 `title` 和 `markdown` 均接受字符串或 `{ zh, en }`。正文支持段落、列表、强调、行内代码和链接。原始 HTML 不生效，图片、标题、代码块等复杂内容请写进文章。
 - 导航可用 `home`、`archive`、`categories`、`tags`、`series`、`about`、`friends`、`rss` 和个人空间页面名。系列指向归档内的系列视图。未开启的个人页面会自动隐藏。`navigation: []` 保留站名与操作按钮。自定义链接的 `label` 支持双语，`href` 支持站内根路径、锚点、HTTP(S) 或邮件地址。站内路径从 `/` 开始，省略部署前缀。
 
 ## 自定义外观
 
-默认玻璃模糊为 12px。升级后会保留配置中显式设置的 `appearance.glassBlur`，包括 0 和旧的 18px。
+`appearance.glassBlur` 默认值为 12px。升级时保留原配置中的值，包括 0 和 18px。
 
-`colorSchemes` 的第一项是默认配色，后续按数组顺序切换。示例配置提供了 `forest` 配色。将 `colorSchemes` 改为 `["forest", "paper"]` 即可启用并设为首选。只保留一个名称可隐藏配色按钮。也可以在 `customSchemes` 中定义自己的配色。
+`colorSchemes` 按列表顺序切换配色，第一项为默认值。用 `["forest", "paper"]` 可优先使用示例中的 `forest`。只保留一项就会隐藏切换按钮。自定义配色写在 `customSchemes` 里。
 
 ```ts
 customSchemes: {
@@ -70,7 +75,7 @@ appearance: {
 
 `appearance.fonts.site` 统一导航、标题、页面和文章正文。`mono` 单独控制行内代码、代码块、文件名和文件树。示例优先使用 HarmonyOS Sans 和 Maple Mono，同时支持 HarmonyOS Sans SC 与 Maple Mono NF CN。浏览器按列表从左到右匹配本机字体，主题不会自动下载字体。
 
-旧配置可以继续使用。未设 `site` 时优先使用已配置的 `sans`，只配置了 `serif` 时沿用它，两者都没有则使用内置无衬线字体。`sans` 和 `serif` 还分别控制阅读设置中的两种备选字体。读者已保存的选择继续生效，选择「默认」即可让正文重新跟随站点，其他阅读设置保持不变。
+未设置 `site` 时，主题依次尝试已配置的 `sans`、`serif` 和内置无衬线字体。`sans` 和 `serif` 也是「阅读设置」中的备选字体。读者已保存的选择继续生效，选「默认」可让正文跟随站点字体，其他设置不变。
 
 ## 文章评论
 
@@ -91,7 +96,7 @@ comments: {
 
 ## 阅读与搜索
 
-以下功能默认开启，也适用于旧配置。要关闭某项功能，在 `sorapaper.ts` 的对应对象里将它改为 `false`。
+下列选项默认开启，旧配置也适用。把对应字段设为 `false` 即可关闭。
 
 | 配置项 | 读者可用的操作 |
 | --- | --- |
@@ -108,13 +113,13 @@ comments: {
 
 ## 个人空间
 
-从「关于」页进入。示例站点开启了全部五个模块。旧配置没有 `space` 时默认全部关闭。若只想展示相册和统计，把 `sorapaper.ts` 顶层的 `space` 换成下面这行。
+示例站在「关于」页列出全部五个模块。省略 `space` 时全部关闭。若只展示相册和统计，把 `sorapaper.ts` 顶层的 `space` 换成下面这行。
 
 ```ts
 space: { photos: true, stats: true, photoDownloads: false },
 ```
 
-用[创建命令](writing.md#创建内容)或在 `src/content/` 对应目录中复制示例，每条记录一个 `.md` 文件。设为 `draft: true` 可隐藏未完成的记录。只有随想需要写 Markdown 正文。名称、图片说明、简介等可写成字符串或 `{ zh: 天空, en: Sky }`。界面文案在 `ui.zh.space` 和 `ui.en.space` 中调整。发布前运行 `pnpm run doctor`。
+用[创建命令](writing.md#创建内容)或复制 `src/content/` 下的示例文件。每条记录用一个 `.md` 文件，只有随想需要写正文。`draft: true` 隐藏草稿。名称、图片说明和简介可以用字符串或 `{ zh: 天空, en: Sky }`。界面文案在 `ui.zh.space` 和 `ui.en.space` 中调整。发布前运行 `pnpm run doctor`。
 
 | 页面 | 目录 | 填写方式 |
 | --- | --- | --- |
@@ -126,4 +131,6 @@ space: { photos: true, stats: true, photoDownloads: false },
 
 本地资源填写以 `/` 开头的站内路径。单张本地照片设置 `exif: true` 后，构建时会尝试从文件头提取相机、镜头和曝光参数，手填的 `camera`、`lens`、`exposure` 优先。页面不会展示 GPS 信息。**`public/` 中的文件会原样公开**，即使标记为草稿或关闭原图下载入口，也请在上传前自行移除敏感元数据。
 
-项目和书影音可以用 `related: [astro-theme-design]` 关联文章，主题会按 `translationKey` 查找当前语言的公开译文。每个语言的系列任选一篇填写 `seriesTotal: 4` 即可显示进度，省略时只展示已发布篇数。公开字数在加密处理后估算，汉字按单字计，其他连续字母或数字计为一词，排除代码、图表和加密块。RSS 和搜索仍只收录博客文章。
+项目和书影音用 `related: [astro-theme-design]` 关联文章。这里填文章的 slug，主题会按 `translationKey` 查找当前语言的公开译文。
+
+每个系列按语言各选一篇公开文章填写 `seriesTotal: 4`，即可显示进度。省略时只显示已发布篇数。字数统计只计算公开正文，汉字按单字计，其他连续字母或数字计为一词。代码、图表和加密块不计入。RSS 和搜索只收录博客文章。

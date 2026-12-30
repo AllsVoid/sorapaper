@@ -2,7 +2,7 @@
 
 [SoraPaper](../README.md) · [中文](configuration.md)
 
-Edit [`sorapaper.ts`](../sorapaper.ts) in the site root. Objects merge recursively and arrays replace the entire list. The snippets below show fields inside the configuration object.
+Edit [`sorapaper.ts`](../sorapaper.ts) in the site root. Objects merge field by field. Arrays replace the entire list. The examples show only the fields to change.
 
 [Homepage](#homepage-and-navigation) · [Appearance](#custom-appearance) · [Comments](#article-comments) · [Reading and search](#reading-and-search) · [Personal space](#personal-space)
 
@@ -10,9 +10,14 @@ Edit [`sorapaper.ts`](../sorapaper.ts) in the site root. Objects merge recursive
 
 - Set the name and description in `site` and your profile, avatar, and social links in `author`. See [deployment](deployment.en.md#deploy) for the public URL and base path.
 - Shared pages start in `site.defaultLocale`. Direct article links use the article language. Customize interface text in `ui.zh` and `ui.en`.
-- Set `error` and `ariaClose` under `ui.zh.search` and `ui.en.search` for search errors and the close button’s accessible label.
-- Under `ui.zh.article` and `ui.en.article`, set `copyManually` and `qrUnavailable` to customize the messages shown with a selectable link when clipboard access or QR rendering fails.
-- Under `ui.zh.code` and `ui.en.code`, set `source`, `copy`, `copyLabel` (accessible name), `expand` and `collapse`. A fence’s `linkText` overrides the source label. Controls follow the language of the post or moment. Moments without a language use `site.defaultLocale`.
+- Set `footer.startedAt` to the site launch date or leave it blank to hide the uptime counter. Use `footer.icp.number`, `footer.publicSecurity.number` and `footer.publicSecurity.href` for Chinese registration details.
+- Set `codeBlocks.copyButton` and `codeBlocks.lineNumbers` to show or hide the copy button and line numbers. The toolbar follows the post or moment language. Moments without a language use `site.defaultLocale`.
+
+| Interface text | Fields |
+| --- | --- |
+| `ui.zh.search`, `ui.en.search` | `error` sets the search error message. `ariaClose` names the close button for screen readers. |
+| `ui.zh.article`, `ui.en.article` | `copyManually` appears when clipboard access fails and `qrUnavailable` when the QR code fails to load. Readers can copy the link in either case. |
+| `ui.zh.code`, `ui.en.code` | `source` labels the source link unless the code fence sets `linkText`. `copy` and `copyLabel` set the visible and accessible labels for the copy button. `expand` and `collapse` label the size controls. |
 
 ## Homepage and navigation
 
@@ -34,16 +39,16 @@ navigation: [
 ],
 ```
 
-- Use a positive integer for `postsPerPage`. Rebuild and replace the deployed output to retire obsolete pages. The hero appears only on the first page. Later pages start with the feed. Set `hero.enabled` to `false` to start the first page with the feed too or set `artwork` to `false` to hide the paper plane.
+- Set `postsPerPage` to a positive integer. Rebuild and replace the deployed directory to remove old pages. The hero appears only on page one. Set `hero.enabled` to `false` to hide it or `artwork` to `false` to hide just the paper plane.
 - In `ui.zh` and `ui.en`, set `hero.eyebrow` to the line above the title or an empty string to omit it. Use `hero.chips` for the topic list or `[]` to hide it. Set `home.pinned` for the accessible label on the pin icon.
-- The demo `sidebar` order is `profile`, `now`, `moments`, `categories`, `recentUpdates`. Add `tags` for popular tags. Moments and recent updates appear on page one only. Recent updates show up to three posts. Empty modules disappear. Use `[]` for a single column.
-- Enable `space.moments` and add `"moments"` to `home.sidebar` to show recent moments in the current language. Set `home.momentsLimit` to a positive integer (default 3). On mobile, a link beside the feed heading opens the timeline. Customize “View all moments” under `ui.en.sidebar.browseAllMoments`.
+- `home.sidebar` sets the card order. The demo uses `profile`, `now`, `moments`, `categories`, `recentUpdates`. Edit the top-level `now` fields to change the Now card. Add `tags` for popular tags. Empty cards disappear. Use `[]` for a single column. Only page one shows moments and up to three recent updates.
+- Enable `space.moments` and add `"moments"` to `home.sidebar`. The sidebar shows moments in the current language. Set `home.momentsLimit` to a positive integer (default 3). On phones, a link beside Latest posts opens the timeline when there are moments to show. Edit `ui.en.sidebar.browseAllMoments` to change the "View all moments" label.
 - Custom cards accept a string or a `{ zh, en }` pair for both `title` and `markdown`. Use paragraphs, lists, emphasis, inline code and links. Raw HTML is disabled. Keep headings, images and fenced code in articles.
 - Navigation accepts `home`, `archive`, `categories`, `tags`, `series`, `about`, `friends`, `rss` and personal page names. Series opens the archive's series view. Disabled personal sections are omitted. An empty list keeps the brand and controls. Custom links take a shared or bilingual `label` and a site-root path, fragment, HTTP(S) or mailto URL. Omit the deployment prefix in site paths.
 
 ## Custom appearance
 
-The default glass blur is 12px. Explicit `appearance.glassBlur` values, including 0 and the previous 18px setting, still take precedence after an upgrade.
+`appearance.glassBlur` defaults to 12px. Upgrades keep explicit settings, including 0 and 18px.
 
 Try `colorSchemes: ["forest", "paper"]` to enable the bundled forest example. The first entry is the default. Keep one scheme to hide the switcher. Define your own palettes in `customSchemes`.
 
@@ -70,7 +75,7 @@ Use letters, numbers, underscores and hyphens in palette names. Both light and `
 
 `appearance.fonts.site` applies to navigation, headings, pages and articles. Use `mono` for inline code, code blocks, filenames and file trees. The example prefers HarmonyOS Sans and Maple Mono and also supports HarmonyOS Sans SC and Maple Mono NF CN. Browsers try the installed families in order. The theme does not download fonts automatically.
 
-Existing configurations still work. Without `site`, the theme uses a configured `sans`, then a configured `serif`, then the built-in sans-serif stack. The `sans` and `serif` stacks also supply the alternate typefaces in Reading settings. Saved choices persist. Select Default under Typeface to follow the site again without changing other reading preferences.
+If you omit `site`, the theme tries your `sans` setting, then `serif`, then the built-in sans-serif stack. Both `sans` and `serif` remain available in Reading settings. Readers keep their saved choices. Selecting Default under Typeface restores the site font without changing other preferences.
 
 ## Article comments
 
@@ -87,11 +92,13 @@ comments: {
 - For Twikoo, use `provider: "twikoo"` and `twikoo: { envId: "https://comments.example.org" }` or a CloudBase environment ID.
 - For Waline, use `provider: "waline"` and `waline: { serverURL: "https://comments.example.org" }`.
 
-Third-party resources load only when a reader clicks the button. Failed loads can be retried. Threads use the article path including the deployment prefix. Translations have separate threads. Changing paths may require migrating discussions at the provider. Keep credentials out of the configuration. Third-party scripts run on the page and can access unlocked content. Set `comments: false` in the frontmatter of sensitive posts.
+The page loads the comment service when a reader clicks the button. Readers can retry if it fails. Each post path, including the deployment prefix, has its own thread. Translations have separate threads. If you change paths, you may need to move discussions at the provider.
+
+Keep credentials out of the configuration. Third-party scripts can read unlocked content on the page. Set `comments: false` in the frontmatter of sensitive posts.
 
 ## Reading and search
 
-These options default to `true`, including on sites with older configuration files. Set individual fields to `false` in the corresponding object in `sorapaper.ts` to opt out.
+These options default to `true` even in older configurations. Set a field to `false` to turn it off.
 
 | Setting | Reader controls |
 | --- | --- |
@@ -108,22 +115,24 @@ Preferences stay in the current browser, scoped to the deployment path. Focus mo
 
 ## Personal space
 
-Open **About** to browse the five optional sections. The example site enables all five. Existing configurations without `space` keep them off. To publish only photos and writing stats, replace the top-level `space` block in `sorapaper.ts` with this one.
+The demo lists all five sections on the About page. Omitting `space` disables them all. To show only photos and writing stats, replace the top-level `space` block in `sorapaper.ts` with this one.
 
 ```ts
 space: { photos: true, stats: true, photoDownloads: false },
 ```
 
-Each enabled section loads one `.md` file per item from its folder under `src/content/`. Use the [author commands](writing.en.md#create-content) or copy the bundled examples, set `draft: true` to hide unfinished entries and run `pnpm run doctor`. Only moments use a Markdown body. Names, captions and descriptions accept a string or a pair such as `{ zh: 天空, en: Sky }`. Customize interface text in `ui.zh.space` and `ui.en.space`.
+Use the [author commands](writing.en.md#create-content) or copy an example under `src/content/`. Each entry has its own `.md` file. Only moments need a Markdown body. Set `draft: true` to hide an entry. Names, captions and descriptions accept a string or a pair such as `{ zh: 天空, en: Sky }`. Edit labels in `ui.zh.space` and `ui.en.space`. Run `pnpm run doctor` before publishing.
 
 | Page | Folder | What to write |
 | --- | --- | --- |
-| `/moments/` | `moments/` | Give each note a `date` and optional `lang`, `mood`, `tags` and public `summary`. The language defaults to the site language. If you omit `summary`, the sidebar shows up to 55 characters of public prose after encryption, falling back to mood, tags or date. |
+| [Moments](writing.en.md#write-a-moment) `/moments/` | `moments/` | Set `date` and optionally `lang`, `mood`, `tags` and a public `summary`. The language defaults to the site language. Without a summary, the sidebar shows up to 55 characters of public text after encryption. If none remains, it shows the mood, tags or date. |
 | `/photos/` | `photos/` | Set `src`, `alt` and `date`. Set `album: autumn` to create `/photos/autumn/`. Add an optional `albumTitle` or a paired `live` video. |
 | `/projects/` | `projects/` | Supply `name` and `description`. Optional fields include `status` (active, paused, archived), `order` (ascending), `tech`, `cover`, `repository`, `demo` and `related`. |
-| `/collections/` | `collections/` | Supply `name` and `kind` (book, movie, music). Add `creator`, `status` (planned, current, finished), `rating` (0–5), `date`, `note`, `cover`, `href` or `related`. |
+| `/collections/` | `collections/` | Supply `name` and `kind` (book, movie, music). Add `creator`, `status` (planned, current, finished), `rating` (0 to 5), `date`, `note`, `cover`, `href` or `related`. |
 | `/stats/` | Generated from posts | View monthly totals in UTC, public word counts, translation coverage, tags, categories, series and recent updates for the selected language. |
 
 Use site-root paths for local files. For a local photo, opt in with `exif: true` to read camera, lens and exposure from its header at build time. Manually entered `camera`, `lens` and `exposure` take priority. GPS coordinates are excluded from the display. **Files in `public/` are served unchanged**, even when a photo is a draft or the download link is off. Remove sensitive metadata before uploading.
 
-Project and shelf entries can link to posts with `related: [astro-theme-design]`. The theme looks up published translations by `translationKey`. Set `seriesTotal: 4` on one post per language to show a series target. Without a target, stats show only the published count. Word counts estimate visible prose after encryption, counting each Han character and each run of letters or digits. Code, diagrams and private blocks are excluded. RSS and search remain focused on articles.
+Use post slugs in `related: [astro-theme-design]` to link projects and shelf entries to articles. The theme uses `translationKey` to find a published translation in the current language.
+
+Set `seriesTotal: 4` on one published post per series in each language to show progress. Without a target, stats show only the published count. Word counts include each Han character and each run of letters or digits in public prose. They exclude code, diagrams and encrypted text. RSS and search include only blog posts.

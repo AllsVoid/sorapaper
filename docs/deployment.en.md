@@ -6,9 +6,7 @@
 
 ## Deploy
 
-Check the site and upload the generated `dist/` directory to a static host.
-
-Before deployment, set the public address in `sorapaper.ts`:
+Set the public URL in `sorapaper.ts`. Use `/` for `base` if the site lives at the domain root.
 
 ```ts
 site: {
@@ -17,7 +15,7 @@ site: {
 }
 ```
 
-For a GitHub Pages project site, use your account URL and repository path:
+For a GitHub Pages project site, use your account URL for `url` and the repository path for `base`.
 
 ```ts
 site: {
@@ -26,7 +24,7 @@ site: {
 }
 ```
 
-Run the checks and verify search in the local preview.
+Run `pnpm run doctor` before the checks below. Verify search and image links in the preview, then upload the entire `dist/` directory to your static host.
 
 ```bash
 pnpm run check
@@ -37,24 +35,22 @@ pnpm preview
 
 ### Cloudflare Workers
 
-Keep `wrangler.jsonc` committed and deploy the built site with this command.
+Keep `wrangler.jsonc` in the repository. After building the site, deploy `dist/` with Wrangler.
 
 ```bash
 npx wrangler deploy
 ```
 
-In Cloudflare, set the build command to `pnpm run build` and the deploy command to `npx wrangler deploy`.
+For automatic deployments, set the Cloudflare build command to `pnpm run build` and the deploy command to `npx wrangler deploy`.
 
 ## Update safely
 
 > [!WARNING]
-> **Upgrading sites with encrypted MDX** — Earlier versions could expose the contents and inline passphrase of an MDX `:::encrypted` block. Rebuild and redeploy the site and search index, purge cached copies and replace any exposed secrets. Use environment variables for private passphrases.
+> Earlier versions could expose the text and inline passphrase of an MDX `:::encrypted` block. If you used these blocks, rebuild and redeploy the site and search index after upgrading. Purge cached copies and replace any exposed secrets. Use [environment variables](writing.en.md#protected-sections) for private passphrases.
 
-SoraPaper is a complete site starter, so keep your configuration and content separate from upstream changes.
+Back up the site, commit local changes and read the [changelog](../CHANGELOG.md). Updating the initializer leaves sites you created with `npm create` unchanged.
 
-When upgrading from the JavaScript configuration, merge any custom Astro settings into `astro.config.ts` and remove the old `astro.config.mjs` after reviewing the changes. Update custom imports of renamed Markdown plugins to use `.ts`. Your `sorapaper.ts`, content and pnpm commands stay the same.
-
-Back up your site, commit local changes, and read the [changelog](../CHANGELOG.md).
+If you still use `astro.config.mjs`, merge custom settings into `astro.config.ts`. Review the changes before removing the old file. Update custom imports of renamed Markdown plugins to use `.ts`. Keep your `sorapaper.ts`, content and pnpm commands.
 
 ### Update a Git checkout
 
@@ -67,7 +63,7 @@ pnpm run build
 
 ### Update a site created with npm create
 
-Put clean copies of the new and original templates next to your site in separate directories. Run the commands below from **the new template directory (1.5 or later)**.
+Use three sibling directories. `my-site` contains your site and `original` holds a clean copy of the template you started with. From the new template directory (1.5 or later), run the first command to preview changes.
 
 ```bash
 pnpm run upgrade:theme --site ../my-site --base ../original
@@ -75,22 +71,26 @@ pnpm run upgrade:theme --site ../my-site --base ../original
 pnpm run upgrade:theme --site ../my-site --base ../original --apply
 ```
 
-The default is a dry run. With `--apply`, the tool adds new theme files and updates files that match the original template byte for byte. Without `--base`, it only adds missing files. If your site already includes the tool, run it there with `--template ../new-template` instead of `--site`. It preserves content, configuration, `public/`, package manifests and lockfiles. It never deletes files. Exit code 2 means some items still require manual review even if safe changes were applied. Exit code 1 signals an error. Writes are per file with no batch rollback. Review the diff, merge the reported changes, install dependencies and run `pnpm run doctor` and `pnpm run build` in your site.
+- The tool previews changes by default. With `--apply`, it adds new theme files and updates files that match the original template byte for byte. Without `--base`, it only adds missing files.
+- It never deletes files or changes your configuration, content, `public/`, package manifests or lockfiles. It writes one file at a time and cannot roll back the whole batch.
+- Exit code `2` means you still have `REVIEW` items to merge by hand. With `--apply`, the tool may already have written other files. Exit code `1` signals an error.
+
+If your site already includes the tool, you can run it there with `--template ../new-template` in place of `--site ../my-site`. After merging, review the diff and run `pnpm install`, `pnpm run doctor` and `pnpm run build` in the site directory.
 
 ## Travel feature migration
 
-Travel functionality has moved out of this theme. The `/travel/` routes, home-page travel cards, travel collection, bundled maps and sample entries have been removed. Move any existing travel content to the standalone project before upgrading. Remove `featureFlags` (including `travel` and `japanTravelMap`), `ui.*.nav.travel` and `ui.*.pages.travel*` overrides from older configurations. Blog post URLs and configuration merge behavior are unchanged.
+Travel now lives in a separate project. The theme no longer includes `/travel/` routes, homepage travel cards, the travel collection, maps or sample entries. Move existing travel content to the standalone project before upgrading. Remove `featureFlags` (including `travel` and `japanTravelMap`), `ui.*.nav.travel` and `ui.*.pages.travel*` overrides. Post URLs and configuration merge rules stay the same.
 
 ## Commands
 
-Install dependencies with `pnpm install --frozen-lockfile`. In the site directory, use `pnpm run cli` or `npm run cli` to list commands and `pnpm run cli --version` to read the local site's package version. These commands are equivalent.
+Run `pnpm install --frozen-lockfile` in the site directory to install the locked dependencies. Use `pnpm run cli` or `npm run cli` to list commands and `pnpm run cli --version` to check the local package version. Both examples preview the same draft.
 
 ```bash
 pnpm run cli new post "Title" --dry-run
 npm run cli -- new post "Title" --dry-run
 ```
 
-If PowerShell resolves npm to `npm.ps1`, use `npm.cmd run cli -- new post "Title" --dry-run` or quote the separator as `'--'`. When upgrading an older site, merge `scripts.cli` if the tool flags `package.json` for review. Existing standalone scripts still work.
+If PowerShell resolves npm to `npm.ps1`, use `npm.cmd run cli -- new post "Title" --dry-run` or quote the separator as `'--'`. The `cli` script requires SoraPaper 1.6.11 or later. Merge `scripts.cli` if the upgrade tool flags `package.json` for review. The standalone scripts still work.
 
 | Command | Purpose |
 | --- | --- |
@@ -104,22 +104,21 @@ If PowerShell resolves npm to `npm.ps1`, use `npm.cmd run cli -- new post "Title
 | `pnpm run cli doctor --json` | Report the post count, errors and warnings as JSON. Errors set exit code 1 |
 | `pnpm run cli upgrade --help` | Same options and exit codes as `upgrade:theme`, with a dry run by default |
 | `pnpm run upgrade:theme --help` | Show local template upgrade and preview options |
-| `pnpm run build` | Create the production site in `dist/` |
-| `pnpm run release:check` | Run the full npm release gate |
+| `pnpm run build` | Check and build the site and generate the Pagefind index in `dist/` |
+| `pnpm preview` | Preview the last build from `dist/` |
+| `pnpm run release:check` | Run checks, tests, a production build and an npm packaging dry run |
 
 ## Bugs and feature requests
 
-Use the GitHub forms so reports include the details needed to act on them:
+Search existing issues first. Remove passwords, tokens and other sensitive information from your report.
 
-- [Report a bug](https://github.com/AllsVoid/sorapaper/issues/new/choose) — include the version, environment, reproduction steps, expected result, and relevant logs.
-- [Request a feature](https://github.com/AllsVoid/sorapaper/issues/new/choose) — explain the problem, proposed outcome, and alternatives considered.
-
-Please search existing issues first and never include passwords, tokens, or other sensitive data.
+- [Report a bug](https://github.com/AllsVoid/sorapaper/issues/new/choose) with your version, environment, steps to reproduce, expected result and relevant logs.
+- [Request a feature](https://github.com/AllsVoid/sorapaper/issues/new/choose) by describing the problem, the expected outcome and any alternatives you considered.
 
 ## More documentation
 
 - [Configuration](configuration.en.md) · [Writing guide](writing.en.md)
-- [Development guide](development-guide.md) — configuration, content model, and extension points.
-- [Design handoff](design-handoff.md) — visual and accessibility rules.
-- [Changelog](../CHANGELOG.md) — release notes and upgrade notes.
-- [Legacy README](legacy-readme.md) — the detailed configuration and extension reference kept from before the homepage was simplified.
+- [Development guide](development-guide.md) for configuration, content models and extension points
+- [Design handoff](design-handoff.md) for visual and accessibility guidelines
+- [Changelog](../CHANGELOG.md) for release and upgrade notes
+- [Legacy README](legacy-readme.md) for the original configuration and extension reference

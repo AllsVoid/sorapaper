@@ -2,11 +2,11 @@
 
 [SoraPaper](../README.zh-CN.md) · [English](writing.en.md)
 
-[创建内容](#创建内容) · [草稿](#从草稿开始) · [系列](#为读者安排阅读顺序) · [链接与引用](#链接文章与引用资料) · [教程排版](#步骤与文件树) · [扩展示例](#markdown-扩展示例)
+[创建内容](#创建内容) · [草稿](#从草稿开始) · [随想](#写随想) · [系列](#为读者安排阅读顺序) · [链接与引用](#链接文章与引用资料) · [教程排版](#步骤与文件树) · [扩展示例](#markdown-扩展示例)
 
 ## 创建内容
 
-在站点目录运行 `pnpm new --help` 查看各类型参数。以下示例各创建一个文件，可在末尾加 `--dry-run` 预览目标路径和内容。命令不会覆盖已有文件。
+在站点目录运行 `pnpm new --help` 查看参数。每次创建一个文件，不覆盖已有文件。加 `--dry-run` 只预览路径和内容。
 
 ```bash
 pnpm new post "雨天的街道" --mdx --slug notes/rainy-day --category 摄影 --tags "城市,雨天" --translation-key rainy-day
@@ -19,10 +19,13 @@ pnpm new music "晚风" --note "适合散步时听"
 pnpm new friend "朋友的小站" --href https://example.org --description "旅行笔记" --dry-run
 ```
 
-- 也可以用 `npm run new -- post "标题" --mdx`。PowerShell 中推荐 `npm.cmd run new -- post "标题" --mdx`，避免 npm 的脚本入口吞掉分隔符。统一入口 `pnpm run cli new` 与 `npm run cli -- new` 接受相同参数。
-- 文章、随想、照片、项目和书影音默认是草稿。**友链没有草稿字段**，去掉 `--dry-run` 创建后，下次构建就会展示。个人空间的显示开关仍在 [sorapaper.ts](configuration.md#个人空间) 中设置。
-- `--slug` 指定文件名或子路径，不带扩展名。随想自动按时间命名。文章支持 `--series`、`--series-order`、`--series-total` 和 `--pinned`。标签、技术栈及关联文章分别用 `--tags`、`--tech`、`--related`，多项用英文逗号分隔。
-- 照片标题作为替代文字，`--live` 指定配对视频，`--exif` 开启可选元数据。命令只写内容文件，媒体需自行放在 `public/` 或使用外链。书影音也可用 `pnpm new collection "名称" --kind book`，类型可选 `book`、`movie`、`music`。
+用 npm 时，把 `pnpm new` 换成 `npm run new --`，例如 `npm run new -- post "标题" --mdx`。在 PowerShell 里用 `npm.cmd run new -- post "标题" --mdx`，以免丢失 `--`。`pnpm run cli new` 和 `npm run cli -- new` 也接受相同参数。
+
+- **友链创建后会在下次构建时公开。** 上面的友链示例只预览，去掉 `--dry-run` 才会写入。其他类型默认是草稿。个人空间的页面需在 [sorapaper.ts](configuration.md#个人空间) 里开启。
+- `--slug` 指定文件名或子路径，省略扩展名。随想按时间命名，不接受 `--slug`。`--tags`、`--tech` 和 `--related` 分别填写标签、技术栈和关联文章，多项用英文逗号分隔。
+- 文章用 `--pinned` 置顶。写连载时，用 `--series` 指定系列名，`--series-order` 和 `--series-total` 分别指定顺序和总篇数。
+- 照片标题用作替代文字。`--live` 指定配对视频，`--exif` 允许读取拍摄参数。命令只创建内容文件，图片和视频需放在 `public/` 或使用外链。
+- 书影音也可用 `pnpm new collection "名称" --kind book` 创建。`--kind` 可选 `book`、`movie` 或 `music`。
 
 ## 从草稿开始
 
@@ -30,9 +33,9 @@ pnpm new friend "朋友的小站" --href https://example.org --description "旅�
 pnpm run new post "雨天的街道" --lang zh --slug notes/rain
 ```
 
-这个命令创建 `src/content/blog/notes/rain.md`。省略语言时使用站点默认语言，省略 slug 时根据标题生成文件名。命令会保留现有文件。加 `--mdx` 可创建 `.mdx` 文件。建议显式填写 `lang`，旧文章省略时按英文处理。
+命令会创建 `src/content/blog/notes/rain.md`。加 `--mdx` 可创建 `.mdx` 文件。省略 `--slug` 时按标题命名，省略 `--lang` 时使用站点默认语言。手写文章请注明 `lang`，否则按英文处理。
 
-在文件开头补全文章信息。以下示例中，正文和图片路径可直接替换。
+在文件开头填写文章信息，第二个 `---` 之后写正文。
 
 ```markdown
 ---
@@ -54,7 +57,7 @@ draft: true
 
 将图片放在 `public/` 下，引用时省略 `public`。封面可写成 `cover: { src: "/covers/sky.svg", alt: "傍晚街头的云层" }`。部署在子目录时，由主题为站内资源补上前缀。
 
-编辑完成后把 `draft` 改为 `false`。草稿不出现在公开页面、RSS 或搜索索引中。未来日期不会自动延迟发布。
+草稿在 `pnpm dev` 中也不可见。将 `draft` 改为 `false` 后，打开 `/posts/notes/rain/` 预览。下次构建时，文章会进入公开页面、RSS 和搜索索引。把日期设在未来不能定时发布。
 
 ## 写随想
 
@@ -62,9 +65,11 @@ draft: true
 pnpm new moment "今天终于把博客折腾好了"
 ```
 
-命令会在 `src/content/moments/` 创建带时间戳的 Markdown 草稿，输入的文字直接作为正文。默认使用站点语言，可加 `--lang en`。发布前将 `draft` 改为 `false`，确认已[开启随想](configuration.md#个人空间)。
+命令将这句话写入 `src/content/moments/` 下带时间戳的 Markdown 草稿。默认使用站点语言，加 `--lang en` 可写英文随想。[开启随想](configuration.md#个人空间)并把 `draft` 改为 `false` 后，在 `/moments/` 查看。
 
-随想有独立时间线，不占用首页文章列表。可选的 `summary` 会公开显示在侧栏，请勿填写私密信息。省略时自动提取公开正文，跳过加密块。点击侧栏条目可定位到原文，分享该链接时无需附加语言参数。
+随想有独立的时间线，不占首页文章列表的位置。手填的 `summary` 会在[首页侧栏](configuration.md#首页与导航)公开显示。省略时，侧栏从公开正文中截取最多 55 个字符，跳过加密块。
+
+分享某条随想时，复制侧栏里该条目的链接即可。即使不带 `?lang=en`，英文随想也会自动显示，读者保存的语言偏好不变。
 
 ## 为读者安排阅读顺序
 
@@ -78,7 +83,7 @@ pnpm new moment "今天终于把博客折腾好了"
 
 ## 修订记录
 
-在 frontmatter 中按需记录对读者有用的变化。日期使用 `YYYY-MM-DD`，不得早于发布日期。说明使用非空纯文本，写在这里的内容会公开。
+在 frontmatter 中用 `revisions` 记录修订。日期格式为 `YYYY-MM-DD`，不得早于发布日期。每条说明都要填写，使用可公开的纯文本。
 
 ```yaml
 revisions:
@@ -88,7 +93,7 @@ revisions:
     summary: 更正镜头型号。
 ```
 
-记录默认折叠在文末，最新的排在最前面，同日记录保留书写顺序。最新修订晚于发布日期时，会自动更新文章日期。如另有更晚的 `updatedDate`，以它为准。没有记录的旧文章仍然只使用 `updatedDate`。首页最近更新和 Open Graph 使用更新日期，RSS 保留发布日期。
+修订记录默认折叠在文末，按日期倒序排列，同日记录保留原顺序。文章取最新修订日期和 `updatedDate` 中较晚的一天作为更新日期。没有修订记录时只看 `updatedDate`。首页最近更新和 Open Graph 使用更新日期，RSS 保留发布日期。
 
 ## 步骤与文件树
 
@@ -113,7 +118,9 @@ revisions:
 
 ## 链接文章与引用资料
 
-在 Markdown 或 MDX 正文中，用 `[[zh-astro-theme-design]]` 链接已发布的文章，显示文字默认是 slug。用 `[[zh-astro-theme-design#设计原则|设计原则]]` 跳到具体章节并指定显示文字。目标必须使用准确的 slug，可以包含目录。译文有各自的 slug，链接始终指向指定版本。文章或标题锚点不存在时，构建和 `pnpm run doctor` 会报错。要原样展示双括号，可以写成行内代码或在第一个左括号前加反斜杠，如 `\[[示例]]`。
+用 `[[zh-astro-theme-design]]` 链接已发布的文章，默认显示 slug。用 `[[zh-astro-theme-design#设计原则|设计原则]]` 指向具体章节并自定义链接文字。Markdown 和 MDX 都支持这两种写法。
+
+填写目标版本的完整 slug，包括子目录。译文各有自己的 slug。文章或章节不存在时，构建和 `pnpm run doctor` 都会报错。要原样显示双括号，用行内代码或在第一个左括号前加反斜杠，如 `\[[示例]]`。
 
 普通 Markdown 链接（如 `[主题设计](/posts/zh-astro-theme-design/)`）也会计入文章关系。文末的「本文提及」收集指向其他文章的链接，「引用本文」可以跳回来源文章的引用处。重复链接只保留第一次提及的位置和目标章节。自我链接、草稿以及代码或加密块中的链接不会出现在面板里。Wiki 链接解析和文末面板默认开启，可在 `sorapaper.ts` 中分别将 `article.wikiLinks` 和 `article.backlinks` 设为 `false`。
 
@@ -146,7 +153,7 @@ flowchart LR
 ## Markdown 扩展示例
 
 > [!TIP]
-> 示例文章本身就是可运行的写作样板。复制需要的片段后，在本地预览样式。
+> 直接从示例文章复制所需片段，用 `pnpm dev` 查看效果。
 
 | 需要的内容 | 示例文件 |
 |---|---|
@@ -163,7 +170,7 @@ Spotify、Bilibili 和 YouTube 播放器下方也会保留原站链接。指定�
 
 ## 加密内容
 
-旧版 MDX 用户请先阅读[升级提醒](deployment.md#安全更新)。私密内容不要把口令写在文章里。构建环境可为下例设置 `SORAPAPER_ENCRYPTION_KEY_DIARY`，公开标题和提示保持简短。源文件仍包含原文，请留意仓库访问权限。
+旧版 MDX 用户请先阅读[升级提醒](deployment.md#安全更新)。下例从构建环境变量 `SORAPAPER_ENCRYPTION_KEY_DIARY` 读取口令。标题和提示会公开，源文件也保留原文。请限制仓库访问权限，别把私密口令写进文章。
 
 ```markdown
 :::encrypted[私人笔记]{key="diary"}
@@ -181,6 +188,8 @@ pnpm run build
 pnpm run preview
 ```
 
-请保留 `pnpm run doctor` 中的 `run`，以免调用 pnpm 自带的环境诊断。该命令会检查文章字段、重复网址、译文关系、站内链接、公开资源和加密配置。错误会让命令以非零状态退出。警告可逐项核对，例如模板中的示例域名与演示口令。自检不联网验证外部链接，不运行 MDX 组件，也不检查加密正文内部的链接。
+请保留 `pnpm run doctor` 中的 `run`，否则会调用 pnpm 自带的诊断工具。站点自检会检查文章字段、重复网址、译文关系、站内链接、公开资源和加密配置。它不会联网验证外链、运行 MDX 组件或检查加密块里的链接。
+
+有错误时命令以状态码 1 退出。警告不影响退出状态，示例域名和演示口令也会触发警告。
 
 打开预览页，检查两种语言的列表、译文跳转、封面和搜索结果。Pagefind 使用生产构建生成的索引。分享面板支持复制链接、系统分享、下载 SVG 和 PNG 格式的 Open Graph 卡片，以及微信二维码。确认无误后[部署 `dist/`](deployment.md#部署)。
