@@ -89,6 +89,7 @@ Travel functionality has moved out of this theme. The `/travel/` routes, home-pa
 | `pnpm run check` | Run Astro type and content checks |
 | `pnpm run test` | Test post data, language switching and Markdown rendering |
 | `pnpm run new post "Title"` | Create a Markdown draft |
+| `pnpm new moment "A small discovery"` | Create a moment draft |
 | `pnpm run doctor` | Check configuration, content, internal links and local assets |
 | `pnpm run upgrade:theme --help` | Show local template upgrade and preview options |
 | `pnpm run build` | Create the production site in `dist/` |

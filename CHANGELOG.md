@@ -4,6 +4,11 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.10
+
+- Show recent moments below Now in the demo. Set `home.momentsLimit` or use the default of three. Missing summaries use public prose after encryption.
+- Create drafts with `pnpm new moment "Text"`. Open the timeline from the sidebar or mobile feed heading. Shared moment links reveal the target language.
+
 ## 1.6.9
 
 - Build the Pagefind index on the first search during local development. Search works before a production build and picks up article edits.

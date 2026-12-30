@@ -33,7 +33,8 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   }
   function configure(base: string) {
     writeFileSync(join(site, "sorapaper.ts"), `export default {
-      site: { base: "${base}" }, space: { projects: true, stats: true, photos: ${base !== "/tags"}, moments: true },
+      site: { base: "${base}" }, space: { projects: true, stats: ${base !== "/tags"}, photos: ${base !== "/tags"}, moments: true },
+      home: { sidebar: ["profile", "tags", "moments"], momentsLimit: 1 },
       ui: { en: { pages: { taggedDescription: "Custom tag summary" } } },
       footer: { icp: {}, publicSecurity: { number: "IncompleteRecord" } },
       author: { links: [{ label: "Feed", href: "/rss.xml" }, { label: "Mail", href: "mailto:test@example.org" },
@@ -82,7 +83,7 @@ test("successive Astro builds publish only the current, valid content", (t) => {
     writeFileSync(moment(lang), [
       "---", "date: 2026-01-01", "lang: " + lang,
       "references: [{ id: ok, title: Example, url: 'https://example.org' }]", "---",
-      "[[rain#start]] Note[^1] again[^1] :cite[ok].", "",
+      "Public **moment** " + lang, "", "[[rain#start]] Note[^1] again[^1] :cite[ok].", "",
       ':::encrypted{password="MomentKey"}', "HiddenNote[^2]", ":::", "",
       "[^1]: Test", "", "[^2]: Public definition"
     ].join("\n"));
@@ -105,6 +106,11 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.match(output("rss.xml"), /\/tags\/posts\/rain\//);
   assert.doesNotMatch(output("index.html"), /IncompleteRecord/);
   assert.match(output("index.html"), /href="\/tags\/rss.xml" aria-label="Feed"/);
+  for (const lang of ["zh", "en"]) {
+    assert.ok(output("index.html").includes(`href="/tags/moments/#moment-${lang}"`));
+    assert.ok(output("index.html").includes("Public moment " + lang));
+  }
+  assert.doesNotMatch(output("index.html"), /#moment-pending|data-encrypted-payload|Public definition/);
   assert.match(output("index.html"), /href="mailto:test@example.org"/);
   assert.match(output("posts/rain/index.html"), /href="\/tags\/tags\/design\/">Design<\/a>/);
   const design = output("tags/design/index.html");
@@ -151,7 +157,12 @@ test("successive Astro builds publish only the current, valid content", (t) => {
     }
   }
 
+  writeFileSync(moment("newest"), "---\ndate: 2026-01-02\nlang: zh\nsummary: ExplicitSummary\n---\nUnlistedBody");
   astro("build", "rotation-B");
+  assert.match(output("index.html"), /ExplicitSummary/);
+  assert.doesNotMatch(output("index.html"), /UnlistedBody|#moment-zh/);
+  assert.match(output("index.html"), /#moment-en/);
+  unlinkSync(moment("newest"));
   const rotated = output("posts/rain/index.html");
   assert.match(unlock(rotated, "rotation-B"), /PrivateMarkdown/);
   assert.throws(() => unlock(rotated, "rotation-A"));
@@ -178,6 +189,7 @@ test("successive Astro builds publish only the current, valid content", (t) => {
   assert.ok(!existsSync(join(dist, "posts/sample/index.html")));
   assert.doesNotMatch(output("index.html") + output("rss.xml"), /BuildFixture/);
   assert.doesNotMatch(output("projects/index.html"), /RemovedProject/);
+  assert.doesNotMatch(output("index.html"), /data-module="moments"|class="moment-link"/);
 
   function doctor() {
     const result = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/doctor.ts"], {

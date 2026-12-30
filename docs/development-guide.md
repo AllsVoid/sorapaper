@@ -379,7 +379,8 @@ tags: ["Framework", "Frontend"]
 - 每种语言分别排序和分页，`home.postsPerPage` 默认 6。列表、分页、静态路由与 `scripts/doctor.ts` 都使用这个值。置顶文章优先填满第一页，其余文章按时间倒序，避免重复。
 - 按两种语言的最大页数生成路由。较短的语言退回最后一个有效页面并提供该页链接。第 1 页始终是 `/`。
 - `home.hero.enabled` 只控制第 1 页的首屏介绍。第 2 页起或关闭介绍时，列表标题升为 h1，文章卡片使用 h2。`artwork` 仅控制装饰图。`Sidebar.astro` 按 `home.sidebar` 数组顺序输出模块，没有可见模块时列表改用居中的单栏。
-- 侧栏的最近更新只在第一页展示，最多列出 3 篇更新日期晚于发布日期的文章。热门标签复用 `getAllTags` 的排序取前 8 个。动态与 `/moments/` 共用 `getPublishedMoments`，第一页按语言展示最新 3 条。只使用公开的 `summary`、心情、标签和日期，跳转到对应动态，禁止从原始 Markdown 截取摘要。
+- 侧栏的最近更新只在第一页展示，最多列出 3 篇更新日期晚于发布日期的文章。热门标签复用 `getAllTags` 的排序取前 8 个。随想与 `/moments/` 共用 `getPublishedMoments`，第一页按语言取 `home.momentsLimit` 条（默认 3）。手机入口与侧栏共用这组数据。
+- `pnpm new moment "正文"` 创建带时间戳的 `.md` 草稿。侧栏优先用 `summary`，省略时读取 `remarkPluginFrontmatter.sorapaperMomentSummary`。`rehypeMomentSummary` 在加密后复用字数统计的公开文本过滤规则，独立于统计开关。禁止从原始 Markdown 截取摘要。跨语言随想锚点只切换当前页面语言，保留读者偏好。
 - 自定义卡片用 `src/lib/sidebar-card.ts` 在构建时处理正文。卡片只接受简单排版和链接，禁用原生 HTML，不进入文章链接、加密或搜索流程。`doctor` 检查两种语言的站内链接。
 
 ### 主导航

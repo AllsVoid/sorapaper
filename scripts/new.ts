@@ -8,7 +8,7 @@ import { postSlug } from "../src/lib/content-schema.ts";
 import { getTagSlug } from "../src/lib/post-data.ts";
 import { assertPostSlugAvailable, isContentFile, resolvePostSlug } from "../src/lib/post-slug.ts";
 
-const usage = 'Usage: pnpm new post "Title" [--lang zh|en] [--slug my-post]';
+const usage = 'Usage: pnpm new post "Title" [--lang zh|en] [--slug my-post]\n       pnpm new moment "Text" [--lang zh|en]';
 
 export function createDraft(args: string[], root = process.cwd()) {
   const { values, positionals } = parseArgs({
@@ -19,7 +19,19 @@ export function createDraft(args: string[], root = process.cwd()) {
   const [command, ...words] = positionals;
   const title = words.join(" ").trim();
   const lang = values.lang ?? config.site?.defaultLocale ?? "zh";
-  if (command !== "post" || !title || !["zh", "en"].includes(lang)) throw new Error(usage);
+  if (!title || !["zh", "en"].includes(lang)) throw new Error(usage);
+
+  if (command === "moment") {
+    if (values.slug !== undefined) throw new Error(usage);
+    const date = new Date().toISOString();
+    const directory = join(root, "src/content/moments");
+    mkdirSync(directory, { recursive: true });
+    const target = join(directory, date.replace(/[:.]/g, "-") + "-" + lang + ".md");
+    const content = ["---", "date: " + date, "lang: " + lang, "draft: true", "---", "", title, ""].join("\n");
+    writeFileSync(target, content, { flag: "wx" });
+    return target;
+  }
+  if (command !== "post") throw new Error(usage);
 
   const generated = getTagSlug(title).replace(/[-_]+/g, "-").replace(/^-|-$/g, "");
   const parsed = postSlug.safeParse(values.slug ?? generated);

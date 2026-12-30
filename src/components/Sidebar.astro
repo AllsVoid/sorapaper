@@ -1,8 +1,8 @@
 ---
 import { themeConfig } from "@/config/theme";
-import { defaultLocale, localizePath, type Locale } from "@/i18n/config";
+import { localizePath, type Locale } from "@/i18n/config";
 import { getUi } from "@/i18n/ui";
-import { getPublishedMoments } from "@/lib/moments";
+import type { getRecentMoments } from "@/lib/moments";
 import { getBasePath, withBase } from "@/lib/paths";
 import { formatDate, getAllTags, getPostHref, getRecentUpdates, type BlogPost } from "@/lib/posts";
 import { renderSidebarCard } from "@/lib/sidebar-card";
@@ -12,16 +12,14 @@ interface Props {
   locale: Locale;
   posts: BlogPost[];
   page: number;
+  moments: Awaited<ReturnType<typeof getRecentMoments>>;
 }
 
-const { locale, posts, page } = Astro.props;
+const { locale, posts, page, moments } = Astro.props;
 const t = getUi(locale);
 const { sidebar } = themeConfig.home;
 const tags = sidebar.includes("tags") ? getAllTags(posts).slice(0, 8) : [];
 const updates = page === 1 && sidebar.includes("recentUpdates") ? getRecentUpdates(posts) : [];
-const moments = page === 1 && themeConfig.space.moments && sidebar.includes("moments")
-  ? (await getPublishedMoments()).filter(({ data }) => (data.lang ?? defaultLocale) === locale).slice(0, 3)
-  : [];
 const modules = await Promise.all(sidebar
   .filter((item) => (item !== "tags" || tags.length) && (item !== "recentUpdates" || updates.length) && (item !== "moments" || moments.length))
   .map(async (item) => {
@@ -121,12 +119,11 @@ function getSocialIcon(link: { label: string; icon?: string }) {
     if (item === "recentUpdates" || item === "moments") {
       const entries = item === "recentUpdates"
         ? updates.map(({ post, updatedDate }) => ({ title: post.data.title, href: getPostHref(post), date: updatedDate }))
-        : moments.map(({ id, data }) => ({
-            title: data.summary ?? data.mood ?? data.tags.join(" · "),
-            href: localizePath(locale, "/moments/#moment-" + encodeURIComponent(id)), date: data.date
+        : moments.map(({ id, title, date }) => ({
+            title, date, href: localizePath(locale, "/moments/#moment-" + encodeURIComponent(id))
           }));
       return (
-        <section class="panel glass updates">
+        <section class="panel glass updates" data-module={item}>
           <h2>{item === "recentUpdates" ? t.home.recentUpdates : t.space.labels.moments}</h2>
           <ul>
             {entries.map(({ title, href, date }) => (
@@ -138,6 +135,7 @@ function getSocialIcon(link: { label: string; icon?: string }) {
               </li>
             ))}
           </ul>
+          {item === "moments" && <a class="more" href={localizePath(locale, "/moments/")}>{t.sidebar.browseAllMoments} →</a>}
         </section>
       );
     }
@@ -216,6 +214,7 @@ function getSocialIcon(link: { label: string; icon?: string }) {
     font-size: .9375rem;
     line-height: 1.5;
   }
+  .updates .more { display: inline-block; margin-top: 1rem; }
   .updates time { display: block; font-size: .8125rem; font-variant-numeric: tabular-nums; }
   .updates a:hover, .tags a:hover { color: var(--primary); }
 

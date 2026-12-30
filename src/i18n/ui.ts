@@ -15,7 +15,7 @@ export const defaultUi = {
     },
     space: {
       title: "个人空间",
-      labels: { moments: "动态", photos: "相册", projects: "项目", collections: "书影音", stats: "写作统计" },
+      labels: { moments: "随想", photos: "相册", projects: "项目", collections: "书影音", stats: "写作统计" },
       descriptions: {
         moments: "三两句话，记下今天的小事。",
         photos: "镜头和画笔留下的日常片段。",
@@ -71,6 +71,7 @@ export const defaultUi = {
     sidebar: {
       tags: "标签",
       browseAllTags: "浏览所有标签",
+      browseAllMoments: "查看全部随想",
       now: "Now",
       listening: "正在听",
       reading: "正在读",
@@ -269,6 +270,7 @@ export const defaultUi = {
     sidebar: {
       tags: "Tags",
       browseAllTags: "Browse all tags",
+      browseAllMoments: "View all moments",
       now: "Now",
       listening: "Listening",
       reading: "Reading",

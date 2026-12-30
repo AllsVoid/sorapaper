@@ -29,6 +29,16 @@ tags: ["Writing"]
 
 Set `lang` explicitly. Older posts without it still default to English. Dates and archive groups use UTC. Give translations the same `translationKey` and different slugs. Publish at most one post per language for each key. The build reports conflicting tag and series URLs so you can rename the affected entries.
 
+## Write a moment
+
+```bash
+pnpm new moment "I finally finished setting up the blog" --lang en
+```
+
+This creates a timestamped Markdown draft in `src/content/moments/` with the supplied text as its body. Omit `--lang` to use the site language. [Enable moments](configuration.en.md#personal-space) and set `draft: false` to publish.
+
+Moments have their own timeline and stay out of the post feed. The optional `summary` is public. Leave it out to use a sidebar excerpt that skips encrypted blocks. Sidebar links open the original moment in its language, even when shared without a language parameter.
+
 ## Organize your posts
 
 - Open `/archive/` for the timeline or share `/archive/#series` to open the series view directly. Older `/series/` links still work. Set `series` on related posts and use `seriesOrder` to choose their reading order. Customize the view labels with `ui.<locale>.pages.timeline` and `ui.<locale>.nav.series`.

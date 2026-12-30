@@ -89,6 +89,7 @@ pnpm run upgrade:theme --site ../my-site --base ../original --apply
 | `pnpm run check` | 执行 Astro 类型与内容检查 |
 | `pnpm run test` | 检查文章数据、语言切换和 Markdown 渲染 |
 | `pnpm run new post "标题"` | 创建 Markdown 草稿 |
+| `pnpm new moment "今天的小事"` | 创建随想草稿 |
 | `pnpm run doctor` | 检查配置、文章、站内链接和本地资源 |
 | `pnpm run upgrade:theme --help` | 查看本地模板升级与预览选项 |
 | `pnpm run build` | 将生产站点构建至 `dist/` |

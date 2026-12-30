@@ -22,7 +22,7 @@ import remarkWikiLinks from "./src/lib/markdown/remark-wiki-links.ts";
 import remarkCitations from "./src/lib/markdown/remark-citations.ts";
 import rehypeMomentReferences from "./src/lib/markdown/rehype-moment-references.ts";
 import rehypePostLinks from "./src/lib/markdown/rehype-post-links.ts";
-import rehypeWordCount from "./src/lib/markdown/rehype-word-count.ts";
+import rehypeWordCount, { rehypeMomentSummary } from "./src/lib/markdown/rehype-word-count.ts";
 import { themeConfig } from "./src/config/theme.ts";
 import { ui } from "./src/i18n/ui.ts";
 
@@ -44,6 +44,7 @@ const processor = unified({
     [rehypeBasePaths, { base, publicDir }],
     [rehypeImageDimensions, { base, publicDir }],
     rehypeMomentReferences, rehypeEncrypted,
+    ...(themeConfig.space.moments && themeConfig.home.sidebar.includes("moments") ? [rehypeMomentSummary] : []),
     ...(themeConfig.space.stats ? [rehypeWordCount] : []),
     [rehypePostLinks, { base, backlinks: article.backlinks, linkPreview: article.linkPreview }]
   ]

@@ -63,6 +63,7 @@ export const defaultThemeConfig = {
   navigation: ["home", "archive", "tags", "about", "friends", "rss"],
   home: {
     postsPerPage: defaultPostsPerPage,
+    momentsLimit: 3,
     hero: { enabled: true, artwork: true },
     sidebar: ["profile", "now", "categories", "recentUpdates"]
   },

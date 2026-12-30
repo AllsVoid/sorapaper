@@ -76,6 +76,7 @@ export interface LocaleUiConfig {
   sidebar: {
     tags: string;
     browseAllTags: string;
+    browseAllMoments: string;
     now: string;
     listening: string;
     reading: string;
@@ -278,6 +279,7 @@ export interface SoraPaperThemeConfig {
   navigation: NavigationItem[];
   home: {
     postsPerPage: number;
+    momentsLimit: number;
     hero: { enabled: boolean; artwork: boolean };
     sidebar: SidebarItem[];
   };

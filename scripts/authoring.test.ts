@@ -6,7 +6,7 @@ import test, { type TestContext } from "node:test";
 import { parseFrontmatter } from "@astrojs/markdown-remark";
 import config from "../sorapaper.ts";
 import { defaultThemeConfig } from "../src/config/theme.ts";
-import { blogSchema } from "../src/lib/content-schema.ts";
+import { blogSchema, momentsSchema } from "../src/lib/content-schema.ts";
 import { createDraft } from "./new.ts";
 import { diagnose } from "./doctor.ts";
 
@@ -35,6 +35,24 @@ test("new creates a valid draft and refuses traversal, invalid languages and ove
   assert.equal(generated, join(root, "src/content/blog/first-post.md"));
   const { frontmatter } = parseFrontmatter(readFileSync(generated, "utf8"));
   assert.equal(frontmatter.lang, config.site?.defaultLocale ?? "zh");
+});
+
+test("new moment saves the supplied Markdown as a dated draft", t => {
+  const root = fixture(t);
+  const text = "今天**终于**把博客折腾好了。";
+  const file = createDraft(["moment", text], root);
+  assert.ok(file.startsWith(join(root, "src/content/moments/")));
+  const { frontmatter, content } = parseFrontmatter(readFileSync(file, "utf8"));
+  const data = momentsSchema.parse(frontmatter);
+  assert.equal(data.lang, config.site?.defaultLocale ?? "zh");
+  assert.equal(data.draft, true);
+  assert.ok(data.date instanceof Date);
+  assert.equal(content.trim(), text);
+  assert.equal(data.summary, undefined);
+  const en = createDraft(["moment", "Day one", "--lang", "en"], root);
+  assert.match(readFileSync(en, "utf8"), /lang: en/);
+  assert.throws(() => createDraft(["moment", " "], root), /Usage/);
+  assert.throws(() => createDraft(["moment", text, "--slug", "../oops"], root), /Usage/);
 });
 
 function post(root: string, filename: string, fields: string, body = "") {

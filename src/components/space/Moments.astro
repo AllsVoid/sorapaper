@@ -31,7 +31,30 @@ const moments = await Promise.all(entries.map(async (entry) => ({
 })}
 {moments.length > 0 && <ArticleMedia locale={defaultLocale} body={entries.map((entry) => entry.body).join("\n")} />}
 
+<script>
+  function revealMoment() {
+    if (!location.hash.startsWith("#moment-")) return;
+    let id: string;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    const locale = target?.closest<HTMLElement>(".moments[data-lang]")?.dataset.lang;
+    const root = document.documentElement;
+    if (!target || !locale || locale === root.dataset.locale) return;
+    // Follow shared permalinks without overwriting the reader's saved preference.
+    root.dataset.locale = root.lang = locale;
+    document.dispatchEvent(new CustomEvent("sorapaper:locale-change", { detail: { locale } }));
+    target.scrollIntoView();
+  }
+  revealMoment();
+  window.addEventListener("hashchange", revealMoment);
+</script>
+
 <style>
+  @media (scripting: none) {
+    :global(html[data-locale]) .moments[data-lang]:has(> article:target) { display: grid !important; }
+    .moments:has(> article:target) ~ .moments,
+    .moments:has(~ .moments > article:target) { display: none; }
+  }
   .moments { display: grid; gap: 1.25rem; max-width: 48rem; margin-inline: auto; }
   article { border-inline-start: .25rem solid var(--primary); scroll-margin-top: 10rem; }
   time { font-weight: 650; }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 import { createMarkdownProcessor, unified } from "@astrojs/markdown-remark";
 import type { Element, Root } from "hast";
 import type { Root as MarkdownRoot } from "mdast";
@@ -12,12 +13,26 @@ import remarkMermaid from "./remark-mermaid.ts";
 import rehypeBasePaths from "./rehype-base-paths.ts";
 import rehypeEncrypted from "./rehype-encrypted.ts";
 import rehypePostLinks from "./rehype-post-links.ts";
-import rehypeWordCount from "./rehype-word-count.ts";
+import rehypeWordCount, { rehypeMomentSummary } from "./rehype-word-count.ts";
 
 const processor = await createMarkdownProcessor({
   syntaxHighlight: false,
   remarkPlugins: [remarkDirective, remarkEncrypted, remarkCallouts, remarkMediaEmbeds, remarkMermaid],
-  rehypePlugins: [[rehypeBasePaths, { base: "/blog" }], rehypeEncrypted, rehypeWordCount]
+  rehypePlugins: [[rehypeBasePaths, { base: "/blog" }], rehypeEncrypted, rehypeMomentSummary, rehypeWordCount]
+});
+
+test("moment excerpts keep only public prose and avoid splitting words and emoji", async () => {
+  async function excerpt(markdown: string) {
+    const { metadata } = await processor.render(markdown, {
+      fileURL: pathToFileURL("src/content/moments/day.md"), frontmatter: {}
+    });
+    return metadata.frontmatter.sorapaperMomentSummary;
+  }
+  const encrypted = ':::encrypted{password="secret"}\nPrivate text\n:::';
+  assert.equal(await excerpt(encrypted), "");
+  assert.equal(await excerpt("**Before**\n\n" + encrypted + "\n\n[After](/)"), "Before After");
+  assert.equal(await excerpt("图".repeat(54) + "🌅日落"), "图".repeat(54) + "🌅…");
+  assert.equal(await excerpt("A".repeat(51) + " evening"), "A".repeat(51) + "…");
 });
 
 test("stats count mixed public prose after encryption and exclude code and diagrams", async () => {

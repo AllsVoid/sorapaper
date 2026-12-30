@@ -10,7 +10,7 @@ import { renderSidebarCard } from "./sidebar-card.ts";
 test("a partial home configuration keeps existing defaults and can remove whole sections", () => {
   const config = mergeConfig(defaultThemeConfig, { home: { sidebar: [], hero: { artwork: false } }, navigation: [] });
   validatePresentation(config);
-  assert.deepEqual(config.home, { postsPerPage: 6, hero: { enabled: true, artwork: false }, sidebar: [] });
+  assert.deepEqual(config.home, { postsPerPage: 6, momentsLimit: 3, hero: { enabled: true, artwork: false }, sidebar: [] });
   assert.deepEqual(getNavigation(config.navigation, config.space, defaultUi), []);
   assert.equal(presentationCss(defaultThemeConfig), "");
   assert.deepEqual(getNavigation(defaultThemeConfig.navigation, config.space, defaultUi).map(link => link.href),
@@ -71,6 +71,7 @@ test("site and code fonts are independent and older font choices remain availabl
 test("validate settings before rendering CSS, navigation or static page ranges", () => {
   for (const input of [
     ...[0, -1, 2.5, Infinity].map(postsPerPage => ({ home: { postsPerPage } })),
+    ...[0, -1, 2.5, Infinity].map(momentsLimit => ({ home: { momentsLimit } })),
     { home: { sidebar: ["unknown"] } }, { home: { sidebar: [{ title: "empty" }] } },
     { navigation: ["unknown"] }, { navigation: [{ label: { zh: "单语" }, href: "/" }] },
     ...["javascript:alert(1)", "//example.com", "/\\host", "relative", "https:foo"].map(href => ({ navigation: [{ label: "Link", href }] })),

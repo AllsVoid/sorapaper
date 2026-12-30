@@ -21,6 +21,7 @@
 ```ts
 home: {
   postsPerPage: 8,
+  momentsLimit: 3,
   hero: { enabled: true, artwork: false },
   sidebar: [
     "profile", "moments", "tags", "recentUpdates",
@@ -35,7 +36,8 @@ navigation: [
 
 - `postsPerPage` 必须是正整数。修改后重新构建并完整部署，清理不再使用的旧分页。首屏介绍仅在第 1 页显示，第 2 页起直接展示文章列表。设 `hero.enabled: false` 可让第 1 页也从列表开始，`artwork: false` 只隐藏纸飞机插画。
 - 在 `ui.zh` 和 `ui.en` 中用 `hero.eyebrow` 设置标题上方的小字，空字符串表示省略。用 `hero.chips` 设置兴趣词，`[]` 可隐藏。用 `home.pinned` 设置首页置顶图钉的无障碍名称。
-- `sidebar` 按数组顺序排列。默认是 `profile`、`now`、`categories`、`recentUpdates`。还可加入热门标签 `tags` 和动态 `moments`。动态需要开启 `space.moments`。动态和最近更新只在第一页显示，各最多三条。空模块自动省略，`[]` 使用单栏。
+- `sidebar` 按数组顺序排列。示例站在 `now` 下方放置随想 `moments`，再显示 `categories` 和 `recentUpdates`。还可加入热门标签 `tags`。随想和最近更新仅显示在第一页，最近更新最多三篇。空模块自动省略，`[]` 使用单栏。
+- 开启 `space.moments` 并在 `home.sidebar` 中加入 `"moments"` 后，侧栏按当前语言列出最新随想。`home.momentsLimit` 是正整数，默认 3。手机上还可从文章列表标题旁进入随想。用 `ui.zh.sidebar.browseAllMoments` 修改「查看全部随想」文案。
 - 卡片的 `title` 和 `markdown` 均接受字符串或 `{ zh, en }`。正文支持段落、列表、强调、行内代码和链接。原始 HTML 不生效，图片、标题、代码块等复杂内容请写进文章。
 - 导航可用 `home`、`archive`、`categories`、`tags`、`series`、`about`、`friends`、`rss` 和个人空间页面名。系列指向归档内的系列视图。未开启的个人页面会自动隐藏。`navigation: []` 保留站名与操作按钮。自定义链接的 `label` 支持双语，`href` 支持站内根路径、锚点、HTTP(S) 或邮件地址。站内路径从 `/` 开始，省略部署前缀。
 
@@ -112,11 +114,11 @@ comments: {
 space: { photos: true, stats: true, photoDownloads: false },
 ```
 
-在 `src/content/` 对应目录中复制示例，每条记录一个 `.md` 文件。设为 `draft: true` 可隐藏未完成的记录。只有动态需要写 Markdown 正文。名称、图片说明、简介等可写成字符串或 `{ zh: 天空, en: Sky }`。界面文案在 `ui.zh.space` 和 `ui.en.space` 中调整。发布前运行 `pnpm run doctor`。
+在 `src/content/` 对应目录中复制示例，每条记录一个 `.md` 文件。设为 `draft: true` 可隐藏未完成的记录。只有随想需要写 Markdown 正文。名称、图片说明、简介等可写成字符串或 `{ zh: 天空, en: Sky }`。界面文案在 `ui.zh.space` 和 `ui.en.space` 中调整。发布前运行 `pnpm run doctor`。
 
 | 页面 | 目录 | 填写方式 |
 | --- | --- | --- |
-| 动态 `/moments/` | `moments/` | 必填 `date`。可选 `lang`、`mood`、`tags` 和首页公开摘要 `summary`。语言默认跟随站点设置。侧栏没有摘要时显示心情、标签或日期。 |
+| [随想](writing.md#写随想) `/moments/` | `moments/` | 必填 `date`。可选 `lang`、`mood`、`tags` 和首页公开摘要 `summary`。语言默认跟随站点设置。未填摘要时截取加密处理后的公开正文，最多 55 个字符。没有公开文字时显示心情、标签或日期。 |
 | 相册 `/photos/` | `photos/` | 必填 `src`、`alt` 和 `date`。填写 `album: autumn` 会生成 `/photos/autumn/`，可用 `albumTitle` 命名。实况照片用 `live` 指定配对视频。 |
 | 项目 `/projects/` | `projects/` | 必填 `name` 和 `description`。可选 `status`（active、paused、archived）、`order`（升序）、`tech`、`cover`、`repository`、`demo` 和 `related`。 |
 | 书影音 `/collections/` | `collections/` | 必填 `name` 和 `kind`（book、movie、music）。可选 `creator`、`status`（planned、current、finished）、`rating`（0–5 分）、`date`、`note`、`cover`、`href` 和 `related`。 |

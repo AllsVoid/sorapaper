@@ -21,6 +21,7 @@ The default site shows navigation, a hero and six posts per page. On narrow scre
 ```ts
 home: {
   postsPerPage: 8,
+  momentsLimit: 3,
   hero: { enabled: true, artwork: false },
   sidebar: [
     "profile", "moments", "tags", "recentUpdates",
@@ -35,7 +36,8 @@ navigation: [
 
 - Use a positive integer for `postsPerPage`. Rebuild and replace the deployed output to retire obsolete pages. The hero appears only on the first page. Later pages start with the feed. Set `hero.enabled` to `false` to start the first page with the feed too or set `artwork` to `false` to hide the paper plane.
 - In `ui.zh` and `ui.en`, set `hero.eyebrow` to the line above the title or an empty string to omit it. Use `hero.chips` for the topic list or `[]` to hide it. Set `home.pinned` for the accessible label on the pin icon.
-- The default `sidebar` order is `profile`, `now`, `categories`, `recentUpdates`. Add `tags` for popular tags or `moments` for public notes when `space.moments` is enabled. Moments and recent updates show up to three items each on page one. Empty modules disappear. Use `[]` for a single column.
+- The demo `sidebar` order is `profile`, `now`, `moments`, `categories`, `recentUpdates`. Add `tags` for popular tags. Moments and recent updates appear on page one only. Recent updates show up to three posts. Empty modules disappear. Use `[]` for a single column.
+- Enable `space.moments` and add `"moments"` to `home.sidebar` to show recent moments in the current language. Set `home.momentsLimit` to a positive integer (default 3). On mobile, a link beside the feed heading opens the timeline. Customize “View all moments” under `ui.en.sidebar.browseAllMoments`.
 - Custom cards accept a string or a `{ zh, en }` pair for both `title` and `markdown`. Use paragraphs, lists, emphasis, inline code and links. Raw HTML is disabled. Keep headings, images and fenced code in articles.
 - Navigation accepts `home`, `archive`, `categories`, `tags`, `series`, `about`, `friends`, `rss` and personal page names. Series opens the archive's series view. Disabled personal sections are omitted. An empty list keeps the brand and controls. Custom links take a shared or bilingual `label` and a site-root path, fragment, HTTP(S) or mailto URL. Omit the deployment prefix in site paths.
 
@@ -116,7 +118,7 @@ Each enabled section loads one `.md` file per item from its folder under `src/co
 
 | Page | Folder | What to write |
 | --- | --- | --- |
-| `/moments/` | `moments/` | Give each note a `date` and optional `lang`, `mood`, `tags` and public `summary`. The language defaults to the site language. The sidebar falls back to mood, tags or date when a summary is missing. |
+| `/moments/` | `moments/` | Give each note a `date` and optional `lang`, `mood`, `tags` and public `summary`. The language defaults to the site language. If you omit `summary`, the sidebar shows up to 55 characters of public prose after encryption, falling back to mood, tags or date. |
 | `/photos/` | `photos/` | Set `src`, `alt` and `date`. Set `album: autumn` to create `/photos/autumn/`. Add an optional `albumTitle` or a paired `live` video. |
 | `/projects/` | `projects/` | Supply `name` and `description`. Optional fields include `status` (active, paused, archived), `order` (ascending), `tech`, `cover`, `repository`, `demo` and `related`. |
 | `/collections/` | `collections/` | Supply `name` and `kind` (book, movie, music). Add `creator`, `status` (planned, current, finished), `rating` (0–5), `date`, `note`, `cover`, `href` or `related`. |

@@ -40,7 +40,7 @@ Homepage:
 - Render the configured cards on the right, in order. With no cards, center the feed and align the hero to the same width.
 - Sidebar moves below posts on tablet and mobile.
 - On short pages the footer reaches the bottom of the viewport. On longer pages it follows the content in normal flow. Separate the copyright and localized attribution with a spaced middle dot.
-- Keep the previous/next page links under the post list. The optional moments and recent updates cards show up to three items each on page one. Wrap long card titles, tags and links.
+- Keep the previous/next page links under the post list. On page one the demo places Moments below Now with a link to the full timeline. Both Moments and recent updates default to three items. Respect `home.momentsLimit`. Below 941px keep the sidebar after posts and link to Moments beside the feed heading when the card has entries. Wrap long card titles, tags and links.
 - Check 24px and 32px browser defaults for reachable links and an undistorted logo. Custom palettes take precedence over matching built-in colors in both modes. Review contrast in both modes, including the fallback when no dark overrides are supplied. Check zero blur, scaled corners and reduced motion.
 - Above the first page of posts, show at most one resume card for the active language. Omit it when there is no eligible history.
 

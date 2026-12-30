@@ -119,7 +119,14 @@ for (const layout of layouts) {
           if (layout.viewport.width === 375) expect(profile.top).toBeGreaterThan(posts.bottom);
           await expect(page.locator(`${language} .sidebar dl`)).toBeVisible();
           await expect(page.locator(`${language} .categories`)).toBeVisible();
-          await column(page, `${language} .updates`, layout.sidebar);
+          await column(page, `${language} [data-module="recentUpdates"]`, layout.sidebar);
+          await column(page, `${language} [data-module="moments"]`, layout.sidebar);
+          const moments = page.locator(`${language} .sidebar section:has(dl) + [data-module="moments"]`);
+          await expect(moments.locator("li")).toHaveCount(2);
+          await expect(moments.locator("li").first()).toContainText(locale === "zh" ? "桌上只留一张便签" : "One sticky note");
+          await expect(moments.locator("li").last()).toContainText(locale === "zh" ? "给图片示例选了三张小画" : "Three little drawings");
+          await expect(moments.locator(".more")).toHaveAttribute("href", "/moments/");
+          await expect(page.locator(`${language} .moment-link`)).toBeVisible({ visible: layout.viewport.width === 375 });
           const first = page.locator(`${language} .post-card`).first();
           await expect(first.locator("h3")).toBeInViewport({ ratio: 1 });
           await expect(first.locator("p")).toBeInViewport();
@@ -227,15 +234,33 @@ test("leaving mobile navigation reveals the focused link and search returns to t
   await expect(nav).toBeHidden();
 });
 
+test("moment permalinks reveal the target language without changing the stored locale", async ({ page }) => {
+  await page.goto("/moments/#moment-desk-en");
+  await expect(page.locator("#moment-desk-en")).toBeInViewport();
+  await expect(page.locator("html")).toHaveAttribute("data-locale", "en");
+  expect(await page.evaluate(() => localStorage.getItem("locale"))).toBe("zh");
+  await page.goto("/moments/#moment-sky");
+  await expect(page.locator("#moment-sky")).toBeInViewport();
+  await expect(page.locator("html")).toHaveAttribute("data-locale", "zh");
+  await page.goto("/moments/?lang=en#moment-desk-en");
+  await expect(page.locator("#moment-desk-en")).toBeInViewport();
+});
+
 test.describe("mobile navigation without scripts", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+
+  test("a shared English moment stays visible without JavaScript", async ({ page }) => {
+    await page.goto("/moments/#moment-desk-en");
+    await expect(page.locator("#moment-desk-en")).toBeInViewport();
+    await expect(page.locator("#moment-desk")).toBeHidden();
+  });
 
   test("an open menu cannot intercept desktop content after resize", async ({ page }) => {
     await page.goto("/");
     await page.locator('[popovertarget="site-nav"]').click();
     await page.setViewportSize({ width: 1200, height: 820 });
     await expect(page.locator(".nav a").first()).toBeInViewport({ ratio: 1 });
-    await page.locator(".section-title:visible a").click({ timeout: 3000 });
+    await page.locator('.section-title:visible a[href="/archive/"]').click({ timeout: 3000 });
     await expect(page).toHaveURL(/\/archive\//);
   });
 

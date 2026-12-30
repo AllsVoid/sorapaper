@@ -77,9 +77,10 @@ const config = {
   ],
   home: {
     postsPerPage: 6,
+    momentsLimit: 3,
     hero: { enabled: true, artwork: true },
-    // Also accepts "tags", "moments" and { title: "Links", markdown: "[Archive](/archive/)" }.
-    sidebar: ["profile", "now", "categories", "recentUpdates"]
+    // Also accepts "tags" and { title: "Links", markdown: "[Archive](/archive/)" }.
+    sidebar: ["profile", "now", "moments", "categories", "recentUpdates"]
   },
   appearance: {
     fonts: {
@@ -103,7 +104,7 @@ const config = {
     zh: {
       space: {
         title: "个人空间",
-        labels: { moments: "动态", photos: "相册", projects: "项目", collections: "书影音", stats: "写作统计" }
+        labels: { moments: "随想", photos: "相册", projects: "项目", collections: "书影音", stats: "写作统计" }
       },
       nav: {
         rss: "RSS",

@@ -26,6 +26,7 @@ const presentation = z.object({
   ])),
   home: z.object({
     postsPerPage: z.number().int().positive(),
+    momentsLimit: z.number().int().positive(),
     hero: z.object({ enabled: z.boolean(), artwork: z.boolean() }),
     sidebar: z.array(z.union([z.enum(sidebarModules), z.object({ title: localized, markdown: localized })]))
   }),
