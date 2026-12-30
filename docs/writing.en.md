@@ -95,6 +95,8 @@ Copy a block from the example posts and preview it with `pnpm dev`.
 
 NetEase and QQ Music load track details first and request audio on play. If the service is unavailable or a platform restricts playback, readers can retry or follow the source link below the player. Playlists stop on the failed track. For `provider="local"`, omit `lyric` or supply inline LRC text.
 
+Spotify, Bilibili and YouTube embeds also keep a link to the original page. To select a part or start time, use a URL such as `::video{src="https://www.bilibili.com/video/BV1B7411m7LV?p=2&t=90"}` or `::video{src="https://youtu.be/M7lc1UVf-VE?t=1m30s"}`. Check that the video has the requested part.
+
 ## Protected sections
 
 Set `SORAPAPER_ENCRYPTION_KEY_DIARY` in the build environment for this example. The title is public. The source file contains the original text, so check who can read the repository.

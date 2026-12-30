@@ -7,6 +7,35 @@ test.beforeEach(async ({ page, baseURL }) => {
     new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
 });
 
+for (const lang of ["zh", "en"] as const) {
+  test(lang + " blocked iframe embeds keep usable links and fit small screens", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: lang === "en" ? "dark" : "light" });
+    await page.addInitScript(locale => localStorage.setItem("locale", locale), lang);
+    await page.goto(lang === "zh" ? mediaPath : "/posts/en-markdown-extended-media/");
+    for (const width of [320, 375, 414, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      for (const [provider, href] of Object.entries({
+        spotify: "https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl",
+        bilibili: "https://www.bilibili.com/video/BV1B7411m7LV",
+        youtube: "https://www.youtube.com/watch?v=M7lc1UVf-VE"
+      })) {
+        const figure = page.locator(".media-provider-" + provider);
+        const link = figure.getByRole("link");
+        await expect(link).toBeVisible();
+        await expect(link).toHaveAttribute("href", href);
+        const frame = await figure.locator("iframe").boundingBox();
+        expect(frame).toBeTruthy();
+        expect(frame!.x).toBeGreaterThanOrEqual(0);
+        expect(frame!.x + frame!.width).toBeLessThanOrEqual(width);
+        if (provider === "youtube") {
+          expect(frame!.height).toBeGreaterThanOrEqual(200);
+          expect(frame!.width).toBeGreaterThanOrEqual(200);
+        }
+      }
+    }
+  });
+}
+
 test("music waits for play, keeps the source link and stops on a failed track", async ({ page }) => {
   const requests: string[] = [];
   const tracks = [1, 2, 3].map(id => ({ title: "Demo " + id, author: "Test", url: "https://media.invalid/" + id }));

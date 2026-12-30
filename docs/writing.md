@@ -127,6 +127,8 @@ flowchart LR
 
 网易云与 QQ 音乐会先加载曲目信息，点击播放后才请求音频。若平台限制外链或服务不可用，读者可以手动重试或通过播放器下方的链接前往原站。歌单遇到播放错误会停在当前曲目。使用 `provider="local"` 时，`lyric` 可省略，也可填写内联 LRC 文本。
 
+Spotify、Bilibili 和 YouTube 播放器下方也会保留原站链接。指定分 P 或起播时间时，可写 `::video{src="https://www.bilibili.com/video/BV1B7411m7LV?p=2&t=90"}` 或 `::video{src="https://youtu.be/M7lc1UVf-VE?t=1m30s"}`。请确认视频包含所选分 P。
+
 ## 加密内容
 
 旧版 MDX 用户请先阅读[升级提醒](deployment.md#安全更新)。私密内容不要把口令写在文章里。构建环境可为下例设置 `SORAPAPER_ENCRYPTION_KEY_DIARY`，公开标题和提示保持简短。源文件仍包含原文，请留意仓库访问权限。

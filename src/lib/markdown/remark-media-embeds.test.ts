@@ -42,6 +42,36 @@ test("parses supported video providers", () => {
   assert.equal(parseMediaEmbed("video", "https://youtu.be/M7lc1UVf-VE")?.provider, "youtube");
 });
 
+test("Bilibili keeps the part and timestamp without passing arbitrary playback options", () => {
+  for (const input of [
+    "https://www.bilibili.com/video/BV1B7411m7LV?p=2&t=90&cid=443&share_source=copy_link",
+    "https://player.bilibili.com/player.html?bvid=BV1B7411m7LV&page=2&cid=443&t=90&autoplay=1"
+  ]) {
+    const embed = parseMediaEmbed("video", input);
+    assert.equal(embed?.href, "https://www.bilibili.com/video/BV1B7411m7LV?p=2&cid=443&t=90");
+    assert.equal(embed.src, "https://player.bilibili.com/player.html?bvid=BV1B7411m7LV&autoplay=0&danmaku=0&p=2&cid=443&t=90");
+  }
+  const invalid = parseMediaEmbed("video", "https://www.bilibili.com/video/av123?p=0&cid=-1&t=2x");
+  assert.equal(invalid?.href, "https://www.bilibili.com/video/av123");
+});
+
+test("YouTube mobile, short and embed URLs normalize start times on both links", () => {
+  for (const [input, time] of [
+    ["https://m.youtube.com/watch?v=M7lc1UVf-VE&t=1h2m3s&feature=shared", 3723],
+    ["https://youtu.be/M7lc1UVf-VE?t=90s", 90],
+    ["https://www.youtube.com/watch?v=M7lc1UVf-VE#t=2m", 120],
+    ["https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?start=45&autoplay=1", 45]
+  ] as const) {
+    const embed = parseMediaEmbed("video", input);
+    assert.equal(embed?.href, "https://www.youtube.com/watch?v=M7lc1UVf-VE&t=" + time);
+    assert.equal(embed.src, "https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?playsinline=1&rel=0&start=" + time);
+  }
+  for (const time of ["-1", "2.5", "1m2bad", "99999999999999999h"]) {
+    assert.equal(parseMediaEmbed("video", "https://youtu.be/M7lc1UVf-VE?t=" + time)?.href, "https://www.youtube.com/watch?v=M7lc1UVf-VE");
+  }
+  assert.equal(parseMediaEmbed("video", "https://m.youtube.com.example.com/watch?v=M7lc1UVf-VE"), undefined);
+});
+
 test("rejects unknown providers and mismatched media types", () => {
   assert.equal(parseMediaEmbed("music", "https://example.com/song/1"), undefined);
   assert.equal(parseMediaEmbed("music", "https://youtu.be/M7lc1UVf-VE"), undefined);
@@ -57,7 +87,10 @@ test("creates a lazy, allowlisted iframe node", () => {
   assert.equal(iframe.hProperties.loading, "lazy");
   assert.equal(iframe.hProperties.src, "https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?playsinline=1&rel=0");
   assert.equal(iframe.hProperties.allowFullScreen, true);
-  assert.equal(node.children.length, 1);
+  assert.equal(node.children.length, 2);
+  assert.equal(mediaData(node, 1).hName, "a");
+  assert.equal(mediaData(node, 1).hProperties.href, embed.href);
+  assert.equal(mediaData(node, 1).hProperties["data-pagefind-ignore"], "true");
 });
 
 test("transforms the requested single-line syntax", () => {

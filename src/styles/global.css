@@ -1300,7 +1300,12 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
 
 .article-content .media-player-fallback {
   display: inline-block;
+  max-width: 100%;
   padding-block: 0.4rem;
+}
+
+.article-content .media-embed-frame + .media-player-fallback {
+  padding-inline: 0.8rem;
 }
 
 .article-content .media-player .aplayer {
@@ -1337,6 +1342,10 @@ html[data-locale="en"] [data-lang]:not([data-lang="en"]) {
 
 .article-content .media-embed-video .media-embed-frame {
   aspect-ratio: 16 / 9;
+}
+
+.article-content .media-provider-youtube .media-embed-frame {
+  min-height: 200px;
 }
 
 .article-content .media-embed iframe {

@@ -160,6 +160,12 @@ function parseSpotify(value: string, url?: URL) {
   );
 }
 
+function positiveInteger(value: string | null | undefined) {
+  if (!value || !/^\d+$/.test(value)) return;
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 ? n : undefined;
+}
+
 function parseBilibili(value: string, url?: URL) {
   let parameter;
   let id;
@@ -205,12 +211,26 @@ function parseBilibili(value: string, url?: URL) {
       ? `https://www.bilibili.com/video/av${id}`
       : `https://www.bilibili.com/bangumi/play/ep${id}`;
 
-  return createResult(
-    "video",
-    "bilibili",
-    href,
-    `https://player.bilibili.com/player.html?${parameter}=${id}&autoplay=0&danmaku=0`
-  );
+  const params = url?.searchParams;
+  const page = positiveInteger(params?.get("p")) ?? positiveInteger(params?.get("page"));
+  const cid = positiveInteger(params?.get("cid"));
+  const time = positiveInteger(params?.get("t"));
+  const source = new URL(href);
+  const frame = new URL(`https://player.bilibili.com/player.html?${parameter}=${id}&autoplay=0&danmaku=0`);
+  for (const target of [source, frame]) {
+    if (page) target.searchParams.set("p", String(page));
+    if (cid) target.searchParams.set("cid", String(cid));
+    if (time) target.searchParams.set("t", String(time));
+  }
+  return createResult("video", "bilibili", source.href, frame.href);
+}
+
+function youtubeSeconds(value: string | null) {
+  if (!value) return;
+  const parts = value.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+  if (!parts) return positiveInteger(value);
+  const seconds = Number(parts[1] ?? 0) * 3600 + Number(parts[2] ?? 0) * 60 + Number(parts[3] ?? 0);
+  return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : undefined;
 }
 
 function parseYoutube(value: string, url?: URL) {
@@ -224,7 +244,7 @@ function parseYoutube(value: string, url?: URL) {
     const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
     if (hostname === "youtu.be") {
       id = url.pathname.split("/").filter(Boolean)[0];
-    } else if (hostname === "youtube.com" || hostname === "youtube-nocookie.com") {
+    } else if (hostname === "youtube.com" || hostname === "m.youtube.com" || hostname === "youtube-nocookie.com") {
       const parts = url.pathname.split("/").filter(Boolean);
       id = url.searchParams.get("v") ?? (parts[0] && ["embed", "live", "shorts"].includes(parts[0]) ? parts[1] : undefined);
     }
@@ -232,11 +252,14 @@ function parseYoutube(value: string, url?: URL) {
 
   if (!id || !/^[a-z\d_-]{11}$/i.test(id)) return undefined;
 
+  const start = url && (youtubeSeconds(url.searchParams.get("start"))
+    ?? youtubeSeconds(url.searchParams.get("t"))
+    ?? youtubeSeconds(new URLSearchParams(url.hash.slice(1)).get("t")));
   return createResult(
     "video",
     "youtube",
-    `https://www.youtube.com/watch?v=${id}`,
-    `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0`
+    `https://www.youtube.com/watch?v=${id}${start ? "&t=" + start : ""}`,
+    `https://www.youtube-nocookie.com/embed/${id}?playsinline=1&rel=0${start ? "&start=" + start : ""}`
   );
 }
 
@@ -323,6 +346,18 @@ export function createMediaEmbedNode(embed: ReturnType<typeof createResult>, cus
   const isVideo = embed.kind === "video";
   const iframeTitle = customTitle?.trim() || embed.title;
   const className = ["media-embed", `media-embed-${embed.kind}`, `media-provider-${embed.provider}`];
+  const sourceLink: MediaNode = {
+    type: "paragraph",
+    data: {
+      hName: "a",
+      hProperties: {
+        className: ["media-player-fallback"],
+        "data-pagefind-ignore": "true",
+        href: embed.href
+      }
+    },
+    children: [{ type: "text", value: `${iframeTitle} ↗` }]
+  };
 
   if (embed.meting) {
     return {
@@ -347,18 +382,7 @@ export function createMediaEmbedNode(embed: ReturnType<typeof createResult>, cus
           },
           children: []
         },
-        {
-          type: "paragraph",
-          data: {
-            hName: "a",
-            hProperties: {
-              className: ["media-player-fallback"],
-              "data-pagefind-ignore": "true",
-              href: embed.href
-            }
-          },
-          children: [{ type: "text", value: `${iframeTitle} ↗` }]
-        }
+        sourceLink
       ]
     };
   }
@@ -401,7 +425,8 @@ export function createMediaEmbedNode(embed: ReturnType<typeof createResult>, cus
             children: []
           }
         ]
-      }
+      },
+      sourceLink
     ]
   };
 }
