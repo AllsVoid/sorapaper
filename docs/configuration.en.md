@@ -98,7 +98,9 @@ These options default to `true`, including on sites with older configuration fil
 | `article.lightbox` | Click a regular or gallery image, or press Enter or Space on it. Swipe, press the arrow keys or use the buttons to browse. Escape closes the preview. Linked images and Live Photos keep their original behavior. |
 | `search.rememberRecent` | Opening a result saves the search term. Clear the input to reuse or delete the last five searches. Search still works with history off. |
 
-Use Ctrl + K (⌘ + K on macOS) to open search, Up and Down to move, Enter to open a result and Escape to close. Load more results in batches of eight. Run `pnpm run build` and `pnpm preview` to test the search index.
+Use Ctrl + K (⌘ + K on macOS) to open search, Up and Down to move, Enter to open a result and Escape to close. Load more results in batches of eight.
+
+With `pnpm dev`, the first search builds a temporary index of published posts. This can take a moment on larger sites. Run `pnpm run build` and `pnpm preview` to verify the production index. Include `dist/pagefind/` when deploying.
 
 Preferences stay in the current browser, scoped to the deployment path. Focus mode lasts only for the current page. Reading and search histories are separate for each language. Progress stores up to 20 paths and reading percentages, dropping each article when you reach the end. Layout or content changes can shift the restored position. If storage is blocked, search and temporary reading adjustments still work.
 

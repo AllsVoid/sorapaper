@@ -9,6 +9,7 @@ import remarkMath from "remark-math";
 import sitemap from "@astrojs/sitemap";
 import githubLight from "shiki/themes/github-light.mjs";
 import { normalizeBase } from "./src/lib/base-path.ts";
+import { devPagefind } from "./src/lib/dev-pagefind.ts";
 import { createShikiCodeBlockTransformer, rehypeCodeBlockFrames } from "./src/lib/markdown/code-blocks.ts";
 import remarkCallouts from "./src/lib/markdown/remark-callouts.ts";
 import remarkEncrypted from "./src/lib/markdown/remark-encrypted.ts";
@@ -62,7 +63,7 @@ export const codeThemes = {
 export default defineConfig({
   site: site.url,
   base,
-  integrations: [mdx(), sitemap({ filter: (page) => new URL(page).pathname !== legacySeriesIndex })],
+  integrations: [mdx(), devPagefind(base), sitemap({ filter: (page) => new URL(page).pathname !== legacySeriesIndex })],
   vite: {
     build: {
       chunkSizeWarningLimit: 700

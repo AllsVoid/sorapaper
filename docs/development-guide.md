@@ -496,7 +496,9 @@ tags: ["Framework", "Frontend"]
 
 组件：`src/components/SearchDialog.astro`
 
-索引：生产构建后生成的 `/pagefind/` 静态资产。
+`pnpm dev` 通过 `src/lib/dev-pagefind.ts` 在首次收到搜索请求时生成内存索引。开发服务器从自己的监听地址读取公开文章渲染后的 HTML，交给 Pagefind 处理。并发请求共用一次索引生成，编辑文章后刷新页面再搜索即可更新。开发模式无需预先构建，也不会向 `public/` 或 `dist/` 写入索引。
+
+`pnpm run build` 在 Astro 构建后生成 `dist/pagefind/` 供静态部署和 `pnpm preview` 使用。单独执行 `astro build` 会跳过生成索引的步骤。
 
 机制：
 

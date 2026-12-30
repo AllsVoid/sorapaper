@@ -1,22 +1,15 @@
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, type Locator } from "@playwright/test";
 import { build, preview } from "astro";
+import { createTestSite } from "./site";
 
 let site: string;
 let server: Awaited<ReturnType<typeof preview>>;
 
 // The demo moments have no code. Build a real encrypted moment without changing the demo.
 test.beforeAll(async () => {
-  const root = resolve(import.meta.dirname, "../..");
-  mkdirSync(join(root, "tmp"), { recursive: true });
-  site = mkdtempSync(join(root, "tmp/visual-code-"));
-  for (const path of ["astro.config.ts", "package.json", "tsconfig.json", "src"]) {
-    cpSync(join(root, path), join(site, path), {
-      recursive: true,
-      filter: file => file !== join(root, "src/content") && !file.endsWith(".test.ts")
-    });
-  }
+  site = createTestSite("code");
   writeFileSync(join(site, "sorapaper.ts"), "export default " + JSON.stringify({
     space: { moments: true },
     appearance: { fonts: { site: "Arial, sans-serif", mono: '"Courier New", monospace' } },
