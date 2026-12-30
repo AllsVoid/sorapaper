@@ -2,7 +2,27 @@
 
 [SoraPaper](../README.md) · [中文](writing.md)
 
-[Drafts](#write-a-post) · [Series](#organize-your-posts) · [Links and citations](#link-posts-and-cite-sources) · [Tutorials](#revision-history-and-tutorials) · [Examples](#markdown-examples)
+[Create content](#create-content) · [Drafts](#write-a-post) · [Series](#organize-your-posts) · [Links and citations](#link-posts-and-cite-sources) · [Tutorials](#revision-history-and-tutorials) · [Examples](#markdown-examples)
+
+## Create content
+
+Run `pnpm new --help` in the site directory to list the options. Each example creates one file. Add `--dry-run` to preview the path and contents. Existing files are never overwritten.
+
+```bash
+pnpm new post "Rainy streets" --mdx --lang en --slug notes/rainy-day --category Photography --tags "City,Rain" --translation-key rainy-day
+pnpm new moment "A rainbow today" --lang en --mood Happy --summary "After the rain"
+pnpm new photo "Sky outside the window" --src /covers/sky.svg --album summer --album-title Summer
+pnpm new project "Journal" --description "A daily log" --tech "Astro,TypeScript"
+pnpm new book "The Design of Everyday Things" --creator "Don Norman" --status current --rating 4.5
+pnpm new movie "Perfect Days" --status finished
+pnpm new music "Evening breeze" --note "For a walk"
+pnpm new friend "Travel blog" --href https://example.org --description "Travel notes" --dry-run
+```
+
+- npm users can run `npm run new -- post "Title" --mdx`. In PowerShell use `npm.cmd run new -- post "Title" --mdx` so the shell forwards the separator. The same options work with `pnpm run cli new` and `npm run cli -- new`.
+- Posts, moments, photos, projects and shelf items start as drafts. **Friend links have no draft field** and appear on the next build if you omit `--dry-run`. [Enable personal pages](configuration.en.md#personal-space) separately.
+- Use `--slug` for a filename or nested path without the extension. Moments get timestamped filenames. Posts support `--series`, `--series-order`, `--series-total` and `--pinned`. Separate values for `--tags`, `--tech` and `--related` with commas.
+- The photo title becomes alt text. Use `--live` for a paired video and `--exif` to opt into metadata. Supply existing media in `public/` or use remote URLs. The CLI only writes content files. For the shelf, `pnpm new collection "Name" --kind book` also accepts `movie` and `music`.
 
 ## Write a post
 

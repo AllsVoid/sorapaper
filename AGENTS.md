@@ -84,7 +84,7 @@ Read only the files relevant to the current task, but inspect existing implement
 | Steps, file trees and local image dimensions | `src/lib/markdown/remark-callouts.ts`, `src/styles/list-blocks.css`, `src/lib/markdown/rehype-image-dimensions.ts` |
 | Homepage, navigation and appearance | `src/config/presentation.ts`, `src/components/HomePage.astro`, `src/components/Sidebar.astro`, `src/lib/sidebar-card.ts`, `src/lib/navigation.ts`, `src/components/SiteHeader.astro` |
 | Comment providers | `src/lib/comments.ts`, `src/lib/comments-client.ts`, `src/components/Comments.astro` |
-| Author commands and upgrades | `scripts/new.ts`, `scripts/doctor.ts`, `scripts/upgrade.ts` |
+| Author commands and upgrades | `scripts/cli.ts`, `scripts/new.ts`, `scripts/doctor.ts`, `scripts/upgrade.ts` |
 | CI and visual regression | `.github/workflows/ci.yml`, `tests/visual/` |
 | Routes | `src/pages/` |
 | Shared layout | `src/layouts/BaseLayout.astro` |

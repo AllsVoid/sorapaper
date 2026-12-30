@@ -83,14 +83,26 @@ pnpm run upgrade:theme --site ../my-site --base ../original --apply
 
 ## 常用命令
 
+站点依赖仍使用 `pnpm install --frozen-lockfile` 安装。在站点根目录执行 `pnpm run cli` 或 `npm run cli` 可查看命令，`pnpm run cli --version` 读取本地站点包版本。下列两种写法等价。
+
+```bash
+pnpm run cli new post "标题" --dry-run
+npm run cli -- new post "标题" --dry-run
+```
+
+在 PowerShell 中，如果 `npm` 指向 `npm.ps1`，请用 `npm.cmd run cli -- new post "标题" --dry-run` 或把分隔符写成 `'--'`。升级旧站时，若升级工具提示手动合并 `package.json`，请同步其中的 `scripts.cli`。原有独立命令仍可用。
+
 | 命令 | 用途 |
 | --- | --- |
 | `pnpm dev` | 启动本地预览 |
 | `pnpm run check` | 执行 Astro 类型与内容检查 |
 | `pnpm run test` | 检查文章数据、语言切换和 Markdown 渲染 |
+| `pnpm new --help` | 查看[全部内容类型与参数](writing.md#创建内容) |
 | `pnpm run new post "标题"` | 创建 Markdown 草稿 |
 | `pnpm new moment "今天的小事"` | 创建随想草稿 |
 | `pnpm run doctor` | 检查配置、文章、站内链接和本地资源 |
+| `pnpm run cli doctor --json` | 输出自检 JSON，包含文章数、错误与警告。发现错误时退出码为 1 |
+| `pnpm run cli upgrade --help` | 统一入口，与 `upgrade:theme` 共用参数和退出码，默认只预览 |
 | `pnpm run upgrade:theme --help` | 查看本地模板升级与预览选项 |
 | `pnpm run build` | 将生产站点构建至 `dist/` |
 | `pnpm run release:check` | 执行完整 npm 发行检查 |

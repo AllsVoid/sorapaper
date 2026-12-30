@@ -36,6 +36,8 @@ pnpm dev
 
 Open <http://localhost:4321>. Edit the site name, author, and navigation in `sorapaper.ts`. Put images in `public/` and Markdown or MDX posts in `src/content/blog/`.
 
+You can also start with `pnpm create sorapaper-astro-theme@latest my-site`. After installation, run `pnpm run cli` or `npm run cli` to see the [author commands](docs/writing.en.md#create-content).
+
 ### Write your first post
 
 Open a second terminal in the site directory and create a draft.

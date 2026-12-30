@@ -4,6 +4,12 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.11
+
+- Run `pnpm run cli` or `npm run cli` to discover author commands, check the local version and preview template upgrades.
+- Create Markdown or MDX posts, moments, photos, projects, shelf items and friend links. Use `--dry-run` to preview the path and contents before writing.
+- Export diagnostics with `doctor --json` and keep the existing exit codes for automation.
+
 ## 1.6.10
 
 - Show recent moments below Now in the demo. Set `home.momentsLimit` or use the default of three. Missing summaries use public prose after encryption.

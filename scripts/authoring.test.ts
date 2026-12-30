@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,7 +7,7 @@ import test, { type TestContext } from "node:test";
 import { parseFrontmatter } from "@astrojs/markdown-remark";
 import config from "../sorapaper.ts";
 import { defaultThemeConfig } from "../src/config/theme.ts";
-import { blogSchema, momentsSchema } from "../src/lib/content-schema.ts";
+import { blogSchema, collectionsSchema, friendsSchema, momentsSchema, photosSchema, projectsSchema } from "../src/lib/content-schema.ts";
 import { createDraft } from "./new.ts";
 import { diagnose } from "./doctor.ts";
 
@@ -53,6 +54,99 @@ test("new moment saves the supplied Markdown as a dated draft", t => {
   assert.match(readFileSync(en, "utf8"), /lang: en/);
   assert.throws(() => createDraft(["moment", " "], root), /Usage/);
   assert.throws(() => createDraft(["moment", text, "--slug", "../oops"], root), /Usage/);
+});
+
+test("new supports MDX, translation keys, series and moment metadata", t => {
+  const root = fixture(t);
+  const file = createDraft([
+    "post", "Rain", "--mdx", "--lang", "en", "--slug", "rain/en", "--translation-key", "rain",
+    "--series", "Weather", "--series-order", "2", "--series-total", "3", "--tags", "Rain, Sky",
+    "--category", "Notes", "--cover", "/sky.jpg", "--cover-alt", "Clouds", "--no-comments", "--no-toc", "--pinned"
+  ], root);
+  assert.equal(file, join(root, "src/content/blog/rain/en.mdx"));
+  const post = blogSchema.parse(parseFrontmatter(readFileSync(file, "utf8")).frontmatter);
+  assert.equal(post.translationKey, "rain");
+  assert.equal(post.seriesOrder, 2);
+  assert.equal(post.seriesTotal, 3);
+  assert.deepEqual(post.tags, ["Rain", "Sky"]);
+  assert.deepEqual(post.cover, { src: "/sky.jpg", alt: "Clouds" });
+  assert.ok(post.draft && post.pinned && !post.toc && !post.comments);
+  assert.throws(() => createDraft(["post", "Rain", "--slug", "rain/en"], root), /Duplicate post slug/);
+  const moment = createDraft(["moment", "Hello", "--summary", "Hi", "--mood", "Fine", "--date", "2026-03-03"], root);
+  const data = momentsSchema.parse(parseFrontmatter(readFileSync(moment, "utf8")).frontmatter);
+  assert.equal(data.summary, "Hi");
+  assert.equal(data.mood, "Fine");
+  assert.equal(data.date.toISOString().slice(0, 10), "2026-03-03");
+});
+
+test("new creates valid personal entries and public friend links without overwriting files", t => {
+  const root = fixture(t);
+  function entry(path: string, ...args: string[]) {
+    const file = createDraft(args, root);
+    assert.equal(file, join(root, "src/content", path));
+    return parseFrontmatter(readFileSync(file, "utf8")).frontmatter;
+  }
+  const photo = photosSchema.parse(entry("photos/sky.md", "photo", "Sky", "--src", "/sky.jpg",
+    "--album", "spring", "--album-title", "Spring", "--live", "/sky.mov", "--exif"));
+  assert.ok(photo.draft && photo.exif);
+  assert.equal(photo.albumTitle, "Spring");
+  assert.equal(photo.live, "/sky.mov");
+  const description = 'Test: "one"\ndraft: false';
+  const project = projectsSchema.parse(entry("projects/tool.md", "project", "Tool", "--description", description,
+    "--status", "paused", "--tech", "TypeScript, Astro", "--order", "0", "--related", "rain/en"));
+  assert.equal(project.description, description);
+  assert.ok(project.draft);
+  assert.deepEqual(project.tech, ["TypeScript", "Astro"]);
+  assert.deepEqual(project.related, ["rain/en"]);
+  for (const kind of ["book", "movie", "music"]) {
+    const item = collectionsSchema.parse(entry("collections/" + kind + ".md", kind, kind, "--rating", "0"));
+    assert.equal(item.kind, kind);
+    assert.equal(item.rating, 0);
+    assert.ok(item.draft);
+  }
+  const item = entry("collections/reading.md", "collection", "Reading", "--kind", "book", "--creator", "Editor");
+  assert.equal(collectionsSchema.parse(item).creator, "Editor");
+  const friend = entry("friends/site.md", "friend", "Site", "--href", "https://example.org", "--tags", "Astro");
+  assert.equal(friendsSchema.parse(friend).href, "https://example.org");
+  assert.ok(!("draft" in friend));
+  assert.throws(() => createDraft(["photo", "Sky", "--src", "/other.jpg"], root), /EEXIST/);
+});
+
+test("new rejects invalid fields before writing and dry runs do not create directories", t => {
+  const root = fixture(t);
+  for (const args of [
+    ["project", "Test"], ["project", "Test", "--description", "ok", "--slug", "../escape"],
+    ["photo", "Test", "--src", "relative.jpg"], ["photo", "Test", "--src", "/x", "--album", "Bad"],
+    ["friend", "Test", "--href", "javascript:alert(1)"], ["moment", "Text", "--mdx"],
+    ["book", "Test", "--rating", "5.5"], ["movie", "Test", "--kind", "book"],
+    ["collection", "Test", "--kind", "game"], ["post", "Test", "--cover-alt", "Sky"],
+    ["post", "Test", "--series-order", "2"], ["post", "Test", "--unknown"]
+  ]) assert.throws(() => createDraft(args, root), args.join(" "));
+  createDraft(["photo", "Sky", "--src", "/sky.jpg", "--dry-run"], root);
+  for (const name of ["photos", "projects", "friends", "collections", "moments"]) {
+    assert.ok(!existsSync(join(root, "src/content", name)));
+  }
+});
+
+test("cli forwards new, doctor and upgrade arguments and preserves failure codes", t => {
+  const root = fixture(t);
+  const cli = (...args: string[]) => spawnSync(process.execPath,
+    ["--experimental-strip-types", join(import.meta.dirname, "cli.ts"), ...args], { cwd: root, encoding: "utf8" });
+  const preview = cli("new", "post", "Preview", "--mdx", "--dry-run");
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.match(preview.stdout, /preview\.mdx/);
+  assert.ok(!existsSync(join(root, "src/content/blog/preview.mdx")));
+  assert.match(cli("--", "new", "--help").stdout, /--album/);
+  assert.match(cli("new", "--", "moment", "Just testing", "--dry-run").stdout, /Preview/);
+  assert.ok(!existsSync(join(root, "src/content/moments")));
+  assert.match(cli("upgrade", "--help").stdout, /--apply/);
+  assert.equal(cli("unknown").status, 1);
+  post(root, "bad.md", "", "[Missing](/missing/)");
+  const report = cli("doctor", "--json");
+  assert.equal(report.status, 1, report.stderr);
+  const data = JSON.parse(report.stdout);
+  assert.equal(data.count, 1);
+  assert.match(data.errors.join("\n"), /missing local link/);
 });
 
 function post(root: string, filename: string, fields: string, body = "") {

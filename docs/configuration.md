@@ -114,7 +114,7 @@ comments: {
 space: { photos: true, stats: true, photoDownloads: false },
 ```
 
-在 `src/content/` 对应目录中复制示例，每条记录一个 `.md` 文件。设为 `draft: true` 可隐藏未完成的记录。只有随想需要写 Markdown 正文。名称、图片说明、简介等可写成字符串或 `{ zh: 天空, en: Sky }`。界面文案在 `ui.zh.space` 和 `ui.en.space` 中调整。发布前运行 `pnpm run doctor`。
+用[创建命令](writing.md#创建内容)或在 `src/content/` 对应目录中复制示例，每条记录一个 `.md` 文件。设为 `draft: true` 可隐藏未完成的记录。只有随想需要写 Markdown 正文。名称、图片说明、简介等可写成字符串或 `{ zh: 天空, en: Sky }`。界面文案在 `ui.zh.space` 和 `ui.en.space` 中调整。发布前运行 `pnpm run doctor`。
 
 | 页面 | 目录 | 填写方式 |
 | --- | --- | --- |

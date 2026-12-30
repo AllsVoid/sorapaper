@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const usage = `Usage: pnpm run upgrade:theme (--site DIR | --template DIR) [--base DIR] [--apply]
+       npm run upgrade:theme -- (--site DIR | --template DIR) [--base DIR] [--apply]
   --site DIR      Run from a clean new template, targeting your existing site.
   --template DIR  Run from your site, using a clean new template.
   --base DIR      Clean copy of the release your site started from.
@@ -107,7 +108,7 @@ function applyChange(site: string, { path, before, after }: Change) {
 
 export function upgrade(args: string[], cwd = process.cwd()) {
   const { values } = parseArgs({
-    args,
+    args: args[0] === "--" ? args.slice(1) : args,
     options: {
       site: { type: "string" }, template: { type: "string" }, base: { type: "string" },
       apply: { type: "boolean" }, help: { type: "boolean", short: "h" }

@@ -31,8 +31,15 @@ test("packed initializer creates a standalone site with Git exclusions and the o
     "sorapaper.ts", "astro.config.ts", "tsconfig.json", "wrangler.jsonc", ".npmignore"
   ]);
   const site = join(work, "my blog");
-  execFileSync(process.execPath, [join(packageDir, "bin/create.mjs"), site], { cwd: work });
-  for (const path of ["pnpm-lock.yaml", "sorapaper.ts", "src/pages/index.astro", "scripts/upgrade.ts", "public/favicon.svg"]) {
+  const run = (...args: string[]) => execFileSync(process.execPath, [join(packageDir, "bin/create.mjs"), ...args],
+    { cwd: work, encoding: "utf8", stdio: "pipe" });
+  assert.match(run("--help"), /pnpm create/);
+  assert.match(run(site), /pnpm run cli/);
+  assert.throws(() => run(site), /Refusing to overwrite/);
+  const version = execFileSync(process.execPath, ["--experimental-strip-types", "scripts/cli.ts", "--version"],
+    { cwd: site, encoding: "utf8" });
+  assert.equal(version.trim(), JSON.parse(readFileSync(join(site, "package.json"), "utf8")).version);
+  for (const path of ["pnpm-lock.yaml", "sorapaper.ts", "src/pages/index.astro", "scripts/upgrade.ts", "scripts/new.ts", "scripts/doctor.ts", "public/favicon.svg"]) {
     assert.deepEqual(readFileSync(join(site, path)), readFileSync(join(root, path)), path);
   }
   assert.ok(!existsSync(join(site, ".sorapaper-package")));

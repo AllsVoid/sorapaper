@@ -41,6 +41,10 @@ pnpm run preview
 
 中英文 README 介绍主题和上手流程。用户操作详见[主题配置](configuration.md)、[写作指南](writing.md)和[部署与升级](deployment.md)。修改指南时同步更新对应的 `.en.md` 文件。
 
+### 作者命令
+
+`scripts/cli.ts` 按命令加载 `new.ts`、`doctor.ts` 和 `upgrade.ts`。保留独立脚本入口和退出码，升级预览无需导入站点配置。新增创建选项时在 `scripts/new.ts` 的命令表登记，复用 `src/lib/content-schema.ts` 校验，预览和写入共用文件生成逻辑。列表字段用逗号分隔，友链沿用公开格式。用 `scripts/authoring.test.ts` 检查生成文件、预览和错误路径，用 `tests/initializer.ts` 检查打包后独立站点的命令入口。
+
 ### TypeScript 与 JavaScript
 
 主题代码、Astro 配置、Markdown 插件、写作工具和测试都使用 TypeScript。Node 通过 `--experimental-strip-types` 直接执行写作工具和测试。它们及其依赖使用可擦除的类型语法，类型导入写成 `import type`，相对导入带 `.ts` 后缀，运行时不用 `@/` 别名。运行 `pnpm run check` 检查类型，无需生成单独的 JavaScript 副本。
@@ -75,7 +79,7 @@ pnpm run preview
 │  ├─ deployment.md / deployment.en.md
 │  ├─ design-handoff.md
 │  └─ development-guide.md
-├─ scripts/  # new.ts、doctor.ts 和 npm-package-lock.mjs
+├─ scripts/  # cli.ts、new.ts、doctor.ts、upgrade.ts 和 npm-package-lock.mjs
 ├─ packages/
 │  └─ create-sorapaper-astro-theme/  # npm create initializer
 ├─ public/

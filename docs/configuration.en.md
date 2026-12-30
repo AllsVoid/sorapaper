@@ -114,7 +114,7 @@ Open **About** to browse the five optional sections. The example site enables al
 space: { photos: true, stats: true, photoDownloads: false },
 ```
 
-Each enabled section loads one `.md` file per item from its folder under `src/content/`. Copy the bundled examples, set `draft: true` to hide unfinished entries and run `pnpm run doctor`. Only moments use a Markdown body. Names, captions and descriptions accept a string or a pair such as `{ zh: 天空, en: Sky }`. Customize interface text in `ui.zh.space` and `ui.en.space`.
+Each enabled section loads one `.md` file per item from its folder under `src/content/`. Use the [author commands](writing.en.md#create-content) or copy the bundled examples, set `draft: true` to hide unfinished entries and run `pnpm run doctor`. Only moments use a Markdown body. Names, captions and descriptions accept a string or a pair such as `{ zh: 天空, en: Sky }`. Customize interface text in `ui.zh.space` and `ui.en.space`.
 
 | Page | Folder | What to write |
 | --- | --- | --- |

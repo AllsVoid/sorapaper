@@ -83,14 +83,26 @@ Travel functionality has moved out of this theme. The `/travel/` routes, home-pa
 
 ## Commands
 
+Install dependencies with `pnpm install --frozen-lockfile`. In the site directory, use `pnpm run cli` or `npm run cli` to list commands and `pnpm run cli --version` to read the local site's package version. These commands are equivalent.
+
+```bash
+pnpm run cli new post "Title" --dry-run
+npm run cli -- new post "Title" --dry-run
+```
+
+If PowerShell resolves npm to `npm.ps1`, use `npm.cmd run cli -- new post "Title" --dry-run` or quote the separator as `'--'`. When upgrading an older site, merge `scripts.cli` if the tool flags `package.json` for review. Existing standalone scripts still work.
+
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev` | Start the local preview |
 | `pnpm run check` | Run Astro type and content checks |
 | `pnpm run test` | Test post data, language switching and Markdown rendering |
+| `pnpm new --help` | List [content types and flags](writing.en.md#create-content) |
 | `pnpm run new post "Title"` | Create a Markdown draft |
 | `pnpm new moment "A small discovery"` | Create a moment draft |
 | `pnpm run doctor` | Check configuration, content, internal links and local assets |
+| `pnpm run cli doctor --json` | Report the post count, errors and warnings as JSON. Errors set exit code 1 |
+| `pnpm run cli upgrade --help` | Same options and exit codes as `upgrade:theme`, with a dry run by default |
 | `pnpm run upgrade:theme --help` | Show local template upgrade and preview options |
 | `pnpm run build` | Create the production site in `dist/` |
 | `pnpm run release:check` | Run the full npm release gate |

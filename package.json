@@ -1,6 +1,6 @@
 {
   "name": "sorapaper-astro-theme",
-  "version": "1.6.10",
+  "version": "1.6.11",
   "description": "A soft, content-first Astro blog theme for long-form writing.",
   "keywords": [
     "astro",
@@ -40,6 +40,7 @@
     "build": "astro check && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
+    "cli": "node --experimental-strip-types scripts/cli.ts",
     "new": "node --experimental-strip-types scripts/new.ts",
     "doctor": "node --experimental-strip-types scripts/doctor.ts",
     "upgrade:theme": "node --experimental-strip-types scripts/upgrade.ts",

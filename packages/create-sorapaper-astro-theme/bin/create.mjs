@@ -15,7 +15,11 @@ function compareVersions(current, minimum) {
 }
 
 function printUsage() {
-  console.log("Usage: npm create sorapaper-astro-theme@latest <project-directory>");
+  console.log(`Usage: npm create sorapaper-astro-theme@latest <project-directory>
+       pnpm create sorapaper-astro-theme@latest <project-directory>
+
+Create an editable demo site in a new or empty directory.
+Run pnpm install there, then pnpm run cli or npm run cli.`);
 }
 
 async function isEmptyDirectory(directory) {
@@ -77,9 +81,10 @@ if (compareVersions([major, minor, patch], MINIMUM_NODE_VERSION) < 0) {
 
       console.log(`Created SoraPaper in ${destination}`);
       console.log("\nNext steps:");
-      console.log(`  cd ${destination}`);
+      console.log(`  cd "${destination}"`);
       console.log("  pnpm install");
       console.log("  pnpm dev");
+      console.log("\nAuthor commands: pnpm run cli or npm run cli");
     }
   }
 }

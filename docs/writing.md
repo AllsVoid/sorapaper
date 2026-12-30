@@ -2,7 +2,27 @@
 
 [SoraPaper](../README.zh-CN.md) · [English](writing.en.md)
 
-[草稿](#从草稿开始) · [系列](#为读者安排阅读顺序) · [链接与引用](#链接文章与引用资料) · [教程排版](#步骤与文件树) · [扩展示例](#markdown-扩展示例)
+[创建内容](#创建内容) · [草稿](#从草稿开始) · [系列](#为读者安排阅读顺序) · [链接与引用](#链接文章与引用资料) · [教程排版](#步骤与文件树) · [扩展示例](#markdown-扩展示例)
+
+## 创建内容
+
+在站点目录运行 `pnpm new --help` 查看各类型参数。以下示例各创建一个文件，可在末尾加 `--dry-run` 预览目标路径和内容。命令不会覆盖已有文件。
+
+```bash
+pnpm new post "雨天的街道" --mdx --slug notes/rainy-day --category 摄影 --tags "城市,雨天" --translation-key rainy-day
+pnpm new moment "今天看到了彩虹" --mood 开心 --summary "雨后有彩虹"
+pnpm new photo "窗外的天空" --src /covers/sky.svg --album summer --album-title 夏天
+pnpm new project "手账" --description "每日记录工具" --tech "Astro,TypeScript"
+pnpm new book "设计心理学" --creator "Don Norman" --status current --rating 4.5
+pnpm new movie "完美的日子" --status finished
+pnpm new music "晚风" --note "适合散步时听"
+pnpm new friend "朋友的小站" --href https://example.org --description "旅行笔记" --dry-run
+```
+
+- 也可以用 `npm run new -- post "标题" --mdx`。PowerShell 中推荐 `npm.cmd run new -- post "标题" --mdx`，避免 npm 的脚本入口吞掉分隔符。统一入口 `pnpm run cli new` 与 `npm run cli -- new` 接受相同参数。
+- 文章、随想、照片、项目和书影音默认是草稿。**友链没有草稿字段**，去掉 `--dry-run` 创建后，下次构建就会展示。个人空间的显示开关仍在 [sorapaper.ts](configuration.md#个人空间) 中设置。
+- `--slug` 指定文件名或子路径，不带扩展名。随想自动按时间命名。文章支持 `--series`、`--series-order`、`--series-total` 和 `--pinned`。标签、技术栈及关联文章分别用 `--tags`、`--tech`、`--related`，多项用英文逗号分隔。
+- 照片标题作为替代文字，`--live` 指定配对视频，`--exif` 开启可选元数据。命令只写内容文件，媒体需自行放在 `public/` 或使用外链。书影音也可用 `pnpm new collection "名称" --kind book`，类型可选 `book`、`movie`、`music`。
 
 ## 从草稿开始
 
@@ -10,7 +30,7 @@
 pnpm run new post "雨天的街道" --lang zh --slug notes/rain
 ```
 
-这个命令创建 `src/content/blog/notes/rain.md`。省略语言时使用站点默认语言，省略 slug 时根据标题生成文件名。命令会保留现有文件。手写文章也可以用 `.mdx`。建议显式填写 `lang`，旧文章省略时按英文处理。
+这个命令创建 `src/content/blog/notes/rain.md`。省略语言时使用站点默认语言，省略 slug 时根据标题生成文件名。命令会保留现有文件。加 `--mdx` 可创建 `.mdx` 文件。建议显式填写 `lang`，旧文章省略时按英文处理。
 
 在文件开头补全文章信息。以下示例中，正文和图片路径可直接替换。
 

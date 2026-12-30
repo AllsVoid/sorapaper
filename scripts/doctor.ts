@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 import { createMarkdownProcessor, type AstroMarkdownOptions } from "@astrojs/markdown-remark";
 import type { Nodes, Root } from "hast";
 import type { Nodes as MarkdownNode } from "mdast";
@@ -180,10 +181,30 @@ export async function diagnose(root = process.cwd(), space = themeConfig.space) 
   return { warnings, errors, count: entries.length };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { warnings, errors, count } = await diagnose();
-  for (const warning of warnings) console.warn("WARN " + warning);
-  for (const error of errors) console.error("ERROR " + error);
-  console.log("Checked " + count + " posts, " + errors.length + " errors, " + warnings.length + " warnings.");
+export async function runDoctor(args: string[]) {
+  const { values } = parseArgs({
+    args: args[0] === "--" ? args.slice(1) : args, options: { json: { type: "boolean" }, help: { type: "boolean", short: "h" } }
+  });
+  if (values.help) {
+    console.log("Usage: pnpm run doctor [--json] or npm run doctor -- [--json]\nCheck content, links and assets. Errors exit with code 1.");
+    return;
+  }
+  const report = await diagnose();
+  const { warnings, errors, count } = report;
+  if (values.json) console.log(JSON.stringify(report));
+  else {
+    for (const warning of warnings) console.warn("WARN " + warning);
+    for (const error of errors) console.error("ERROR " + error);
+    console.log("Checked " + count + " posts, " + errors.length + " errors, " + warnings.length + " warnings.");
+  }
   if (errors.length) process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    await runDoctor(process.argv.slice(2));
+  } catch (error) {
+    console.error(errorMessage(error));
+    process.exitCode = 1;
+  }
 }

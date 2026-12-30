@@ -36,6 +36,8 @@ pnpm dev
 
 打开 <http://localhost:4321>，在 `sorapaper.ts` 中修改站名、作者和导航。图片放在 `public/`，Markdown 和 MDX 文章放在 `src/content/blog/`。
 
+也可用 `pnpm create sorapaper-astro-theme@latest my-site` 创建站点。安装依赖后，运行 `pnpm run cli` 或 `npm run cli` 查看[内容创建命令](docs/writing.md#创建内容)。
+
 ### 写第一篇文章
 
 在站点目录另开一个终端，创建草稿。
