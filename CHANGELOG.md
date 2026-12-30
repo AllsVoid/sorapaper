@@ -4,6 +4,13 @@ All notable changes to SoraPaper are documented in this file.
 
 ## Unreleased
 
+## 1.6.9
+
+- Build the Pagefind index on the first search during local development. Search works before a production build and picks up article edits.
+- Wait for playback before loading audio. Keep the source link visible, stop on a failed track and let readers retry. Preserve NetEase playlist, album and artist links and handle missing or inline lyrics for local audio.
+- Keep a source link below Spotify, Bilibili and YouTube embeds. Preserve Bilibili part numbers and video start times, support mobile YouTube links and keep YouTube players at least 200px tall.
+- Show all gallery images and captions in order when JavaScript is unavailable.
+
 ## 1.6.8
 
 - Use HarmonyOS Sans across the interface, page titles and articles, with Maple Mono for code. Set `appearance.fonts.site` for site text and `appearance.fonts.mono` for code.
