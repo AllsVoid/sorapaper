@@ -1,49 +1,75 @@
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
-import { z } from "astro/zod";
+import { glob, type Loader } from "astro/loaders";
+import { themeConfig } from "./config/theme";
+import type { SpaceCollection } from "./config/types";
+import { blogSchema, collectionsSchema, friendsSchema, momentsSchema, photosSchema, projectsSchema } from "./lib/content-schema";
+import { assertPostSlugAvailable, resolvePostSlug } from "./lib/post-slug";
 
-const imageMeta = z.object({
-  src: z.string(),
-  alt: z.string()
-});
+function contentLoader(name: "blog" | "friends" | SpaceCollection): Loader {
+  return {
+    name: "sorapaper-" + name,
+    async load(context) {
+      // Astro's glob loader returns early for an existing but empty directory.
+      context.store.clear();
+      if (name !== "blog" && name !== "friends" && !themeConfig.space[name]) return;
 
-const postSlug = z.string().trim().min(1).regex(
-  /^[\p{L}\p{N}]+(?:[-_][\p{L}\p{N}]+)*(?:\/[\p{L}\p{N}]+(?:[-_][\p{L}\p{N}]+)*)*$/u,
-  "Slug segments may contain letters, numbers, hyphens and underscores, separated by single slashes."
-);
+      const { store } = context;
+      const base = "src/content/" + name;
+      const loader = glob({
+        base: "./" + base,
+        pattern: name === "blog" ? "**/*.{md,mdx}" : "**/*.md",
+        // Render with the current build's keys and propagate Markdown errors through Vite.
+        deferRender: name === "blog" || name === "moments",
+        generateId: name === "blog" ? ({ entry, data }) => {
+          const id = resolvePostSlug(entry, data.slug);
+          // Check before Astro's digest shortcut. Only stored entries own a slug.
+          assertPostSlugAvailable(id, base + "/" + entry, store.get(id)?.filePath);
+          return id;
+        } : undefined
+      });
+      await loader.load({
+        ...context,
+        store: {
+          ...store,
+          set(entry) {
+            // Another file can finish validation while this one is being parsed.
+            if (name === "blog" && entry.filePath) {
+              assertPostSlugAvailable(entry.id, entry.filePath, store.get(entry.id)?.filePath);
+            }
+            // Keep draft metadata and IDs, but omit the body module from Vite's build.
+            return store.set(entry.data.draft === true ? { ...entry, deferredRender: false } : entry);
+          }
+        }
+      });
+    }
+  };
+}
 
 const blog = defineCollection({
-  loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    excerpt: z.string().optional(),
-    slug: postSlug.optional(),
-    lang: z.enum(["zh", "en"]).default("en"),
-    translationKey: z.string().optional(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    tags: z.array(z.string()).default([]),
-    category: z.string().default("Notes"),
-    draft: z.boolean().default(false),
-    cover: imageMeta.optional(),
-    ogImage: z.string().optional(),
-    series: z.string().optional(),
-    seriesOrder: z.number().int().positive().optional(),
-    toc: z.boolean().default(true),
-    pinned: z.boolean().default(false)
-  })
+  loader: contentLoader("blog"),
+  schema: blogSchema
 });
 
 const friends = defineCollection({
-  loader: glob({ base: "./src/content/friends", pattern: "**/*.md" }),
-  schema: z.object({
-    name: z.string(),
-    description: z.string(),
-    href: z.url(),
-    avatar: z.string().optional(),
-    tags: z.array(z.string()).default([])
-  })
+  loader: contentLoader("friends"),
+  schema: friendsSchema
 });
 
-export const collections = { blog, friends };
+const moments = defineCollection({
+  loader: contentLoader("moments"),
+  schema: momentsSchema
+});
+const photos = defineCollection({
+  loader: contentLoader("photos"),
+  schema: photosSchema
+});
+const projects = defineCollection({
+  loader: contentLoader("projects"),
+  schema: projectsSchema
+});
+const shelf = defineCollection({
+  loader: contentLoader("collections"),
+  schema: collectionsSchema
+});
+
+export const collections = { blog, friends, moments, photos, projects, collections: shelf };

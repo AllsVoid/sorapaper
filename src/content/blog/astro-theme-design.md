@@ -5,7 +5,8 @@ excerpt: "A look at how SoraPaper keeps writing close to Astro content collectio
 lang: en
 translationKey: astro-theme-design
 pubDate: 2026-07-02
-updatedDate: 2026-07-02
+updatedDate: 2026-12-19
+related: ["en-markdown-extended-code", "en-markdown-extended-images"]
 tags: ["Astro", "Frontend", "Design"]
 category: "Frontend"
 series: "Building SoraPaper"
@@ -36,4 +37,6 @@ The homepage can be expressive, but the article page should stay quiet. Typograp
 
 ## Implementation Notes
 
-The theme uses Astro Content Collections for typed frontmatter, plain CSS variables for design tokens, and optional integrations for search, comments and analytics.
+Astro Content Collections checks the frontmatter, and CSS variables keep colors and spacing consistent. At build time, Pagefind creates a search index for each language.
+
+The two guides below show how I present code and images. To choose what comes next, list the post slugs in order in the `related` field.

@@ -1,0 +1,63 @@
+---
+import { getUi } from "@/i18n/ui";
+import type { Locale } from "@/i18n/config";
+import { getBasePath } from "@/lib/paths";
+import { getPostHref, type BlogPost } from "@/lib/posts";
+import { progressKey } from "@/lib/reading-progress";
+
+interface Props {
+  locale: Locale;
+  post: BlogPost;
+}
+
+const { locale, post } = Astro.props;
+const t = getUi(locale).progress;
+---
+
+<div
+  class="reading-progress"
+  data-reading-progress={progressKey(getBasePath(), post.data.lang)}
+  data-path={getPostHref(post)}
+  data-pagefind-ignore
+  hidden
+>
+  <button type="button" class="pill" data-restore>{t.restore} · <span></span></button>
+  <button type="button" data-dismiss>{t.dismiss}</button>
+</div>
+
+<script>
+  import { trackReading } from "@/lib/track-reading";
+
+  const prompt = document.querySelector<HTMLElement>("[data-reading-progress]");
+  const content = document.querySelector<HTMLElement>("article .article-content");
+  if (prompt && content) trackReading(prompt, content);
+</script>
+
+<style>
+  .reading-progress:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: min(100%, var(--article));
+    margin: 0 auto 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  [data-dismiss] {
+    padding: 0.5rem;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+
+  button:hover {
+    text-decoration: underline;
+  }
+</style>

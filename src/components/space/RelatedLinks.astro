@@ -1,0 +1,20 @@
+---
+import type { Locale } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { getPostHref, type BlogPost } from "@/lib/posts";
+import { spacePosts } from "@/lib/space";
+
+interface Props { slugs: string[]; posts: BlogPost[]; locale: Locale }
+const { slugs, posts, locale } = Astro.props;
+const related = spacePosts(slugs, posts, locale);
+---
+{related.length > 0 && (
+  <footer>
+    <strong>{getUi(locale).article.relatedPosts}</strong>
+    {related.map((post) => <a href={getPostHref(post)}>{post.data.title}</a>)}
+  </footer>
+)}
+
+<style>
+  footer { display: grid; gap: .35rem; margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--border); font-size: .9rem; }
+</style>

@@ -1,0 +1,62 @@
+---
+import { render } from "astro:content";
+import ArticleMedia from "@/components/ArticleMedia.astro";
+import { defaultLocale, locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { formatDate } from "@/lib/posts";
+import { getPublishedMoments } from "@/lib/moments";
+
+const entries = await getPublishedMoments();
+const moments = await Promise.all(entries.map(async (entry) => ({
+  ...entry, Content: (await render(entry)).Content
+})));
+---
+{locales.map((locale) => {
+  const items = moments.filter(({ data }) => (data.lang ?? defaultLocale) === locale);
+  return (
+    <div data-lang={locale} class="moments">
+      {!items.length && <p class="space-empty">{getUi(locale).space.empty}</p>}
+      {items.map(({ id, data, Content }) => (
+        <article class="space-card glass" id={"moment-" + id}>
+          <header class="space-row">
+            <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
+            {data.mood && <span class="pill">{data.mood}</span>}
+          </header>
+          <div class="article-content"><Content /></div>
+          {data.tags.length > 0 && <footer class="space-row muted">{data.tags.map((tag) => <span>#{tag}</span>)}</footer>}
+        </article>
+      ))}
+    </div>
+  );
+})}
+{moments.length > 0 && <ArticleMedia locale={defaultLocale} body={entries.map((entry) => entry.body).join("\n")} />}
+
+<script>
+  function revealMoment() {
+    if (!location.hash.startsWith("#moment-")) return;
+    let id: string;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    const locale = target?.closest<HTMLElement>(".moments[data-lang]")?.dataset.lang;
+    const root = document.documentElement;
+    if (!target || !locale || locale === root.dataset.locale) return;
+    // Follow shared permalinks without overwriting the reader's saved preference.
+    root.dataset.locale = root.lang = locale;
+    document.dispatchEvent(new CustomEvent("sorapaper:locale-change", { detail: { locale } }));
+    target.scrollIntoView();
+  }
+  revealMoment();
+  window.addEventListener("hashchange", revealMoment);
+</script>
+
+<style>
+  @media (scripting: none) {
+    :global(html[data-locale]) .moments[data-lang]:has(> article:target) { display: grid !important; }
+    .moments:has(> article:target) ~ .moments,
+    .moments:has(~ .moments > article:target) { display: none; }
+  }
+  .moments { display: grid; gap: 1.25rem; max-width: 48rem; margin-inline: auto; }
+  article { border-inline-start: .25rem solid var(--primary); scroll-margin-top: 10rem; }
+  time { font-weight: 650; }
+  footer { font-size: .9rem; }
+</style>

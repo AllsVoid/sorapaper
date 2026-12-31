@@ -1,0 +1,83 @@
+---
+import { getUi } from "@/i18n/ui";
+import type { Locale } from "@/i18n/config";
+import { getPostHref } from "@/lib/posts";
+import type { PostLinks } from "@/lib/post-links";
+
+interface Props {
+  locale: Locale;
+  links: PostLinks;
+}
+
+const { locale, links } = Astro.props;
+const t = getUi(locale).article;
+const groups = (["outgoing", "incoming"] as const).filter((key) => links[key].length > 0);
+---
+
+{groups.length > 0 && (
+  <div class="post-connections glass" data-pagefind-ignore>
+    {groups.map((key) => (
+      <section aria-labelledby={`posts-${key}`}>
+        <h2 id={`posts-${key}`}>
+          {t[key]} <span>{links[key].length}</span>
+        </h2>
+        <ul>
+          {links[key].map(({ post, hash }) => (
+            <li>
+              <a href={getPostHref(post) + hash} lang={post.data.lang} hreflang={post.data.lang}>
+                <span aria-hidden="true">{key === "outgoing" ? "↗" : "↙"}</span>
+                {post.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+)}
+
+<style>
+  .post-connections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    width: min(100%, var(--article));
+    margin: 1rem auto 0;
+    padding: 1.2rem;
+    gap: 1rem 1.5rem;
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  h2 span {
+    border-radius: 999px;
+    background: var(--tag);
+    padding: 0.16rem 0.48rem;
+    font-size: 0.8rem;
+  }
+
+  ul {
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    gap: 0.55rem;
+    padding-block: 0.4rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  a span { color: color-mix(in srgb, var(--primary) 60%, var(--text)); }
+  a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+</style>

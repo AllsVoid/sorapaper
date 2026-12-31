@@ -1,0 +1,19 @@
+---
+import SpaceLayout from "@/layouts/SpaceLayout.astro";
+import Moments from "@/components/space/Moments.astro";
+import Photos from "@/components/space/Photos.astro";
+import Projects from "@/components/space/Projects.astro";
+import Shelf from "@/components/space/Shelf.astro";
+import Stats from "@/components/space/Stats.astro";
+import { themeConfig } from "@/config/theme";
+import type { SpacePage } from "@/config/types";
+import { enabledPages } from "@/lib/space";
+
+export function getStaticPaths() {
+  return enabledPages(themeConfig.space).map((space) => ({ params: { space }, props: { space } }));
+}
+interface Props { space: SpacePage }
+const { space } = Astro.props;
+const Page = { moments: Moments, photos: Photos, projects: Projects, collections: Shelf, stats: Stats }[space];
+---
+<SpaceLayout page={space}><Page /></SpaceLayout>

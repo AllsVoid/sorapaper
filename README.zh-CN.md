@@ -1,41 +1,31 @@
-# SoraPaper
+<h1 align="center">SoraPaper</h1>
 
-> 面向个人写作的、安静且内容优先的 Astro 博客主题。
+<p align="center">一款中英双语的 Astro 博客主题，适合写长文、发随想、整理相册。</p>
 
-[English](README.md) · [提交 Bug](https://github.com/AllsVoid/sorapaper/issues/new/choose) · [功能建议](https://github.com/AllsVoid/sorapaper/issues/new/choose)
+<p align="center">
+  <a href="https://sorapaper.yko.workers.dev/"><strong>在线演示</strong></a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="docs/configuration.md">配置</a> ·
+  <a href="docs/writing.md">写作</a> ·
+  <a href="docs/deployment.md">部署</a> ·
+  <a href="README.md">English</a>
+</p>
 
-## 主题预览
-
-![SoraPaper 主题预览](public/theme-preview.jpg)
-
-仓库内置了一套可直接编辑的完整预览站点。启动后访问 <http://localhost:4321>：
-
-```bash
-pnpm install
-pnpm dev
-```
-
-可以浏览以下示例：
-
-- 首页、归档、标签、系列、友链和关于页面。
-- 内容块与交互示例：`/posts/markdown-extended-preview/`。
-- 代码、公式和 Mermaid 示例：`/posts/markdown-extended-code/`。
-- 图片、实况图片与画廊示例：`/posts/markdown-extended-images/`。
-- 音乐与视频示例：`/posts/markdown-extended-media/`。
+[![SoraPaper 首页，浅色英文桌面版与深色中文手机版](public/theme-preview.jpg)](https://sorapaper.yko.workers.dev/)
 
 ## 特性
 
-- **静态优先。** 基于 Astro 与 Content Collections，内置 RSS、站点地图和 Pagefind 本地搜索。
-- **集中配置。** 在 `sorapaper.ts` 中设置站点信息、个人资料、配色、导航、多语言文案和功能开关。
-- **动态分享图片。** 每篇文章可生成 SVG、PNG Open Graph 卡片；分享面板支持复制链接、系统分享、下载卡片和微信二维码兜底。
-- **丰富的写作能力。** 类型化 frontmatter、Shiki 代码窗口、公式、脚注、提示块、标签页、折叠块、加密内容、画廊、音乐与视频。
-- **按需 Mermaid。** 仅含图表的文章才加载 Mermaid，并在图表接近视口时渲染；保留源码 fallback，移动端可横向查看，且支持无障碍的放大预览。
-- **更自然的图片体验。** 图片支持题注、来源、链接和响应式布局；画廊与 Apple Live Photo 均为渐进增强。
-- **面向读者。** 明暗模式、四套配色、中英文界面、干净路由、无障碍控件和响应式布局。
+- 用 [Wiki 链接](docs/writing.md#链接文章与引用资料)指向另一篇文章或其中一节。悬停可预览，点击反向链接可回到引用处。
+- 开启[专注阅读](docs/configuration.md#阅读与搜索)可收起导航和目录，字号、行距和栏宽都能调。下次用同一浏览器打开首页，可以接着读。
+- [随想](docs/writing.md#写随想)有独立时间线，演示站的首页侧栏显示最近 3 条。[个人空间](docs/configuration.md#个人空间)还可以展示实况照片、项目、书影音和写作统计。
+- 在 [`sorapaper.ts`](sorapaper.ts) 里设置[首页布局](docs/configuration.md#首页与导航)和双语文案。四套配色都支持明暗模式，[正文和代码](docs/configuration.md#自定义外观)可用不同字体。
+- 按 <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索文章，macOS 用 <kbd>⌘</kbd> + <kbd>K</kbd>。构建时生成 Pagefind 索引、RSS、站点地图和文章分享图。
+
+**在线示例**　[内容块与交互](https://sorapaper.yko.workers.dev/posts/markdown-extended-preview/) · [代码、公式与 Mermaid](https://sorapaper.yko.workers.dev/posts/markdown-extended-code/) · [实况照片与画廊](https://sorapaper.yko.workers.dev/posts/markdown-extended-images/) · [音乐与视频](https://sorapaper.yko.workers.dev/posts/markdown-extended-media/)
 
 ## 快速开始
 
-需要 Node.js 22.12+ 与 pnpm 11+。
+推荐使用 Node.js 24 和 pnpm 11。选择一个新目录或空目录，创建带示例文章的站点。
 
 ```bash
 npm create sorapaper-astro-theme@latest my-site
@@ -44,123 +34,28 @@ pnpm install
 pnpm dev
 ```
 
-该命令会创建一个可独立编辑的完整站点，并非将主题添加为运行时依赖。若要直接参与主题开发，也可以克隆仓库后执行相同的安装和开发命令。
+打开 <http://localhost:4321>，在 `sorapaper.ts` 里修改站名、作者和导航。图片放在 `public/`，Markdown 和 MDX 文章放在 `src/content/blog/`。
 
-打开 <http://localhost:4321> 后，优先修改：
+也可以用 `pnpm create sorapaper-astro-theme@latest my-site` 建站。主题 1.6.11 起，在站点目录运行 `pnpm run cli` 或 `npm run cli` 可查看[常用命令](docs/deployment.md#常用命令)。
 
-- `sorapaper.ts`：全站配置。
-- `src/content/blog/`：Markdown 与 MDX 文章。
-- `public/`：图片、媒体等静态资源。
+### 写第一篇文章
 
-部署前运行：
+在站点目录另开一个终端，创建一篇中文草稿。
 
 ```bash
-pnpm run check
-pnpm run test
-pnpm run build
+pnpm run new post "雨天的街道" --lang zh --slug notes/rain
 ```
 
-## 写一篇文章
+在 `src/content/blog/notes/rain.md` 里填写 `description` 和正文。把 `draft` 改为 `false` 后，就能在 `/posts/notes/rain/` 预览文章。发布前在 `sorapaper.ts` 里设置 `site.url` 和 `site.base`。
 
-在 `src/content/blog/` 创建 Markdown 文件，最小 frontmatter 如下：
+```bash
+pnpm run doctor
+pnpm run build
+pnpm preview
+```
 
-```yaml
+在预览页检查文章和搜索结果，再按[部署指南](docs/deployment.md#部署)发布 `dist/`。[写作指南](docs/writing.md#创建内容)里还有创建随想、照片和友链的命令。
+
 ---
-title: "一则安静的笔记"
-description: "给读者和搜索引擎的简短说明。"
-pubDate: 2026-07-17
-tags: ["写作"]
----
-```
 
-使用内置 Mermaid 指令绘制图表：
-
-```md
-:::mermaid[发布流程]
-flowchart LR
-  草稿 --> 构建 --> 发布
-:::
-```
-
-完整的 frontmatter、配置和 Markdown 扩展，请参阅[开发指南](docs/development-guide.md)。
-
-## 部署
-
-SoraPaper 构建为静态站点。执行构建后，将 `dist/` 上传到任意静态托管服务：
-
-```bash
-pnpm run build
-```
-
-部署前，请在 `sorapaper.ts` 设置正式地址：
-
-```ts
-site: {
-  url: "https://example.com",
-  base: "/"
-}
-```
-
-GitHub Pages 的项目站点通常需要账户地址和仓库路径：
-
-```ts
-site: {
-  url: "https://username.github.io",
-  base: "/repository-name"
-}
-```
-
-Cloudflare Workers 保留提交的 `wrangler.jsonc`，构建完成后执行：
-
-```bash
-npx wrangler deploy
-```
-
-Cloudflare 的构建命令为 `pnpm run build`，部署命令为 `npx wrangler deploy`。
-
-## 安全更新
-
-SoraPaper 是完整的站点起始项目。请将自己的配置和内容与上游更新分开处理。
-
-1. 先提交自己的站点改动。
-2. 阅读 [CHANGELOG.md](CHANGELOG.md)。
-3. 更新源码、安装锁定依赖并运行检查：
-
-```bash
-git pull --ff-only
-pnpm install --frozen-lockfile
-pnpm run check
-pnpm run build
-```
-
-如果使用 `npm create` 初始化，请先通过 `npm create sorapaper-astro-theme@latest /tmp/sorapaper-upstream` 在临时目录生成新版本，再有意识地迁移 `sorapaper.ts`、`src/content/` 和 `public/`。在阅读更新说明和差异前，不要直接覆盖已经定制的网站。
-
-## 提交 Bug 与功能建议
-
-请使用 GitHub 表单，以便提供可处理的信息：
-
-- [提交 Bug](https://github.com/AllsVoid/sorapaper/issues/new/choose)：请提供版本、运行环境、复现步骤、预期结果与相关日志。
-- [提出功能建议](https://github.com/AllsVoid/sorapaper/issues/new/choose)：请说明问题、预期方案和已考虑的替代方案。
-
-提交前请先搜索已有 Issue，且不要包含密码、令牌或其他敏感信息。
-
-## 常用命令
-
-| 命令 | 用途 |
-| --- | --- |
-| `pnpm dev` | 启动本地预览 |
-| `pnpm run check` | 执行 Astro 类型与内容检查 |
-| `pnpm run test` | 执行 Markdown 工具测试 |
-| `pnpm run build` | 将生产站点构建至 `dist/` |
-| `pnpm run release:check` | 执行完整 npm 发行检查 |
-
-## 更多文档
-
-- [开发指南](docs/development-guide.md)：配置、内容模型与扩展点。
-- [设计交接说明](docs/design-handoff.md)：视觉与无障碍规则。
-- [更新日志](CHANGELOG.md)：发行与升级说明。
-- [旧版 README](docs/legacy-readme.md)：精简 GitHub 首页前保留的完整配置与扩展参考。
-
-## 许可证
-
-[MIT](LICENSE)
+[在线文档](https://github.com/AllsVoid/sorapaper/tree/master/docs) · [常用命令](docs/deployment.md#常用命令) · [更新日志](CHANGELOG.md) · [反馈](https://github.com/AllsVoid/sorapaper/issues/new/choose) · [MIT](LICENSE)

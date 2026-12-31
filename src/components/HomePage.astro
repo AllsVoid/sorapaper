@@ -1,0 +1,167 @@
+---
+import HeroSection from "@/components/HeroSection.astro";
+import ContinueReading from "@/components/ContinueReading.astro";
+import PostCard from "@/components/PostCard.astro";
+import Sidebar from "@/components/Sidebar.astro";
+import { themeConfig } from "@/config/theme";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { defaultLocale, locales, localizePath } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { getRecentMoments } from "@/lib/moments";
+import { getHomePagination, getHomePostItems, getPublishedPosts } from "@/lib/posts";
+
+interface Props {
+  page?: number;
+}
+
+const { page = 1 } = Astro.props;
+const { hero, postsPerPage } = themeConfig.home;
+const showHero = page === 1 && hero.enabled;
+const FeedTitle = showHero ? "h2" : "h1";
+const title = page === 1 ? undefined : `${getUi(defaultLocale).home.latestPosts} · ${page}`;
+const allPosts = await getPublishedPosts();
+const showMoments = page === 1 && themeConfig.space.moments && themeConfig.home.sidebar.includes("moments");
+const localeData = await Promise.all(locales.map(async (locale) => {
+  const posts = allPosts.filter((post) => post.data.lang === locale);
+  const pager = getHomePagination(posts.length, page, postsPerPage);
+  return {
+    locale,
+    posts,
+    t: getUi(locale),
+    moments: showMoments ? await getRecentMoments(locale) : [],
+    pager,
+    items: getHomePostItems(posts, pager.page, postsPerPage)
+  };
+}));
+---
+
+<BaseLayout title={title}>
+  <div class="container">
+    {localeData.map(({ locale, posts, t, pager, items, moments }) => (
+      <div class="home-page" data-lang={locale}>
+        {showHero && <HeroSection locale={locale} artwork={hero.artwork} />}
+        <section class:list={["home-grid", { compact: !showHero }]}>
+          <div>
+            {page === 1 && themeConfig.article.rememberProgress && <ContinueReading posts={posts} locale={locale} />}
+            <div class="section-title">
+              <FeedTitle>{t.home.latestPosts}</FeedTitle>
+              <div class="feed-links">
+                {moments.length > 0 && <a class="moment-link" href={localizePath(locale, "/moments/")}>{t.space.labels.moments}</a>}
+                <a href={localizePath(locale, "/archive/")}>{t.home.viewAll} →</a>
+              </div>
+            </div>
+            <div class="posts">
+              {items.map((item) => (
+                <PostCard post={item.entry} locale={locale} featured={page === 1 && item.featured} heading={showHero ? "h3" : "h2"} />
+              ))}
+            </div>
+            {(pager.total > 1 || pager.fallback) && (
+              <nav class="pagination" aria-label={t.home.pagination}>
+                {pager.previous && (
+                  <a class="pill" rel="prev" href={localizePath(locale, pager.previous)}>← {t.home.previousPage}</a>
+                )}
+                {pager.fallback ? (
+                  <a class="current pill" href={localizePath(locale, pager.fallback)}>
+                    {pager.page === 1 ? t.nav.home : `${pager.page} / ${pager.total}`}
+                  </a>
+                ) : (
+                  <span class="current muted" aria-current="page">{pager.page} / {pager.total}</span>
+                )}
+                {pager.next && (
+                  <a class="pill" rel="next" href={localizePath(locale, pager.next)}>{t.home.nextPage} →</a>
+                )}
+              </nav>
+            )}
+          </div>
+          <Sidebar moments={moments} locale={locale} posts={posts} page={page} />
+        </section>
+      </div>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .home-page {
+    --home-aside: clamp(15rem, 24vw, 19.5rem);
+    --home-gap: clamp(1rem, 1.6vw, 1.4rem);
+    --home-section-gap: 1rem;
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--home-gap);
+    align-items: start;
+  }
+
+  .compact { padding-top: 2rem; }
+  .section-title h1 { margin: 0; font: 700 1.7rem/1.2 var(--font-site); }
+
+  .section-title h2 {
+    margin: 0;
+    font: 700 1.5rem/1.3 var(--font-site);
+  }
+
+  .feed-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .25rem 1rem;
+  }
+
+  .section-title a {
+    color: var(--primary);
+    font-size: 0.9375rem;
+  }
+
+  .section-title a:hover { text-decoration: underline; }
+
+  .section-title {
+    margin-bottom: var(--home-section-gap);
+    overflow-wrap: anywhere;
+  }
+
+  .posts {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .pagination a {
+    justify-self: start;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .current {
+    grid-column: 2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pagination [rel="next"] {
+    justify-self: end;
+  }
+
+  .pagination a:hover {
+    color: var(--primary);
+  }
+
+  @media (min-width: 941px) {
+    .moment-link { display: none; }
+    .home-grid:has(> :global(aside)) {
+      grid-template-columns: minmax(0, 1fr) var(--home-aside);
+    }
+    .home-page:not(:has(.home-grid > :global(aside))) {
+      max-width: 54rem;
+      margin-inline: auto;
+    }
+  }
+</style>

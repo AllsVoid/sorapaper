@@ -1,0 +1,190 @@
+---
+import type { Locale } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const labels = getUi(locale).lightbox;
+const copy = { zh: getUi("zh").lightbox, en: getUi("en").lightbox };
+---
+
+<dialog class="image-lightbox" data-image-lightbox data-copy={JSON.stringify(copy)} aria-label={labels.open}>
+  <img alt="" />
+  <div class="controls">
+    <button type="button" data-close aria-label={labels.close}>×</button>
+    <button type="button" data-previous aria-label={labels.previous}>‹</button>
+    <span role="status"></span>
+    <button type="button" data-next aria-label={labels.next}>›</button>
+  </div>
+</dialog>
+
+<script>
+  import { onArticleMedia, onImageSwipe } from "@/lib/article-media";
+  import type { LocaleCode, LocaleUiConfig } from "@/config/types";
+
+  function initializeLightbox(dialog: HTMLDialogElement) {
+    const preview = dialog.querySelector("img")!;
+    const close = dialog.querySelector<HTMLButtonElement>("[data-close]")!;
+    const previous = dialog.querySelector<HTMLButtonElement>("[data-previous]")!;
+    const next = dialog.querySelector<HTMLButtonElement>("[data-next]")!;
+    const status = dialog.querySelector<HTMLElement>('[role="status"]')!;
+    const copy: Record<LocaleCode, LocaleUiConfig["lightbox"]> = JSON.parse(dialog.dataset.copy!);
+    let trigger: HTMLImageElement | undefined;
+    let images: HTMLImageElement[] = [];
+    let index = 0;
+
+    function show(position: number) {
+      index = (position + images.length) % images.length;
+      const image = images[index];
+      preview.alt = image.alt;
+      preview.src = image.currentSrc || image.src;
+      previous.hidden = next.hidden = images.length === 1;
+      const caption = image.closest("figure")?.querySelector("figcaption")?.textContent?.trim();
+      status.textContent = [images.length > 1 && `${index + 1} / ${images.length}`, caption || image.alt].filter(Boolean).join(" · ");
+    }
+
+    function open(image: HTMLImageElement) {
+      const gallery = image.closest("[data-gallery]");
+      images = Array.from((gallery ?? document).querySelectorAll<HTMLImageElement>("[data-lightbox-trigger]"))
+        .filter((item) => item.closest("[data-gallery]") === gallery && item.getClientRects().length);
+      const position = images.indexOf(image);
+      if (position < 0) return;
+      trigger = image;
+      show(position);
+      dialog.showModal();
+    }
+
+    function updateLabel(image: HTMLImageElement) {
+      image.setAttribute("aria-label", [dialog.getAttribute("aria-label"), image.alt].filter(Boolean).join(" · "));
+    }
+
+    function syncLabels() {
+      const labels = document.documentElement.dataset.locale === "en" ? copy.en : copy.zh;
+      dialog.setAttribute("aria-label", labels.open);
+      close.setAttribute("aria-label", labels.close);
+      previous.setAttribute("aria-label", labels.previous);
+      next.setAttribute("aria-label", labels.next);
+      document.querySelectorAll<HTMLImageElement>("[data-lightbox-trigger]").forEach(updateLabel);
+    }
+
+    syncLabels();
+    document.addEventListener("sorapaper:locale-change", syncLabels);
+    onArticleMedia<HTMLImageElement>(".article-content img", (image) => {
+      if (image.closest("a, button, summary, [role=button], [role=link], [data-live-photo-frame], [data-mermaid-block], .media-embed, .article-license")) return;
+      if (image.hasAttribute("usemap") || image.hasAttribute("tabindex") || image.getAttribute("aria-hidden") === "true") return;
+      image.dataset.lightboxTrigger = "";
+      image.tabIndex = 0;
+      image.setAttribute("role", "button");
+      image.setAttribute("aria-haspopup", "dialog");
+      updateLabel(image);
+      image.addEventListener("click", () => open(image));
+      image.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        open(image);
+      });
+    });
+
+    preview.addEventListener("load", () => {
+      if (preview.naturalHeight) dialog.style.setProperty("--image-ratio", String(preview.naturalWidth / preview.naturalHeight));
+    });
+    onImageSwipe(preview, (step) => show(index + step));
+    previous.addEventListener("click", () => show(index - 1));
+    next.addEventListener("click", () => show(index + 1));
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      show(index + (event.key === "ArrowLeft" ? -1 : 1));
+    });
+    close.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      preview.removeAttribute("src");
+      trigger?.focus({ preventScroll: true });
+    });
+  }
+
+  const lightbox = document.querySelector<HTMLDialogElement>("[data-image-lightbox]");
+  if (lightbox?.showModal) initializeLightbox(lightbox);
+</script>
+
+<style>
+  :global([data-lightbox-trigger]) {
+    cursor: zoom-in;
+  }
+
+  :global([data-lightbox-trigger]:focus-visible) {
+    outline: 3px solid var(--primary);
+    outline-offset: -4px;
+  }
+
+  :global(html:has(dialog[data-image-lightbox][open])) {
+    overflow: hidden;
+  }
+
+  .image-lightbox {
+    width: calc((94svh - 5rem) * var(--image-ratio, 1));
+    min-width: min(18rem, 94vw);
+    max-width: 94vw;
+    max-height: 94svh;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text);
+    background: var(--surface-strong);
+    box-shadow: var(--shadow-card);
+  }
+
+  .image-lightbox::backdrop {
+    background: rgb(17 21 37 / 66%);
+    backdrop-filter: blur(4px);
+  }
+
+  img {
+    width: 100%;
+    touch-action: pan-y pinch-zoom;
+    max-height: calc(94svh - 5rem);
+    margin-inline: auto;
+    object-fit: contain;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  span {
+    flex: 1;
+    width: 0;
+    text-align: center;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    max-height: 3em;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--tag);
+    color: var(--text);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  button:hover,
+  button:focus-visible {
+    outline: 2px solid var(--primary);
+  }
+</style>

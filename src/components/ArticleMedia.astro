@@ -1,0 +1,47 @@
+---
+import EncryptedBlockLoader from "@/components/EncryptedBlockLoader.astro";
+import GalleryLoader from "@/components/GalleryLoader.astro";
+import ImageLightbox from "@/components/ImageLightbox.astro";
+import LivePhotoLoader from "@/components/LivePhotoLoader.astro";
+import MermaidLoader from "@/components/MermaidLoader.astro";
+import MusicPlayerLoader from "@/components/MusicPlayerLoader.astro";
+import { themeConfig } from "@/config/theme";
+import type { Locale } from "@/i18n/config";
+
+interface Props { locale: Locale; body?: string }
+const { locale, body = "" } = Astro.props;
+---
+{themeConfig.article.lightbox && <ImageLightbox locale={locale} />}
+<LivePhotoLoader />
+{body.includes(":::gallery") && <GalleryLoader />}
+{body.includes(":::mermaid") && <MermaidLoader />}
+{/::+music(?:\{|\s)/.test(body) && <MusicPlayerLoader />}
+{body.includes(":::encrypted") && <EncryptedBlockLoader />}
+
+<script>
+  import { onArticleMedia } from "@/lib/article-media";
+
+  onArticleMedia<HTMLButtonElement>("button[data-code-copy]", (button) => {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.getAttribute("data-code") ?? "");
+        button.setAttribute("data-copied", "true");
+        window.setTimeout(() => button.removeAttribute("data-copied"), 1600);
+      } catch {
+        button.removeAttribute("data-copied");
+      }
+    });
+  });
+
+  onArticleMedia<HTMLButtonElement>("button[data-code-expand]", (button) => {
+    button.addEventListener("click", () => {
+      const expanded = button.closest("[data-code-block]")?.classList.toggle("is-expanded");
+      const label = expanded ? button.dataset.collapseLabel : button.dataset.expandLabel;
+      button.setAttribute("aria-expanded", String(Boolean(expanded)));
+      if (label) {
+        button.setAttribute("aria-label", label);
+        button.title = label;
+      }
+    });
+  });
+</script>

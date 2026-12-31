@@ -5,9 +5,9 @@ import { withBase } from "@/lib/paths";
 
 const runtimeStart = Date.parse(themeConfig.footer.startedAt ?? "");
 const startedAt = Number.isFinite(runtimeStart) && runtimeStart <= Date.now() ? runtimeStart : undefined;
-const icp = themeConfig.footer.icp?.number.trim();
+const icp = themeConfig.footer.icp?.number?.trim();
 const publicSecurity = themeConfig.footer.publicSecurity;
-const hasPublicSecurity = Boolean(publicSecurity?.number.trim() && publicSecurity.href.trim());
+const hasPublicSecurity = Boolean(publicSecurity?.number?.trim() && publicSecurity.href?.trim());
 const publicSecurityIcon = publicSecurity?.icon?.trim() || "/assets/beian-gongan.png";
 const publicSecurityIconHref = publicSecurityIcon ? withBase(publicSecurityIcon) : undefined;
 
@@ -32,8 +32,7 @@ function formatRuntime(start: number, footer: typeof ui.zh.footer) {
 
 <footer class="site-footer container">
   <p class="footer-line">
-    © {new Date().getFullYear()} <a href="https://github.com/AllsVoid/SoraPaper">SoraPaper</a>.
-    <span data-lang="zh">{ui.zh.footer.builtWith}</span>
+    © {new Date().getFullYear()} <a href="https://github.com/AllsVoid/SoraPaper">SoraPaper</a>{" · "}<span data-lang="zh">{ui.zh.footer.builtWith}</span>
     <span data-lang="en">{ui.en.footer.builtWith}</span>
   </p>
   {startedAt && (
@@ -118,9 +117,12 @@ function formatRuntime(start: number, footer: typeof ui.zh.footer) {
     gap: 0.28rem;
     color: var(--muted);
     font-size: 0.92rem;
+    margin-top: auto;
     padding: 3rem 0 2rem;
     text-align: center;
   }
+
+  .site-footer time { font-variant-numeric: tabular-nums; }
 
   .site-footer .footer-line,
   .site-footer .footer-filings {

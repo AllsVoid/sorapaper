@@ -5,7 +5,8 @@ excerpt: "从内容集合、类型化 frontmatter、设计 token 到 Markdown �
 lang: zh
 translationKey: astro-theme-design
 pubDate: 2026-07-02
-updatedDate: 2026-07-02
+updatedDate: 2026-12-19
+related: ["markdown-extended-code", "markdown-extended-images"]
 tags: ["Astro", "前端", "设计"]
 category: "前端"
 series: "构建 SoraPaper"
@@ -36,4 +37,6 @@ SoraPaper 遵循三个原则：
 
 ## 实现笔记
 
-主题使用 Astro Content Collections 管理类型化 frontmatter，使用 CSS variables 管理设计 token，并将搜索、评论和统计都设计为可选集成。
+主题使用 Astro Content Collections 校验文章信息，用 CSS 变量统一配色和间距。构建时，Pagefind 为每种语言生成独立的搜索索引。
+
+文末的两篇指南分别介绍代码和图片的排版。写文章时，只要在 `related` 里按顺序填入它们的 slug，就能为读者安排下一步阅读。

@@ -1,0 +1,86 @@
+---
+import { themeConfig } from "@/config/theme";
+import type { SpacePage } from "@/config/types";
+import { locales } from "@/i18n/config";
+import { getUi } from "@/i18n/ui";
+import { routePath } from "@/lib/paths";
+import { enabledPages } from "@/lib/space";
+
+interface Props { current?: SpacePage }
+const { current } = Astro.props;
+const pages = enabledPages(themeConfig.space);
+const icons = {
+  moments: "M4 4h16v13H9l-5 4z M8 9h8m-8 4h5",
+  photos: "M3 5h18v14H3z M3 16l5-5 5 5 3-3 5 5 M16 9h.5",
+  projects: "M3 5h7l2 3h9v11H3z M8 13h8",
+  collections: "M4 4v16m4-16v16m4-16v16m4-15 4 14",
+  stats: "M4 20h16M6 15v-4m6 4V4m6 11V8"
+};
+---
+{pages.length > 0 && locales.map((locale) => {
+  const { space, nav } = getUi(locale);
+  return (
+    <nav class:list={["space-nav", { compact: current, glass: !current }]} data-lang={locale} aria-label={space.title}>
+      {current ? <a href={routePath("/about/")}>← {nav.about}</a> : <h2>{space.title}</h2>}
+      {pages.map((page) => (
+        <a href={routePath("/" + page + "/")} aria-current={page === current ? "page" : undefined}>
+          {!current && <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d={icons[page]} /></svg>}
+          <strong>{space.labels[page]}</strong>
+          {!current && <span>{space.descriptions[page]}</span>}
+        </a>
+      ))}
+    </nav>
+  );
+})}
+
+<style>
+  .space-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+  .space-nav.glass {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: var(--radius-xl);
+  }
+  h2 { flex-basis: 100%; margin: 0.5rem 1rem; font-size: 1.25rem; }
+  a {
+    color: var(--text);
+    border-radius: var(--radius-sm);
+  }
+  .glass a {
+    flex: 1 1 0;
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+  }
+  a:hover, a:focus-visible, a[aria-current] { background: var(--tag); }
+  svg { color: var(--primary); }
+  span { color: var(--muted); font-size: 0.9375rem; line-height: 1.6; }
+  .compact a { padding: 0.5rem 0.75rem; font-size: 0.9375rem; line-height: 1.5; }
+  a[aria-current] { box-shadow: inset 0 0 0 1px var(--primary); }
+
+  @media (max-width: 1100px) {
+    .space-nav.glass { flex-direction: column; gap: 0; padding: 0.5rem; }
+    h2 { flex-basis: auto; margin: 0.75rem 0.5rem; }
+    .glass a {
+      flex: auto;
+      border-radius: var(--radius-sm);
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.25rem 0.75rem;
+      padding: 0.75rem 0.5rem;
+    }
+    svg { grid-row: 1 / 3; }
+    .glass a + a { border-top: 1px solid var(--border); }
+  }
+
+  @media (640px <= width <= 1100px) {
+    .glass a { grid-template-columns: auto 9rem minmax(0, 1fr); align-items: center; }
+    svg { grid-row: auto; }
+  }
+</style>

@@ -4,144 +4,139 @@ import { getUi } from "@/i18n/ui";
 
 interface Props {
   locale: Locale;
+  artwork: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, artwork } = Astro.props;
 const t = getUi(locale);
+const foldId = `fold-${locale}`;
+const wingId = `wing-${locale}`;
 ---
 
-<section class="hero">
+<section class:list={["hero", { "text-only": !artwork }]}>
   <div class="copy">
-    <span class="pill">✦ {t.hero.eyebrow}</span>
+    {t.hero.eyebrow && <span class="eyebrow">{t.hero.eyebrow}</span>}
     <h1>{t.hero.title}</h1>
-    <p>{t.hero.description}</p>
-    <div class="chips">
-      {t.hero.chips.map((chip) => <span class="pill">{chip}</span>)}
-    </div>
+    {t.hero.description && <p>{t.hero.description}</p>}
+    {t.hero.chips.length > 0 && (
+      <div class="chips">
+        {t.hero.chips.map((chip) => <span>{chip}</span>)}
+      </div>
+    )}
   </div>
-  <div class="art glass" aria-hidden="true">
-    <div class="moon"></div>
-    <span class="star s1">✦</span>
-    <span class="star s2">✧</span>
-  </div>
+  {artwork && (
+    <svg class="art" viewBox="0 0 480 244" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={wingId} x1="0" y1="1" x2="0.8" y2="0">
+          <stop stop-color="var(--secondary)" />
+          <stop offset="1" stop-color="white" />
+        </linearGradient>
+        <linearGradient id={foldId} x1="0" y1="1" x2="1" y2="0">
+          <stop stop-color="var(--primary)" />
+          <stop offset="1" stop-color="var(--secondary)" />
+        </linearGradient>
+      </defs>
+      <g class="clouds">
+        <path d="M18 78q5-11 24-12c5-26 39-30 51-9 12-4 22 0 27 10q19 0 28 11Z" />
+        <path d="M320 224q6-9 24-10c4-15 19-21 32-15 13-34 64-29 68 7q24-1 32 18Z" />
+      </g>
+      <path class="trail" d="M8 177c69 62 174 48 167 3-6-38-70-7-42 20 22 21 68 14 116-43" />
+      <g stroke-linejoin="round">
+        <path d="M171 94 409 27 256 121Z" fill={`url(#${wingId})`} />
+        <path d="M256 121 409 27 263 168Z" fill={`url(#${foldId})`} />
+        <path d="M263 168 278 127 409 27Z" fill="color-mix(in srgb, var(--primary) 75%, black)" />
+        <path d="M278 127 409 27 356 190Z" fill={`url(#${foldId})`} />
+        <path d="M278 127 409 27 356 190Z" fill="white" opacity=".27" />
+        <path d="M171 94 409 27 278 127M256 121 409 27" fill="none" stroke="white" stroke-width="2" opacity=".85" />
+      </g>
+    </svg>
+  )}
 </section>
 
 <style>
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--home-aside, clamp(15rem, 24vw, 19.5rem));
+    grid-template-columns: minmax(0, 1fr) min(42%, 32rem);
     align-items: center;
-    gap: var(--home-gap, clamp(1rem, 1.6vw, 1.4rem));
-    padding: clamp(3.2rem, 8vw, 6.2rem) 0 2rem;
+    gap: 1.5rem;
+    padding: clamp(2.5rem, 4vw, 4rem) 0;
   }
+
+  .hero.text-only { grid-template-columns: minmax(0, 1fr); }
 
   .copy {
     display: grid;
     justify-items: start;
-    gap: 1.15rem;
+    gap: 1rem;
+    overflow-wrap: anywhere;
   }
 
   h1 {
-    max-width: 780px;
     margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(3rem, 8vw, 5.8rem);
-    font-weight: 700;
-    letter-spacing: -0.07em;
-    line-height: 0.98;
+    font: 700 clamp(2.5rem, 5.5vw, 5rem)/1.12 var(--font-site);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
 
-  h1::first-line {
-    color: var(--text);
-  }
-
-  h1 {
-    background: linear-gradient(110deg, var(--text) 12%, var(--primary) 50%, var(--secondary) 88%);
-    background-clip: text;
-    color: transparent;
-  }
+  h1:lang(zh) { letter-spacing: -0.015em; }
 
   p {
-    max-width: 560px;
+    max-width: 34rem;
     margin: 0;
     color: var(--muted);
-    font-size: 1.04rem;
-    line-height: 1.8;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .eyebrow, .chips {
+    color: var(--primary);
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.7rem;
+    gap: 0.5rem 0.75rem;
   }
 
-  .art {
-    position: relative;
-    min-height: 300px;
-    overflow: hidden;
-    border-radius: var(--radius-xl);
+  .chips span + span::before {
+    content: "/";
+    margin-right: 0.75rem;
+    opacity: 0.45;
   }
 
-  .art::before,
-  .art::after {
-    position: absolute;
-    content: "";
-    border-radius: 999px;
-    filter: blur(2px);
+  .art { display: block; width: 100%; }
+
+  .clouds {
+    fill: color-mix(in srgb, var(--secondary) 12%, var(--surface-strong));
+    stroke: color-mix(in srgb, var(--secondary) 25%, transparent);
   }
 
-  .art::before {
-    right: -35px;
-    bottom: -24px;
-    width: 220px;
-    height: 220px;
-    background: color-mix(in srgb, var(--primary) 22%, transparent);
+  .trail {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.75;
+    stroke-dasharray: 5 8;
+    stroke-linecap: round;
+    opacity: .55;
   }
 
-  .art::after {
-    top: 58px;
-    left: 42px;
-    width: 130px;
-    height: 130px;
-    background: color-mix(in srgb, var(--secondary) 28%, transparent);
-  }
-
-  .moon {
-    position: absolute;
-    top: 80px;
-    right: 72px;
-    width: 90px;
-    height: 90px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #fff, color-mix(in srgb, var(--accent) 38%, white));
-    box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 40%, transparent);
-  }
-
-  .star {
-    position: absolute;
-    color: var(--primary);
-    font-size: 1.5rem;
-  }
-
-  .s1 {
-    top: 50px;
-    left: 55px;
-  }
-
-  .s2 {
-    right: 48px;
-    bottom: 70px;
-  }
-
-  @media (max-width: 860px) {
+  @media (max-width: 760px) {
     .hero {
-      grid-template-columns: 1fr;
-      padding-top: 2.6rem;
-      padding-bottom: var(--home-section-gap, 1rem);
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding: 2.5rem 0 1.5rem;
     }
 
+    .copy { gap: 0.75rem; }
+    h1 { font-size: clamp(2rem, 10vw, 3rem); }
+    p { font-size: 1rem; }
+
     .art {
-      min-height: 180px;
+      width: min(75%, 15rem);
+      justify-self: end;
     }
   }
 </style>

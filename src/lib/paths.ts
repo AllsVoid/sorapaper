@@ -1,33 +1,26 @@
 import { themeConfig } from "@/config/theme";
-
-const externalPattern = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
+import { createPathResolver, normalizeBase, withBasePath } from "./base-path.ts";
 
 export function getBasePath() {
-  const base = themeConfig.site.base.trim();
-  if (!base || base === "/") return "";
-  return `/${base.replace(/^\/+|\/+$/g, "")}`;
+  const base = normalizeBase(themeConfig.site.base);
+  return base === "/" ? "" : base;
 }
 
-export function withBase(path = "/") {
-  if (!path || path.startsWith("#") || externalPattern.test(path)) return path;
-
-  const base = getBasePath();
-  if (!base) return path;
-
-  if (path === "/") return `${base}/`;
-  if (path === base || path.startsWith(`${base}/`)) return path;
-  if (path.startsWith("/")) return `${base}${path}`;
-  return path;
+// Routes always start at the site root, even if their first segment matches site.base.
+export function routePath(path: string) {
+  return getBasePath() + path;
 }
+
+export const withBase = createPathResolver(themeConfig.site.base);
 
 export function withoutBase(path = "/") {
   const base = getBasePath();
-  if (!base || !path.startsWith(base)) return path;
+  if (!base || (path !== base && !path.startsWith(base + "/"))) return path;
 
   const nextPath = path.slice(base.length);
   return nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
 }
 
 export function absoluteUrl(path = "/") {
-  return new URL(withBase(path), themeConfig.site.url).toString();
+  return new URL(withBasePath(path, themeConfig.site.base), themeConfig.site.url).toString();
 }

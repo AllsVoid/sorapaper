@@ -3,6 +3,7 @@ import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import ScrollProgress from "@/components/ScrollProgress.astro";
 import { themeConfig } from "@/config/theme";
+import { presentationCss } from "@/config/presentation";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { absoluteUrl, withBase } from "@/lib/paths";
 import "katex/dist/katex.min.css";
@@ -41,11 +42,12 @@ const {
 const pageTitle = title === themeConfig.name ? title : `${title} · ${themeConfig.name}`;
 const seoType = seo.type ?? "website";
 const canonicalUrl = absoluteUrl(seo.canonicalPath ?? Astro.url.pathname);
-const imageUrl = absoluteUrl(seo.image ?? themeConfig.site.ogImage);
+const imageUrl = absoluteUrl(withBase(seo.image ?? themeConfig.site.ogImage));
 const imageType = imageUrl.endsWith(".svg") ? "image/svg+xml" : imageUrl.endsWith(".png") ? "image/png" : "image/jpeg";
 const alternateEntries = Object.entries(seo.alternates ?? {}) as Array<[Locale, string]>;
 const xDefaultPath = seo.alternates?.[defaultLocale] ?? seo.alternates?.[locale] ?? seo.canonicalPath ?? Astro.url.pathname;
 const faviconPath = withBase("/favicon.svg");
+const customCss = presentationCss(themeConfig);
 
 function getOgLocale(value: Locale) {
   return value === "zh" ? "zh_CN" : "en_US";
@@ -57,7 +59,7 @@ function getHrefLang(value: Locale) {
 ---
 
 <!doctype html>
-<html lang={locale} data-locale={locale} data-scheme="paper">
+<html lang={locale} data-locale={locale} data-scheme={themeConfig.colorSchemes[0]} data-reduce-motion={themeConfig.appearance.reduceMotion || undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
@@ -93,19 +95,35 @@ function getHrefLang(value: Locale) {
     )}
     <link rel="icon" type="image/svg+xml" href={faviconPath} />
     <title>{pageTitle}</title>
-    <script is:inline>
-      const theme = localStorage.getItem("theme");
+    {customCss && <style is:inline set:html={customCss} />}
+    <script is:inline define:vars={{ schemes: themeConfig.colorSchemes, isArticle: seoType === "article", alternatePath }}>
+      const root = document.documentElement;
+      const url = new URL(window.location.href);
+      const queryLocale = url.searchParams.get("lang");
+      const validLocale = (value) => value === "en" || value === "zh";
+      let theme, scheme, storedLocale;
+      try {
+        theme = localStorage.getItem("theme");
+        scheme = localStorage.getItem("scheme");
+        storedLocale = localStorage.getItem("locale");
+      } catch { /* Storage may be disabled. */ }
       if (theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-        document.documentElement.dataset.theme = "dark";
+        root.dataset.theme = "dark";
       }
-      const scheme = localStorage.getItem("scheme");
-      if (scheme) document.documentElement.dataset.scheme = scheme;
-      const queryLocale = new URLSearchParams(window.location.search).get("lang");
-      const storedLocale = localStorage.getItem("locale");
-      const locale = queryLocale === "en" || queryLocale === "zh" ? queryLocale : storedLocale === "en" || storedLocale === "zh" ? storedLocale : "zh";
-      document.documentElement.dataset.locale = locale;
-      document.documentElement.lang = locale;
-      localStorage.setItem("locale", locale);
+      if (schemes.includes(scheme)) root.dataset.scheme = scheme;
+
+      const locale = validLocale(queryLocale) ? queryLocale
+        : !isArticle && validLocale(storedLocale) ? storedLocale : root.lang;
+      if (validLocale(queryLocale) || !validLocale(storedLocale)) {
+        try { localStorage.setItem("locale", locale); } catch {}
+      }
+      if (alternatePath && locale !== root.lang) {
+        url.pathname = alternatePath;
+        url.searchParams.delete("lang");
+        window.location.replace(url.href);
+      } else {
+        root.dataset.locale = root.lang = locale;
+      }
     </script>
   </head>
   <body>

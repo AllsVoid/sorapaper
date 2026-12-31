@@ -17,49 +17,44 @@ export async function getStaticPaths() {
 }
 
 const { tag } = Astro.props;
-const localeData = await Promise.all(
-  locales.map(async (locale) => {
-    const posts = (await getPublishedPosts(locale)).filter((post) =>
-      post.data.tags.some((item) => getTagSlug(item) === Astro.params.tag)
-    );
-    return { locale, t: getUi(locale), posts };
-  })
+const taggedPosts = (await getPublishedPosts()).filter((post) =>
+  post.data.tags.some((item) => getTagSlug(item) === Astro.params.tag)
 );
+const localeData = locales.map((locale) => {
+  const posts = taggedPosts.filter((post) => post.data.lang === locale);
+  return { locale, t: getUi(locale), posts, count: posts.length || taggedPosts.length };
+});
+const lists = localeData.filter(({ posts }) => posts.length > 0);
 ---
 
 <BaseLayout title={`#${tag}`} description={`Posts tagged ${tag}.`}>
-  {localeData.map(({ locale, t, posts }) => (
-    <section class="container page" data-lang={locale}>
-      <header>
+  <section class="container page">
+    {localeData.map(({ locale, t, count }) => (
+      <header data-lang={locale}>
         <a class="pill" href={localizePath(locale, "/tags/")}>← {t.nav.tags}</a>
-        <h1>#{tag}</h1>
-        <p class="muted">{posts.length} {t.pages.taggedDescription}</p>
+        <h1 class="page-title">#{tag}</h1>
+        <p class="muted">{count} {count === 1 ? t.pages.categoryPost : t.pages.categoryPosts}</p>
+        {t.pages.taggedDescription && <p class="muted">{t.pages.taggedDescription}</p>}
       </header>
+    ))}
 
-      <div class="posts">
-        {posts.map((post) => <PostCard post={post} locale={locale} />)}
+    {lists.map(({ locale, posts }) => (
+      <div class="posts" lang={locale} data-lang={lists.length === 1 ? undefined : locale}>
+        {posts.map((post) => <PostCard post={post} locale={locale} heading="h2" />)}
       </div>
-    </section>
-  ))}
+    ))}
+  </section>
 </BaseLayout>
 
 <style>
   .page {
-    padding: 3.2rem 0 0;
+    padding: 3rem 0 0;
   }
 
   header,
   .posts {
     width: min(100%, var(--article));
     margin-inline: auto;
-  }
-
-  h1 {
-    margin: 1rem 0 0.6rem;
-    font-family: var(--font-serif);
-    font-size: clamp(2.8rem, 7vw, 5rem);
-    letter-spacing: -0.06em;
-    line-height: 1.02;
   }
 
   .posts {
