@@ -45,8 +45,15 @@ test("packed initializer creates a standalone site with Git exclusions and the o
   assert.ok(!existsSync(join(site, ".sorapaper-package")));
   assert.ok(existsSync(join(site, ".gitignore")));
   execFileSync("git", ["init", "--quiet"], { cwd: site });
-  const ignored = [".env", ".env.local", "node_modules/x", ".astro/types.d.ts", "dist/index.html"];
-  const files = [...ignored, ".env.example", "pnpm-lock.yaml", "sorapaper.ts", ".gitignore"];
+  const ignored = [
+    ".env", ".env.local", ".dev.vars", ".dev.vars.preview", ".wrangler/state/x",
+    "node_modules/x", ".astro/types.d.ts", "dist/index.html", "tsconfig.tsbuildinfo",
+    ".sorapaper-package/pnpm-lock.yaml", "my-blog-1.0.0.tgz"
+  ];
+  const files = [
+    ...ignored, ".env.example", ".dev.vars.example", "wrangler.jsonc", "public/downloads/example.tgz",
+    "pnpm-lock.yaml", "sorapaper.ts", ".gitignore"
+  ];
   const result = execFileSync("git", [
     "--git-dir=.git", "--work-tree=.", "-c", "core.excludesFile=", "check-ignore", "--", ...files
   ], { cwd: site, encoding: "utf8" });

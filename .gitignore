@@ -4,6 +4,12 @@ node_modules/
 # Build output
 dist/
 .astro/
+*.tsbuildinfo
+
+# npm pack (keep the initializer source in packages/)
+/.sorapaper-package/
+/*.tgz
+/packages/*/*.tgz
 
 # Logs
 *.log
@@ -16,6 +22,12 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+
+# Wrangler local state and secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 
 # Package manager
 .npm/
@@ -38,6 +50,9 @@ Desktop.ini
 coverage/
 .nyc_output/
 .playwright-cli/
+playwright-report/
+test-results/
+blob-report/
 output/
 
 # Temporary files
@@ -54,3 +69,4 @@ docs/mermaid-directive-support.patch
 scripts/localize-japan-admin.mjs
 
 .agents/
+.codex/
