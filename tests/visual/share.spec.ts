@@ -39,6 +39,8 @@ test("the desktop QR code is fully visible after rendering", async ({ page }) =>
     await page.locator("[data-share-trigger]").press("Enter");
     await expectQrInView(page);
     await expect(page.locator("[data-share-trigger]")).toBeInViewport({ ratio: 1 });
+    await page.mouse.click(4, 4);
+    await expect(page.locator(".share-panel")).toBeHidden();
   }
 });
 

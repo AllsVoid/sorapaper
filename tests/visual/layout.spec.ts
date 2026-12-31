@@ -382,8 +382,13 @@ for (const { width, height, locale, colorScheme } of [
       await trigger.press("Enter");
       await expect(qr).toBeHidden();
       await expect(panel.locator("[data-copy-link]")).toBeInViewport({ ratio: 1 });
+      // Chrome can finish a tap at the viewport edge without synthesizing a click.
+      await page.evaluate(() => {
+        document.addEventListener("touchend", event => event.preventDefault(), { once: true, passive: false });
+      });
       await page.touchscreen.tap(4, 4);
       await expect(panel).toBeHidden();
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
     });
   });
 }

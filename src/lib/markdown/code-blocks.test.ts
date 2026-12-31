@@ -45,7 +45,33 @@ test("a custom source label and mixed-case filename survive with copy disabled",
   rehypeCodeBlockFrames({ copyButton: false })(tree);
   const html = toHtml(tree);
   assert.match(html, />Install\.sh<\/span>/);
-  assert.match(html, />Original script<\/a>/);
+  assert.match(html, /href="https:\/\/example\.org" target="_blank" rel="noreferrer">Original script<\/a>/);
   assert.match(html, /data-code-expand/);
+  assert.match(html, /stroke-width="1\.75"/);
   assert.doesNotMatch(html, /data-code-copy/);
+});
+
+test("code frames normalize Shiki classes and ignore non-string source URLs", async () => {
+  const tree = await codeToHast("echo hello", {
+    lang: "sh",
+    theme: "github-light",
+    transformers: [
+      {
+        pre(node) {
+          delete node.properties.className;
+          node.properties.class = ["shiki", 42, "sorapaper-code-pre"];
+          node.properties["data-code-url"] = ["https://example.org"];
+        }
+      },
+      createShikiCodeBlockTransformer()
+    ]
+  });
+  const pre = tree.children[0];
+  assert.ok(pre.type === "element");
+  assert.deepEqual(pre.properties.className, ["shiki", "42", "sorapaper-code-pre", "has-line-numbers"]);
+  assert.equal(pre.properties.class, undefined);
+  rehypeCodeBlockFrames()(tree);
+  const html = toHtml(tree);
+  assert.match(html, /class="code-window"/);
+  assert.doesNotMatch(html, /code-window-link/);
 });

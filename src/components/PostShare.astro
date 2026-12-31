@@ -180,8 +180,14 @@ const weiboUrl = `https://service.weibo.com/share/share.php?${new URLSearchParam
       if (event.relatedTarget instanceof Node && !share.contains(event.relatedTarget)) setOpen(false);
     });
 
-    document.addEventListener("click", (event) => {
+    const closeOutside = (event: Event) => {
       if (event.target instanceof Node && !share.contains(event.target)) setOpen(false);
+    };
+
+    document.addEventListener("click", closeOutside);
+    // A completed touch can lack a click. Scrolling cancels the pointer before pointerup.
+    document.addEventListener("pointerup", (event) => {
+      if (event.pointerType === "touch" && event.isPrimary) closeOutside(event);
     });
 
     document.addEventListener("keydown", (event) => {

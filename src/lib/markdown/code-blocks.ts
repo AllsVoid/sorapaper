@@ -12,14 +12,14 @@ const lineSpecPattern = /(\d+)(?:-(\d+))?/g;
 const metaValuePattern = (key: string) =>
   new RegExp(`(?:^|\\s)${key}(?:=|:)(?:"([^"]*)"|'([^']*)'|([^\\s]+))`, "i");
 
-function appendClass(node: Element, className: string) {
-  const current = node.properties?.className ?? node.properties?.class;
-  const next = Array.isArray(current)
-    ? current
-    : typeof current === "string"
-      ? current.split(/\s+/).filter(Boolean)
-      : [];
+function getClasses(node: Element): string[] {
+  const value = node.properties.className ?? node.properties.class;
+  if (Array.isArray(value)) return value.map(String);
+  return typeof value === "string" ? value.split(/\s+/).filter(Boolean) : [];
+}
 
+function appendClass(node: Element, className: string) {
+  const next = getClasses(node);
   if (!next.includes(className)) next.push(className);
 
   node.properties = {
@@ -41,8 +41,7 @@ function visitParents(node: Nodes, callback: (node: Nodes, ancestors: Parents[])
 
 function toText(node: Nodes): string {
   if (node.type === "text") return node.value ?? "";
-  const classes = node.type === "element" && node.properties.className;
-  if ((typeof classes === "string" || Array.isArray(classes)) && classes.includes("code-line-prompt")) return "";
+  if (node.type === "element" && getClasses(node).includes("code-line-prompt")) return "";
   if (!("children" in node)) return "";
   return node.children.map((child) => toText(child)).join("");
 }
@@ -233,7 +232,7 @@ function sizeIcon(): Element {
     type: "element", tagName: "svg",
     properties: {
       viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor",
-      strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true"
+      strokeWidth: "1.75", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true"
     },
     children: [
       { type: "element", tagName: "path", properties: { d: "M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6" }, children: [] },
@@ -256,9 +255,7 @@ export function rehypeCodeBlockFrames(options: CodeBlockOptions & { momentLocale
       const parent = ancestors.at(-1);
       if (!parent?.children) return;
 
-      const className = node.properties?.className;
-      const classes = Array.isArray(className) ? className : typeof className === "string" ? className.split(/\s+/) : [];
-      if (!classes.includes("sorapaper-code-pre")) return;
+      if (!getClasses(node).includes("sorapaper-code-pre")) return;
 
       const title = String(node.properties?.["data-code-title"] ?? "CODE");
       const language = String(node.properties?.["data-language"] ?? "plaintext");
@@ -313,7 +310,7 @@ export function rehypeCodeBlockFrames(options: CodeBlockOptions & { momentLocale
                   "data-pagefind-ignore": "true"
                 },
                 children: [
-                  ...(url
+                  ...(typeof url === "string" && url
                     ? [
                         {
                           type: "element",
@@ -322,7 +319,7 @@ export function rehypeCodeBlockFrames(options: CodeBlockOptions & { momentLocale
                             className: ["code-window-link"],
                             href: url,
                             target: "_blank",
-                            rel: "noreferrer"
+                            rel: ["noreferrer"]
                           },
                           children: [{ type: "text", value: linkText }]
                         }
