@@ -44,23 +44,16 @@ files.
 
 ### Release process
 
-Publish the template before the initializer, because the latter depends on the
-new template release:
+This repository publishes the theme template. The initializer is released separately.
 
 ```bash
-# Repository root: release sorapaper-astro-theme
 pnpm run release:check
-npm publish --access public
-
-# packages/create-sorapaper-astro-theme: release the initializer
-cd packages/create-sorapaper-astro-theme
-npm pack --dry-run
 npm publish --access public
 ```
 
 The template package `prepublishOnly` runs Astro type checking, unit tests, a
 production build and a dry-run package-content inspection. Review versions,
-the changelog and both `npm pack --dry-run` outputs before publishing.
+the changelog and the `npm pack --dry-run` output before publishing.
 
 ## Cloudflare Workers
 

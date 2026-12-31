@@ -49,11 +49,11 @@ pnpm run preview
 
 主题代码、Astro 配置、Markdown 插件、写作工具和测试都使用 TypeScript。Node 通过 `--experimental-strip-types` 直接执行写作工具和测试。它们及其依赖使用可擦除的类型语法，类型导入写成 `import type`，相对导入带 `.ts` 后缀，运行时不用 `@/` 别名。运行 `pnpm run check` 检查类型，无需生成单独的 JavaScript 副本。
 
-保留两个独立的 JavaScript 入口。创建器 `packages/create-sorapaper-astro-theme/bin/create.mjs` 在安装目录内由 Node 直接执行，`scripts/npm-package-lock.mjs` 负责 npm 打包前后的锁文件处理。Astro 的 `is:inline` 脚本由浏览器直接执行，保持原生 JavaScript。
+`scripts/npm-package-lock.mjs` 负责 npm 打包前后的锁文件处理。Astro 的 `is:inline` 脚本由浏览器直接执行，保持原生 JavaScript。
 
 ### npm 发布
 
-主题模板包为 `sorapaper-astro-theme`；创建器为 `create-sorapaper-astro-theme`，因此用户命令是 `npm create sorapaper-astro-theme@latest <目录>`。发布时先发布模板的新版本，再发布创建器；创建器依赖模板包，并将其内容复制到用户的独立站点目录。
+本仓库发布主题模板 `sorapaper-astro-theme`，包含建站用的 `.gitignore`。运行 `npm create sorapaper-astro-theme@latest <目录>` 时，npm 会调用独立发布的 `create-sorapaper-astro-theme`，将模板复制到站点目录。
 
 ### 独立站点升级
 
@@ -80,8 +80,6 @@ pnpm run preview
 │  ├─ design-handoff.md
 │  └─ development-guide.md
 ├─ scripts/  # cli.ts、new.ts、doctor.ts、upgrade.ts 和 npm-package-lock.mjs
-├─ packages/
-│  └─ create-sorapaper-astro-theme/  # npm create initializer
 ├─ public/
 │  ├─ assets/
 │  │  └─ social/
@@ -722,7 +720,7 @@ LLM 推荐排查顺序：
 
 运行 `node --experimental-strip-types --test tests/content-build.ts` 可复现 CI 的连续构建检查。测试在临时站点保留缓存，验证更换或移除口令、草稿占用同一 slug、渲染失败和清空集合后的发布结果。集合加载时清理旧记录，文章与动态延迟到当前构建渲染，确保使用本次环境变量并向构建进程传递错误。
 
-运行 `node --experimental-strip-types --test tests/initializer.ts` 可离线打包主题与创建器，在临时目录建站并检查模板、锁文件和 Git 忽略规则。创建器发布包内的 `gitignore` 在建站时复制为 `.gitignore`。
+运行 `node --experimental-strip-types --test tests/initializer.ts` 会在临时目录打包当前主题，用已发布的创建器建站，检查命令入口、锁文件和 Git 忽略规则。首次运行需要从 npm 下载指定版本的创建器。更新测试版本时一起核对发布包的 SHA-512 校验值。
 
 `.github/workflows/ci.yml` 使用只读权限，检查 PR 和推送到 `master`、`dev` 的提交。构建后用独立的 `tests/visual` 工作区运行 Chrome 布局和交互基准。测试使用示例站点，覆盖手机、桌面、中英文和两种明暗模式，比较列位置、宽度、配色和关键交互。截图保存在本地供复核，避免把操作系统字体差异计为失败。运行方法和基准更新步骤见[视觉回归说明](../tests/visual/README.md)。
 

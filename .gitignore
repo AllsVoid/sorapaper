@@ -6,10 +6,10 @@ dist/
 .astro/
 *.tsbuildinfo
 
-# npm pack (keep the initializer source in packages/)
+# Local packages and npm pack output
+/packages/
 /.sorapaper-package/
 /*.tgz
-/packages/*/*.tgz
 
 # Logs
 *.log

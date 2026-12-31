@@ -6,5 +6,5 @@ description:
 order: 2
 tech: [Node.js, JavaScript]
 cover: /covers/room.svg
-repository: https://github.com/AllsVoid/sorapaper/tree/dev/packages/create-sorapaper-astro-theme
+repository: https://www.npmjs.com/package/create-sorapaper-astro-theme
 ---
