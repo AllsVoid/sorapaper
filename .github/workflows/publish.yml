@@ -1,0 +1,69 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-sorapaper-astro-theme
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'AllsVoid/sorapaper' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - name: Require successful CI on the current master commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          head=$(gh api "$repo/git/ref/heads/master" --jq '.object.sha')
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::error::master has moved. Start a new run from master."
+            exit 1
+          fi
+          runs="$repo/actions/workflows/ci.yml/runs?event=push&branch=master&head_sha=$GITHUB_SHA&per_page=1"
+          if [[ "$(gh api "$runs" --jq '.workflow_runs[0].conclusion')" != success ]]; then
+            echo "::error::Push CI must pass on $GITHUB_SHA before publishing."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Check the package and npm version
+        run: |
+          set -euo pipefail
+          name=$(jq -er '.name' package.json)
+          version=$(jq -er '.version' package.json)
+          if [[ "$name" != sorapaper-astro-theme || ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a stable sorapaper-astro-theme version (X.Y.Z)."
+            exit 1
+          fi
+          curl -fsS --retry 3 "https://registry.npmjs.org/$name" |
+            jq -e --arg version "$version" '
+              def parts: split(".") | map(tonumber);
+              (.versions | has($version) | not) and
+              (($version | parts) > (."dist-tags".latest | parts))
+            ' || { echo "::error::Cannot verify that $name@$version is unpublished and newer than latest."; exit 1; }
+
+      - name: Pack and publish the verified template via OIDC
+        run: |
+          set -euo pipefail
+          archive=$(npm pack --silent)
+          tar -xOzf "$archive" package/.sorapaper-package/pnpm-lock.yaml | cmp - pnpm-lock.yaml
+          tar -xOzf "$archive" package/.gitignore | cmp - .gitignore
+          npm publish "$archive" --access public --tag latest --registry=https://registry.npmjs.org/

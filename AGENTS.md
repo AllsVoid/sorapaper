@@ -86,6 +86,7 @@ Read only the files relevant to the current task, but inspect existing implement
 | Comment providers | `src/lib/comments.ts`, `src/lib/comments-client.ts`, `src/components/Comments.astro` |
 | Author commands and upgrades | `scripts/cli.ts`, `scripts/new.ts`, `scripts/doctor.ts`, `scripts/upgrade.ts` |
 | CI and visual regression | `.github/workflows/ci.yml`, `tests/visual/` |
+| Manual npm releases | `.github/workflows/publish.yml`, `scripts/npm-package-lock.mjs` |
 | Routes | `src/pages/` |
 | Shared layout | `src/layouts/BaseLayout.astro` |
 | Post layout | `src/layouts/PostLayout.astro` |

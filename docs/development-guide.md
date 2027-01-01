@@ -55,6 +55,10 @@ pnpm run preview
 
 本仓库发布主题模板 `sorapaper-astro-theme`，包含建站用的 `.gitignore`。运行 `npm create sorapaper-astro-theme@latest <目录>` 时，npm 会调用独立发布的 `create-sorapaper-astro-theme`，将模板复制到站点目录。
 
+首次发布前，先将 `.github/workflows/publish.yml` 合入 `master`。在 [npm 包设置](https://www.npmjs.com/package/sorapaper-astro-theme/access) 的 **Trusted Publisher** 中选择 **GitHub Actions**，填写 `AllsVoid`、`sorapaper` 和 `publish.yml`，环境名留空，勾选 `npm publish`。工作流通过 [OIDC](https://docs.npmjs.com/trusted-publishers/) 认证，无需保存 npm Token。
+
+等 `master` 最新提交的推送 CI 通过后，在 GitHub **Actions → Publish to npm → Run workflow** 选择 `master` 并运行。推送和打标签都不会触发发布。工作流只接受尚未发布且高于 npm `latest` 的正式版本（`X.Y.Z`），打包后核对锁文件和 `.gitignore`，再以 `latest` 发布。可用 `npm view sorapaper-astro-theme@latest version --registry=https://registry.npmjs.org/` 核对结果。
+
 ### 独立站点升级
 
 在干净的新模板中运行 `pnpm run upgrade:theme --site ../my-site --base ../original`。也可以在已有工具的站点中使用 `--template ../new-template`。没有安装依赖时可直接运行 `node --experimental-strip-types scripts/upgrade.ts` 并附加相同参数。三个目录不能嵌套，`--base` 应指向原版本的干净模板。
